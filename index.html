@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -7,62 +8,155 @@
 <meta name="description" content="Discover apps and games created by Nidhin.">
 <title>Apps by Nidhin</title>
 <style>
-:root{color-scheme:dark;--bg:#080e1b;--panel:#111c30;--panel2:#17243b;--line:#263651;--text:#f4f7ff;--muted:#9cabc2;--accent:#70a5ff;--accent2:#9b7bff;--danger:#ff687d}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1b3155 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
-button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 16px;font-weight:700;background:linear-gradient(110deg,var(--accent),var(--accent2));color:#081120}button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#202e46;color:var(--text);border:1px solid var(--line)}.danger{background:#4a2330;color:#ffdce2;border:1px solid #783646}
-header{max-width:1100px;margin:auto;padding:54px 22px 24px;text-align:center} .brand{display:inline-flex;align-items:center;gap:9px;color:#b8d0ff;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:12px}.brand-mark{width:10px;height:10px;border-radius:50%;background:#79aaff;box-shadow:0 0 18px #79aaff}
-h1{font-size:clamp(36px,7vw,64px);line-height:1.05;margin:18px 0 12px;letter-spacing:-.055em}h1 span{background:linear-gradient(100deg,#8fc0ff,#b49aff);background-clip:text;color:transparent}.subtitle{color:var(--muted);max-width:560px;margin:0 auto}
-main{max-width:1100px;margin:auto;padding:18px 22px 70px}.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 25px}.toolbar input{flex:1;min-width:200px}.field{width:100%;background:#0b1425;border:1px solid var(--line);border-radius:11px;padding:12px 13px;color:var(--text);outline:none}.field:focus{border-color:var(--accent)}select.field{width:auto;min-width:145px}
-.status{color:var(--muted);font-size:13px;margin:10px 0 16px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:17px}.app-card{background:linear-gradient(150deg,#14213a,#0e182a);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;min-width:0}.app-image{width:100%;aspect-ratio:16/9;object-fit:cover;background:#1a2942}.app-placeholder{aspect-ratio:16/9;display:grid;place-items:center;background:linear-gradient(130deg,#1a3152,#30254e);font-size:36px;color:#c9dcff}.app-content{padding:17px;display:flex;flex:1;flex-direction:column}.category{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#9dbdff;font-weight:800}.app-content h2{font-size:20px;margin:6px 0}.description{color:var(--muted);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;flex:1}.download{display:inline-block;text-align:center;text-decoration:none;margin-top:15px;padding:10px 13px;border-radius:10px;background:#263c61;color:#e8f1ff;font-weight:700}.empty{grid-column:1/-1;text-align:center;padding:55px 20px;border:1px dashed var(--line);border-radius:18px;color:var(--muted)}
-footer{text-align:center;color:#77869e;font-size:13px;padding:25px 15px 38px}#copyright{display:inline-block;user-select:none;cursor:default}
-.modal-backdrop{position:fixed;inset:0;background:#030711d9;display:none;align-items:center;justify-content:center;padding:16px;z-index:10;overflow:auto}.modal-backdrop.show{display:flex}.modal{width:min(560px,100%);max-height:92vh;overflow:auto;background:#111c30;border:1px solid #30415e;border-radius:19px;padding:22px;box-shadow:0 24px 90px #0009}.modal h2{margin:0 0 6px}.modal p{color:var(--muted);margin:0 0 18px;font-size:13px}.form-row{margin:12px 0}.form-row label{display:block;font-size:13px;color:#c2cde0;margin-bottom:6px}.form-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.admin-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.admin-list{display:grid;gap:9px;margin-top:18px}.admin-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;background:#0b1425;border:1px solid var(--line);border-radius:12px}.admin-item strong{display:block;overflow-wrap:anywhere}.admin-item small{color:var(--muted)}.admin-actions{display:flex;gap:7px;flex-shrink:0}.admin-actions button{padding:7px 10px;font-size:12px}.hidden{display:none!important}
-@media(max-width:560px){header{padding-top:38px}.toolbar{flex-direction:column}.toolbar select{width:100%!important}.admin-item{align-items:flex-start;flex-direction:column}.admin-actions{width:100%}.admin-actions button{flex:1}}
+:root{color-scheme:dark;--bg:#080e1b;--line:#263651;--text:#f4f7ff;--muted:#9cabc2;--accent:#70a5ff;--accent2:#9b7bff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1b3155 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.55 system-ui,Arial,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:11px 16px;font-weight:700;background:linear-gradient(110deg,var(--accent),var(--accent2));color:#081120}
+button:disabled{opacity:.55;cursor:not-allowed}
+.secondary{background:#202e46;color:var(--text);border:1px solid var(--line)}
+.danger{background:#4a2330;color:#ffdce2;border:1px solid #783646}
+header{max-width:1100px;margin:auto;padding:54px 22px 24px;text-align:center}
+.brand{display:inline-flex;align-items:center;gap:9px;color:#b8d0ff;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
+.brand-mark{width:10px;height:10px;border-radius:50%;background:#79aaff;box-shadow:0 0 18px #79aaff}
+h1{font-size:clamp(36px,7vw,64px);line-height:1.05;margin:18px 0 12px;letter-spacing:-.055em}
+h1 span{background:linear-gradient(100deg,#8fc0ff,#b49aff);background-clip:text;color:transparent}
+.subtitle{color:var(--muted);max-width:560px;margin:0 auto}
+main{max-width:1100px;margin:auto;padding:18px 22px 70px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 25px}
+.toolbar input{flex:1;min-width:200px}
+.field{width:100%;background:#0b1425;border:1px solid var(--line);border-radius:11px;padding:12px 13px;color:var(--text);outline:none}
+.field:focus{border-color:var(--accent)}
+select.field{width:auto;min-width:145px}
+.status{color:var(--muted);font-size:13px;margin:10px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:17px}
+.app-card{background:linear-gradient(150deg,#14213a,#0e182a);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.app-image{width:100%;aspect-ratio:16/9;object-fit:cover;background:#1a2942}
+.app-placeholder{aspect-ratio:16/9;display:grid;place-items:center;background:linear-gradient(130deg,#1a3152,#30254e);font-size:36px;color:#c9dcff}
+.app-content{padding:17px;display:flex;flex:1;flex-direction:column}
+.category{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#9dbdff;font-weight:800}
+.app-content h2{font-size:20px;margin:6px 0}
+.description{color:var(--muted);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;flex:1}
+.download{display:inline-block;text-align:center;text-decoration:none;margin-top:15px;padding:10px 13px;border-radius:10px;background:#263c61;color:#e8f1ff;font-weight:700}
+.empty{grid-column:1/-1;text-align:center;padding:55px 20px;border:1px dashed var(--line);border-radius:18px;color:var(--muted)}
+footer{text-align:center;color:#77869e;font-size:13px;padding:25px 15px 38px}
+#copyright{display:inline-block;user-select:none;cursor:pointer}
+.modal-backdrop{position:fixed;inset:0;background:#030711d9;display:none;align-items:center;justify-content:center;padding:16px;z-index:10;overflow:auto}
+.modal-backdrop.show{display:flex}
+.modal{width:min(560px,100%);max-height:92vh;overflow:auto;background:#111c30;border:1px solid #30415e;border-radius:19px;padding:22px;box-shadow:0 24px 90px #0009}
+.modal h2{margin:0 0 6px}
+.modal p{color:var(--muted);margin:0 0 18px;font-size:13px}
+.form-row{margin:12px 0}
+.form-row label{display:block;font-size:13px;color:#c2cde0;margin-bottom:6px}
+.form-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.admin-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.admin-list{display:grid;gap:9px;margin-top:18px}
+.admin-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;background:#0b1425;border:1px solid var(--line);border-radius:12px}
+.admin-item strong{display:block;overflow-wrap:anywhere}
+.admin-item small{color:var(--muted)}
+.admin-actions{display:flex;gap:7px;flex-shrink:0}
+.admin-actions button{padding:7px 10px;font-size:12px}
+@media(max-width:560px){
+header{padding-top:38px}
+.toolbar{flex-direction:column}
+.toolbar select{width:100%!important}
+.admin-item{align-items:flex-start;flex-direction:column}
+.admin-actions{width:100%}
+.admin-actions button{flex:1}
+}
 </style>
 </head>
 <body>
+
 <header>
   <div class="brand"><span class="brand-mark"></span> Independent app creator</div>
   <h1>Apps <span>by Nidhin</span></h1>
   <p class="subtitle">Discover apps and games made with creativity. Search the collection and find something useful.</p>
 </header>
+
 <main>
   <div class="toolbar">
     <input id="search" class="field" type="search" placeholder="Search apps..." aria-label="Search apps">
-    <select id="categoryFilter" class="field" aria-label="Filter by category"><option value="">All categories</option></select>
+    <select id="categoryFilter" class="field" aria-label="Filter by category">
+      <option value="">All categories</option>
+    </select>
   </div>
   <div id="status" class="status" aria-live="polite">Loading apps…</div>
   <section id="appGrid" class="grid" aria-label="Apps list">
     <div class="empty">Loading apps…</div>
   </section>
 </main>
-<footer><span id="copyright">© <span id="year"></span> Apps by Nidhin · All rights reserved.</span></footer>
+
+<footer>
+  <span id="copyright">© <span id="year"></span> Apps by Nidhin · All rights reserved.</span>
+</footer>
 
 <div class="modal-backdrop" id="loginModal">
   <section class="modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
-    <div class="admin-top"><h2 id="loginTitle">Creator sign in</h2><button class="secondary" type="button" data-close="loginModal">Close</button></div>
-    <p>Creator access only. Sign in with the authorised account.</p>
+    <div class="admin-top">
+      <h2 id="loginTitle">Creator sign in</h2>
+      <button class="secondary" type="button" data-close="loginModal">Close</button>
+    </div>
+    <p>Creator access only. Sign in with an authorised account.</p>
     <form id="loginForm">
-      <div class="form-row"><label for="creatorId">Creator ID</label><input class="field" id="creatorId" autocomplete="username" placeholder="Nidhin" required></div>
-      <div class="form-row"><label for="loginEmail">Account email</label><input class="field" id="loginEmail" type="email" autocomplete="username" placeholder="Your authorised email" required></div>
-      <div class="form-row"><label for="loginPassword">Password</label><input class="field" id="loginPassword" type="password" autocomplete="current-password" required></div>
+      <div class="form-row">
+        <label for="creatorId">Creator ID</label>
+        <input class="field" id="creatorId" autocomplete="username" placeholder="Nidhin" required>
+      </div>
+      <div class="form-row">
+        <label for="loginEmail">Account email</label>
+        <input class="field" id="loginEmail" type="email" autocomplete="username" required>
+      </div>
+      <div class="form-row">
+        <label for="loginPassword">Password</label>
+        <input class="field" id="loginPassword" type="password" autocomplete="current-password" required>
+      </div>
       <div id="loginMessage" class="status" aria-live="polite"></div>
-      <div class="form-actions"><button type="submit" id="loginButton">Sign in</button></div>
+      <div class="form-actions">
+        <button type="submit" id="loginButton">Sign in</button>
+      </div>
     </form>
   </section>
 </div>
 
 <div class="modal-backdrop" id="adminModal">
   <section class="modal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
-    <div class="admin-top"><div><h2 id="adminTitle">Creator panel</h2><div class="status">Manage published apps</div></div><button class="secondary" type="button" id="signOutButton">Sign out</button></div>
+    <div class="admin-top">
+      <div>
+        <h2 id="adminTitle">Creator panel</h2>
+        <div class="status">Manage published apps</div>
+      </div>
+      <button class="secondary" type="button" id="signOutButton">Sign out</button>
+    </div>
+
     <form id="appForm">
       <input id="appId" type="hidden">
-      <div class="form-row"><label for="appTitle">App title *</label><input class="field" id="appTitle" maxlength="90" required></div>
-      <div class="form-row"><label for="appCategory">Category</label><input class="field" id="appCategory" maxlength="40" placeholder="Game, Utility, Education…"></div>
-      <div class="form-row"><label for="appDescription">Description</label><textarea class="field" id="appDescription" rows="3" maxlength="1200"></textarea></div>
-      <div class="form-row"><label for="appImage">Image URL (optional)</label><input class="field" id="appImage" type="url" placeholder="https://…"></div>
-      <div class="form-row"><label for="appDownload">Download / app link (optional)</label><input class="field" id="appDownload" type="url" placeholder="https://…"></div>
+      <div class="form-row">
+        <label for="appTitle">App title *</label>
+        <input class="field" id="appTitle" maxlength="90" required>
+      </div>
+      <div class="form-row">
+        <label for="appCategory">Category</label>
+        <input class="field" id="appCategory" maxlength="40" placeholder="Game, Utility, Education…">
+      </div>
+      <div class="form-row">
+        <label for="appDescription">Description</label>
+        <textarea class="field" id="appDescription" rows="3" maxlength="1200"></textarea>
+      </div>
+      <div class="form-row">
+        <label for="appImage">Image URL (optional)</label>
+        <input class="field" id="appImage" type="url" placeholder="https://…">
+      </div>
+      <div class="form-row">
+        <label for="appDownload">Download / app link (optional)</label>
+        <input class="field" id="appDownload" type="url" placeholder="https://…">
+      </div>
       <div id="appMessage" class="status" aria-live="polite"></div>
-      <div class="form-actions"><button type="submit" id="saveButton">Publish app</button><button class="secondary" type="button" id="clearFormButton">Clear</button><button class="secondary" type="button" data-close="adminModal">Close panel</button></div>
+      <div class="form-actions">
+        <button type="submit" id="saveButton">Publish app</button>
+        <button class="secondary" type="button" id="clearFormButton">Clear</button>
+        <button class="secondary" type="button" data-close="adminModal">Close panel</button>
+      </div>
     </form>
     <div class="admin-list" id="adminList"></div>
   </section>
@@ -71,226 +165,343 @@ footer{text-align:center;color:#77869e;font-size:13px;padding:25px 15px 38px}#co
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {
-  // Supabase project configuration. The publishable key is intended for browser use;
-  // database Row Level Security must remain enabled.
   const SUPABASE_URL = "https://cxvwxfbktcirnroqdewz.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_YCDzyGKOw7YTdQNw9Fyt3A_YvX4d5y4";
+
   const CREATOR_ID = "Nidhin";
-  const CREATOR_EMAIL = "manojvk35137@gmail.com";
+  const CREATOR_EMAILS = [
+    "manojvk35137@gmail.com",
+    "zeriya61@gmail.com"
+  ];
 
   const $ = id => document.getElementById(id);
   $("year").textContent = new Date().getFullYear();
-  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-  });
+
+  const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY,
+    {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
+  );
+
   let currentApps = [];
   let creatorSession = null;
   let footerClicks = 0;
   let footerTimer;
 
-  function showModal(id) { $(id).classList.add("show"); }
-  function closeModal(id) { $(id).classList.remove("show"); }
-  document.querySelectorAll("[data-close]").forEach(btn => btn.addEventListener("click", () => closeModal(btn.dataset.close)));
-  document.querySelectorAll(".modal-backdrop").forEach(bg => bg.addEventListener("click", e => { if (e.target === bg) bg.classList.remove("show"); }));
+  function showModal(id){
+    $(id).classList.add("show");
+  }
 
-  $("copyright").addEventListener("click", () => {
+  function closeModal(id){
+    $(id).classList.remove("show");
+  }
+
+  document.querySelectorAll("[data-close]").forEach(btn=>{
+    btn.addEventListener("click",()=>closeModal(btn.dataset.close));
+  });
+
+  document.querySelectorAll(".modal-backdrop").forEach(bg=>{
+    bg.addEventListener("click",e=>{
+      if(e.target===bg) bg.classList.remove("show");
+    });
+  });
+
+  // Double-click / double-tap footer to open creator login
+  $("copyright").addEventListener("click",()=>{
     footerClicks++;
     clearTimeout(footerTimer);
-    footerTimer = setTimeout(() => footerClicks = 0, 650);
-    if (footerClicks >= 2) {
-      footerClicks = 0;
+    footerTimer=setTimeout(()=>footerClicks=0,800);
+
+    if(footerClicks>=2){
+      footerClicks=0;
+      $("loginMessage").textContent="";
       showModal("loginModal");
     }
   });
 
-  function safeUrl(value) {
-    try {
-      const url = new URL(value);
-      return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
-    } catch { return ""; }
-  }
-  function escapeHtml(value) {
-    return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function safeUrl(value){
+    try{
+      const url=new URL(value);
+      return url.protocol==="https:"||url.protocol==="http:" ? url.href : "";
+    }catch{
+      return "";
+    }
   }
 
-  function renderApps() {
-    const q = $("search").value.trim().toLowerCase();
-    const category = $("categoryFilter").value;
-    const filtered = currentApps.filter(app => {
-      const haystack = [app.title, app.description, app.category].join(" ").toLowerCase();
-      return (!q || haystack.includes(q)) && (!category || app.category === category);
+  function escapeHtml(value){
+    return String(value??"").replace(/[&<>"']/g,c=>({
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[c]));
+  }
+
+  function renderApps(){
+    const q=$("search").value.trim().toLowerCase();
+    const category=$("categoryFilter").value;
+
+    const filtered=currentApps.filter(app=>{
+      const haystack=[app.title,app.description,app.category].join(" ").toLowerCase();
+      return (!q||haystack.includes(q))&&(!category||app.category===category);
     });
-    $("status").textContent = `${filtered.length} app${filtered.length === 1 ? "" : "s"} found`;
-    const grid = $("appGrid");
-    if (!filtered.length) {
-      grid.innerHTML = '<div class="empty">No apps found. Try another search or category.</div>';
+
+    $("status").textContent=`${filtered.length} app${filtered.length===1?"":"s"} found`;
+
+    const grid=$("appGrid");
+
+    if(!filtered.length){
+      grid.innerHTML='<div class="empty">No apps found. Try another search or category.</div>';
       return;
     }
-    grid.innerHTML = filtered.map(app => {
-      const image = safeUrl(app.image_url);
-      const download = safeUrl(app.download_url);
+
+    grid.innerHTML=filtered.map(app=>{
+      const image=safeUrl(app.image_url);
+      const download=safeUrl(app.download_url);
+
       return `<article class="app-card">
-        ${image ? `<img class="app-image" src="${escapeHtml(image)}" alt="${escapeHtml(app.title)}" loading="lazy" onerror="this.style.display='none'">` : '<div class="app-placeholder" aria-hidden="true">✦</div>'}
-        <div class="app-content"><div class="category">${escapeHtml(app.category || "App")}</div>
-          <h2>${escapeHtml(app.title)}</h2><div class="description">${escapeHtml(app.description || "No description added yet.")}</div>
-          ${download ? `<a class="download" href="${escapeHtml(download)}" target="_blank" rel="noopener noreferrer">Open / Download ↗</a>` : ""}
-        </div></article>`;
+        ${image
+          ? `<img class="app-image" src="${escapeHtml(image)}" alt="${escapeHtml(app.title)}" loading="lazy" onerror="this.style.display='none'">`
+          : '<div class="app-placeholder" aria-hidden="true">✦</div>'}
+        <div class="app-content">
+          <div class="category">${escapeHtml(app.category||"App")}</div>
+          <h2>${escapeHtml(app.title)}</h2>
+          <div class="description">${escapeHtml(app.description||"No description added yet.")}</div>
+          ${download
+            ? `<a class="download" href="${escapeHtml(download)}" target="_blank" rel="noopener noreferrer">Open / Download ↗</a>`
+            : ""}
+        </div>
+      </article>`;
     }).join("");
   }
 
-  function refreshCategories() {
-    const select = $("categoryFilter");
-    const selected = select.value;
-    const categories = [...new Set(currentApps.map(a => a.category || "App"))].sort((a,b) => a.localeCompare(b));
-    select.innerHTML = '<option value="">All categories</option>' + categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
-    if (categories.includes(selected)) select.value = selected;
+  function refreshCategories(){
+    const select=$("categoryFilter");
+    const selected=select.value;
+
+    const categories=[...new Set(
+      currentApps.map(a=>a.category||"App")
+    )].sort((a,b)=>a.localeCompare(b));
+
+    select.innerHTML='<option value="">All categories</option>'+
+      categories.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+
+    if(categories.includes(selected)) select.value=selected;
   }
 
-  async function loadApps() {
-    $("status").textContent = "Loading apps…";
-    const { data, error } = await client.from("apps").select("id,title,description,category,image_url,download_url,created_at").order("created_at", { ascending: false });
-    if (error) {
-      $("status").textContent = "Could not load apps. Check the Supabase table and API permissions.";
-      $("appGrid").innerHTML = '<div class="empty">Apps are temporarily unavailable. Please try again later.</div>';
+  async function loadApps(){
+    $("status").textContent="Loading apps…";
+
+    const {data,error}=await client
+      .from("apps")
+      .select("id,title,description,category,image_url,download_url,created_at")
+      .order("created_at",{ascending:false});
+
+    if(error){
+      $("status").textContent="Could not load apps. Check Supabase table and API permissions.";
+      $("appGrid").innerHTML='<div class="empty">Apps are temporarily unavailable. Please try again later.</div>';
       console.error(error);
       return;
     }
-    currentApps = data || [];
+
+    currentApps=data||[];
     refreshCategories();
     renderApps();
-    if (creatorSession) renderAdminList();
+
+    if(creatorSession) renderAdminList();
   }
 
-  $("search").addEventListener("input", renderApps);
-  $("categoryFilter").addEventListener("change", renderApps);
+  $("search").addEventListener("input",renderApps);
+  $("categoryFilter").addEventListener("change",renderApps);
 
-  $("loginForm").addEventListener("submit", async e => {
+  // Creator login
+  $("loginForm").addEventListener("submit",async e=>{
     e.preventDefault();
-    const message = $("loginMessage");
-    const button = $("loginButton");
-    if ($("creatorId").value.trim().toLowerCase() !== CREATOR_ID.toLowerCase()) {
-      message.textContent = "Creator ID is not recognised.";
+
+    const message=$("loginMessage");
+    const button=$("loginButton");
+
+    if($("creatorId").value.trim().toLowerCase()!==CREATOR_ID.toLowerCase()){
+      message.textContent="Creator ID is not recognised.";
       return;
     }
-    if ($("loginEmail").value.trim().toLowerCase() !== CREATOR_EMAIL.toLowerCase()) {
-      message.textContent = "Use the authorised creator email.";
+
+    const enteredEmail=$("loginEmail").value.trim().toLowerCase();
+
+    if(!CREATOR_EMAILS.includes(enteredEmail)){
+      message.textContent="Use an authorised creator email.";
       return;
     }
-    button.disabled = true;
-    message.textContent = "Signing in…";
-    const { data, error } = await client.auth.signInWithPassword({
-      email: $("loginEmail").value.trim(),
-      password: $("loginPassword").value
+
+    button.disabled=true;
+    message.textContent="Signing in…";
+
+    const {data,error}=await client.auth.signInWithPassword({
+      email:enteredEmail,
+      password:$("loginPassword").value
     });
-    button.disabled = false;
-    $("loginPassword").value = "";
-    if (error) {
-      message.textContent = error.message;
+
+    button.disabled=false;
+    $("loginPassword").value="";
+
+    if(error){
+      message.textContent=error.message;
       return;
     }
-    const { data: access, error: accessError } = await client.from("creator_access").select("user_id").eq("user_id", data.user.id).maybeSingle();
-    if (accessError || !access) {
+
+    const {data:access,error:accessError}=await client
+      .from("creator_access")
+      .select("user_id")
+      .eq("user_id",data.user.id)
+      .maybeSingle();
+
+    if(accessError||!access){
       await client.auth.signOut();
-      message.textContent = "This account does not have creator access.";
+      message.textContent=accessError
+        ? "Could not verify creator access: "+accessError.message
+        : "This account does not have creator access. Add this user's ID to creator_access.";
       return;
     }
-    creatorSession = data.session;
+
+    creatorSession=data.session;
     closeModal("loginModal");
-    message.textContent = "";
-    $("appMessage").textContent = "";
+    $("appMessage").textContent="";
     showModal("adminModal");
     renderAdminList();
   });
 
-  function clearAppForm() {
+  function clearAppForm(){
     $("appForm").reset();
-    $("appId").value = "";
-    $("saveButton").textContent = "Publish app";
-    $("appMessage").textContent = "";
+    $("appId").value="";
+    $("saveButton").textContent="Publish app";
+    $("appMessage").textContent="";
   }
-  $("clearFormButton").addEventListener("click", clearAppForm);
 
-  $("appForm").addEventListener("submit", async e => {
+  $("clearFormButton").addEventListener("click",clearAppForm);
+
+  // Add / update app
+  $("appForm").addEventListener("submit",async e=>{
     e.preventDefault();
-    if (!creatorSession) return;
-    const id = $("appId").value;
-    const record = {
-      title: $("appTitle").value.trim(),
-      category: $("appCategory").value.trim() || "App",
-      description: $("appDescription").value.trim(),
-      image_url: safeUrl($("appImage").value.trim()),
-      download_url: safeUrl($("appDownload").value.trim())
+    if(!creatorSession) return;
+
+    const id=$("appId").value;
+
+    const record={
+      title:$("appTitle").value.trim(),
+      category:$("appCategory").value.trim()||"App",
+      description:$("appDescription").value.trim(),
+      image_url:safeUrl($("appImage").value.trim()),
+      download_url:safeUrl($("appDownload").value.trim())
     };
-    if (!record.title) return;
-    $("saveButton").disabled = true;
-    $("appMessage").textContent = "Saving…";
-    const result = id
-      ? await client.from("apps").update(record).eq("id", id)
+
+    if(!record.title) return;
+
+    $("saveButton").disabled=true;
+    $("appMessage").textContent="Saving…";
+
+    const result=id
+      ? await client.from("apps").update(record).eq("id",id)
       : await client.from("apps").insert(record);
-    $("saveButton").disabled = false;
-    if (result.error) {
-      $("appMessage").textContent = result.error.message;
+
+    $("saveButton").disabled=false;
+
+    if(result.error){
+      $("appMessage").textContent=result.error.message;
       return;
     }
+
     clearAppForm();
-    $("appMessage").textContent = "Saved successfully.";
+    $("appMessage").textContent="Saved successfully.";
     await loadApps();
   });
 
-  function renderAdminList() {
-    const list = $("adminList");
-    if (!currentApps.length) {
-      list.innerHTML = '<div class="status">No apps published yet. Add your first app above.</div>';
+  function renderAdminList(){
+    const list=$("adminList");
+
+    if(!currentApps.length){
+      list.innerHTML='<div class="status">No apps published yet. Add your first app above.</div>';
       return;
     }
-    list.innerHTML = currentApps.map(app => `<div class="admin-item">
-      <div><strong>${escapeHtml(app.title)}</strong><small>${escapeHtml(app.category || "App")}</small></div>
-      <div class="admin-actions"><button class="secondary" type="button" data-edit="${escapeHtml(app.id)}">Edit</button><button class="danger" type="button" data-delete="${escapeHtml(app.id)}">Delete</button></div>
-    </div>`).join("");
-    list.querySelectorAll("[data-edit]").forEach(btn => btn.addEventListener("click", () => {
-      const app = currentApps.find(a => a.id === btn.dataset.edit);
-      if (!app) return;
-      $("appId").value = app.id;
-      $("appTitle").value = app.title || "";
-      $("appCategory").value = app.category || "";
-      $("appDescription").value = app.description || "";
-      $("appImage").value = app.image_url || "";
-      $("appDownload").value = app.download_url || "";
-      $("saveButton").textContent = "Save changes";
-      $("appMessage").textContent = "Editing: " + app.title;
-      $("appTitle").focus();
-    }));
-    list.querySelectorAll("[data-delete]").forEach(btn => btn.addEventListener("click", async () => {
-      const app = currentApps.find(a => a.id === btn.dataset.delete);
-      if (!app || !confirm(`Delete "${app.title}"? This cannot be undone.`)) return;
-      const { error } = await client.from("apps").delete().eq("id", app.id);
-      if (error) {
-        $("appMessage").textContent = error.message;
-        return;
-      }
-      clearAppForm();
-      await loadApps();
-    }));
+
+    list.innerHTML=currentApps.map(app=>`
+      <div class="admin-item">
+        <div>
+          <strong>${escapeHtml(app.title)}</strong>
+          <small>${escapeHtml(app.category||"App")}</small>
+        </div>
+        <div class="admin-actions">
+          <button class="secondary" type="button" data-edit="${escapeHtml(app.id)}">Edit</button>
+          <button class="danger" type="button" data-delete="${escapeHtml(app.id)}">Delete</button>
+        </div>
+      </div>
+    `).join("");
+
+    list.querySelectorAll("[data-edit]").forEach(btn=>{
+      btn.addEventListener("click",()=>{
+        const app=currentApps.find(a=>a.id===btn.dataset.edit);
+        if(!app) return;
+
+        $("appId").value=app.id;
+        $("appTitle").value=app.title||"";
+        $("appCategory").value=app.category||"";
+        $("appDescription").value=app.description||"";
+        $("appImage").value=app.image_url||"";
+        $("appDownload").value=app.download_url||"";
+
+        $("saveButton").textContent="Save changes";
+        $("appMessage").textContent="Editing: "+app.title;
+        $("appTitle").focus();
+      });
+    });
+
+    list.querySelectorAll("[data-delete]").forEach(btn=>{
+      btn.addEventListener("click",async()=>{
+        const app=currentApps.find(a=>a.id===btn.dataset.delete);
+
+        if(!app||!confirm(`Delete "${app.title}"? This cannot be undone.`)) return;
+
+        const {error}=await client
+          .from("apps")
+          .delete()
+          .eq("id",app.id);
+
+        if(error){
+          $("appMessage").textContent=error.message;
+          return;
+        }
+
+        clearAppForm();
+        await loadApps();
+      });
+    });
   }
 
-  $("signOutButton").addEventListener("click", async () => {
+  $("signOutButton").addEventListener("click",async()=>{
     await client.auth.signOut();
-    creatorSession = null;
+    creatorSession=null;
     closeModal("adminModal");
     clearAppForm();
   });
 
-  client.auth.getSession().then(async ({ data }) => {
-    if (data.session) {
-      const { data: access } = await client.from("creator_access").select("user_id").eq("user_id", data.session.user.id).maybeSingle();
-      if (access) {
-        creatorSession = data.session;
+  // Restore authorised creator session
+  client.auth.getSession().then(async({data})=>{
+    if(data.session){
+      const {data:access}=await client
+        .from("creator_access")
+        .select("user_id")
+        .eq("user_id",data.session.user.id)
+        .maybeSingle();
+
+      if(access){
+        creatorSession=data.session;
         renderAdminList();
-      } else {
+      }else{
         await client.auth.signOut();
       }
     }
   });
+
   loadApps();
 })();
 </script>
