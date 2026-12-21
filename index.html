@@ -62,6 +62,7 @@ footer{text-align:center;color:#77869e;font-size:13px;padding:25px 15px 38px}
 .upload-box{display:none;background:#0b1425;border:1px solid var(--line);border-radius:13px;padding:13px;margin-top:14px}
 .upload-heading{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;margin-bottom:9px}
 .upload-percent{font-weight:800;color:#9fc5ff}
+.cancel-upload{padding:7px 11px;font-size:12px;display:none}
 .upload-track{height:12px;background:#263651;border-radius:20px;overflow:hidden}
 .upload-fill{height:100%;width:0%;background:linear-gradient(90deg,#70a5ff,#9b7bff);border-radius:20px;transition:width .12s linear}
 .upload-details{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:8px}
@@ -164,14 +165,17 @@ header{padding-top:38px}
 <div class="form-row">
 <label for="apkFile">Upload APK file (optional)</label>
 <input class="field" id="apkFile" type="file" accept=".apk,application/vnd.android.package-archive">
-<div class="file-note">50 MB വരെ Supabase-ലേക്കും അതിൽ കൂടുതൽ GitHub Releases-ലേക്കും പോകും.</div>
+<div class="file-note">Files up to 50 MB upload to Supabase. Larger files upload to GitHub Releases.</div>
 <div id="currentApk" class="file-current"></div>
 </div>
 
 <div class="upload-box" id="uploadBox" aria-live="polite">
 <div class="upload-heading">
 <span id="uploadTitle">Uploading APK</span>
+<div style="display:flex;align-items:center;gap:9px">
 <span class="upload-percent" id="uploadPercent">0%</span>
+<button class="danger cancel-upload" type="button" id="cancelUploadButton">Cancel upload</button>
+</div>
 </div>
 <div class="upload-track">
 <div class="upload-fill" id="uploadFill"></div>
@@ -226,6 +230,7 @@ let currentApps = [];
 let creatorSession = null;
 let footerClicks = 0;
 let footerTimer = null;
+let activeUploadXhr = null;
 
 function showModal(id){$(id).classList.add("show")}
 function closeModal(id){$(id).classList.remove("show")}
@@ -297,12 +302,21 @@ $("uploadStatus").textContent=status;
 
 function hideUploadProgress(){
 $("uploadBox").style.display="none";
+$("cancelUploadButton").style.display="none";
+$("cancelUploadButton").disabled=false;
 $("uploadFill").style.width="0%";
 $("uploadPercent").textContent="0%";
 $("uploadSize").textContent="0 MB / 0 MB";
 $("uploadRemaining").textContent="Starting…";
 $("uploadStatus").textContent="Preparing upload…";
 }
+
+$("cancelUploadButton").addEventListener("click",()=>{
+if(!activeUploadXhr) return;
+$("cancelUploadButton").disabled=true;
+$("uploadStatus").textContent="Cancelling upload…";
+activeUploadXhr.abort();
+});
 
 function renderApps(){
 const q=$("search").value.trim().toLowerCase();
@@ -446,6 +460,9 @@ setUploadProgress(0,0,file.size,"Destination: Supabase Storage");
 
 return new Promise((resolve,reject)=>{
 const xhr=new XMLHttpRequest();
+activeUploadXhr=xhr;
+$("cancelUploadButton").style.display="inline-block";
+$("cancelUploadButton").disabled=false;
 const encodedPath=path.split("/").map(part=>encodeURIComponent(part)).join("/");
 const uploadUrl=`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${encodedPath}`;
 
@@ -464,6 +481,9 @@ $("uploadRemaining").textContent=percent>=100?"Processing…":formatMB(event.tot
 });
 
 xhr.onload=()=>{
+if(activeUploadXhr===xhr) activeUploadXhr=null;
+$("cancelUploadButton").style.display="none";
+$("cancelUploadButton").disabled=false;
 let response={};
 try{response=JSON.parse(xhr.responseText||"{}")}catch{}
 
@@ -477,8 +497,20 @@ reject(new Error(message));
 }
 };
 
-xhr.onerror=()=>reject(new Error("Network error while uploading to Supabase."));
-xhr.onabort=()=>reject(new Error("Upload cancelled."));
+xhr.onerror=()=>{
+if(activeUploadXhr===xhr) activeUploadXhr=null;
+$("cancelUploadButton").style.display="none";
+$("cancelUploadButton").disabled=false;
+reject(new Error("Network error while uploading to Supabase."));
+};
+
+xhr.onabort=()=>{
+if(activeUploadXhr===xhr) activeUploadXhr=null;
+$("cancelUploadButton").style.display="none";
+$("cancelUploadButton").disabled=false;
+reject(new Error("Upload cancelled."));
+};
+
 xhr.send(file);
 });
 }
@@ -498,6 +530,9 @@ setUploadProgress(0,0,file.size,"Destination: GitHub Releases via Cloudflare Wor
 
 return new Promise((resolve,reject)=>{
 const xhr=new XMLHttpRequest();
+activeUploadXhr=xhr;
+$("cancelUploadButton").style.display="inline-block";
+$("cancelUploadButton").disabled=false;
 xhr.open("POST",WORKER_URL,true);
 xhr.setRequestHeader("Authorization","Bearer "+sessionData.session.access_token);
 
@@ -510,6 +545,9 @@ $("uploadRemaining").textContent=percent>=100?"Processing…":formatMB(event.tot
 });
 
 xhr.onload=()=>{
+if(activeUploadXhr===xhr) activeUploadXhr=null;
+$("cancelUploadButton").style.display="none";
+$("cancelUploadButton").disabled=false;
 let response={};
 try{response=JSON.parse(xhr.responseText||"{}")}catch{}
 
@@ -523,8 +561,20 @@ reject(new Error(message));
 }
 };
 
-xhr.onerror=()=>reject(new Error("Network or CORS error. Check Cloudflare Worker."));
-xhr.onabort=()=>reject(new Error("Upload cancelled."));
+xhr.onerror=()=>{
+if(activeUploadXhr===xhr) activeUploadXhr=null;
+$("cancelUploadButton").style.display="none";
+$("cancelUploadButton").disabled=false;
+reject(new Error("Network or CORS error. Check Cloudflare Worker."));
+};
+
+xhr.onabort=()=>{
+if(activeUploadXhr===xhr) activeUploadXhr=null;
+$("cancelUploadButton").style.display="none";
+$("cancelUploadButton").disabled=false;
+reject(new Error("Upload cancelled."));
+};
+
 xhr.send(formData);
 });
 }
