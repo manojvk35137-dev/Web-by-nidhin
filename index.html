@@ -192,7 +192,6 @@ Independent app creator
 <button type="button" id="uploadLogoButton" style="margin-top:10px">Upload website logo</button>
 <div id="logoMessage" class="status" aria-live="polite"></div>
 </section>
-
 <form id="appForm">
 <input id="appId" type="hidden">
 
@@ -979,8 +978,7 @@ saveButton.disabled=false;
 hideUploadProgress();
 }
 });
-
-// WEBSITE LOGO PREVIEW
+  // WEBSITE LOGO PREVIEW
 $("siteLogoFile").addEventListener("change",()=>{
 const file=$("siteLogoFile").files[0];
 
@@ -1122,314 +1120,20 @@ siteLogoPath=data?.logo_path||"";
 await displaySiteLogo(siteLogoPath);
 }
 
-loadSiteLogo();
-  // EDIT APP IN A SEPARATE WINDOW
+// OPEN EDIT PAGE IN A NEW WINDOW
 function openEditWindow(app){
 if(!creatorSession){
 alert("Please sign in again.");
 return;
 }
 
-const popup=window.open(
-"",
-"appsByNidhinEdit",
-"width=620,height=850,resizable=yes,scrollbars=yes"
-);
+const editUrl="edit.html?id="+encodeURIComponent(app.id);
+const popup=window.open(editUrl,"_blank");
 
 if(!popup){
-alert("Popup blocked. Please allow popups for this website.");
-return;
+alert("Please allow popups for this website.");
 }
-
-const currentIconUrl=getIconUrl(app.icon_path);
-const currentApkText=app.apk_path
-? (isExternalApk(app.apk_path)?"External APK link":"APK already uploaded — unchanged")
-: "No APK uploaded";
-
-popup.document.open();
-popup.document.write(`<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Edit ${escapeHtml(app.title)}</title>
-<style>
-*{box-sizing:border-box}
-body{
-margin:0;
-padding:22px;
-background:#080e1b;
-color:#f4f7ff;
-font:15px/1.5 system-ui,Arial,sans-serif
 }
-h2{margin:0 0 5px}
-p{color:#9cabc2;font-size:13px;margin:0 0 18px}
-label{display:block;margin:13px 0 6px;font-size:13px;color:#c2cde0}
-input,textarea{
-width:100%;
-padding:12px;
-border:1px solid #263651;
-border-radius:10px;
-background:#0b1425;
-color:#f4f7ff;
-font:inherit;
-outline:none
-}
-input:focus,textarea:focus{border-color:#70a5ff}
-button{
-padding:11px 17px;
-border:0;
-border-radius:10px;
-background:linear-gradient(110deg,#70a5ff,#9b7bff);
-color:#081120;
-font-weight:800;
-cursor:pointer
-}
-button:disabled{opacity:.55;cursor:not-allowed}
-.secondary{
-background:#202e46;
-color:#fff;
-border:1px solid #263651
-}
-.actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
-.preview{
-display:none;
-width:85px;
-height:85px;
-object-fit:contain;
-border-radius:14px;
-background:#202e46;
-padding:5px;
-margin-top:10px
-}
-.note{color:#9cabc2;font-size:12px;margin-top:6px}
-.message{margin-top:15px;font-size:13px;color:#9fc5ff;overflow-wrap:anywhere}
-</style>
-</head>
-<body>
-<h2>Edit app</h2>
-<p>Update app details. Existing APK will remain unchanged.</p>
-
-<form id="editForm">
-<label for="title">App title *</label>
-<input id="title" maxlength="90" required>
-
-<label for="category">Category</label>
-<input id="category" maxlength="40">
-
-<label for="description">Description</label>
-<textarea id="description" rows="4" maxlength="1200"></textarea>
-
-<label for="image">Banner image URL</label>
-<input id="image" type="url">
-
-<label for="download">External download / app link</label>
-<input id="download" type="url">
-
-<label for="icon">Replace app icon (optional)</label>
-<input id="icon" type="file" accept="image/png,image/jpeg,image/webp">
-<div class="note">PNG, JPG or WEBP. Maximum 5 MB.</div>
-
-<img id="preview" class="preview" alt="New icon preview">
-
-<div class="note" style="margin-top:15px">
-<strong>Current icon:</strong> ${currentIconUrl?`<a href="${escapeHtml(currentIconUrl)}" target="_blank" rel="noopener" style="color:#9fc5ff">View current icon</a>`:"No icon"}
-</div>
-
-<div class="note" style="margin-top:10px">
-<strong>APK:</strong> ${escapeHtml(currentApkText)}.
-Editing does not change or delete the existing APK.
-</div>
-
-<div class="actions">
-<button id="save" type="submit">Save changes</button>
-<button class="secondary" id="cancel" type="button">Cancel</button>
-</div>
-
-<div id="message" class="message" role="status"></div>
-</form>
-</body>
-</html>`);
-popup.document.close();
-
-// Fill popup fields from the parent window
-const d=popup.document;
-
-d.getElementById("title").value=app.title||"";
-d.getElementById("category").value=app.category||"";
-d.getElementById("description").value=app.description||"";
-d.getElementById("image").value=app.image_url||"";
-d.getElementById("download").value=app.download_url||"";
-
-let previewUrl=null;
-
-d.getElementById("icon").addEventListener("change",()=>{
-const file=d.getElementById("icon").files[0];
-const preview=d.getElementById("preview");
-
-if(previewUrl){
-URL.revokeObjectURL(previewUrl);
-previewUrl=null;
-}
-
-if(!file){
-preview.style.display="none";
-return;
-}
-
-if(!["image/png","image/jpeg","image/webp"].includes(file.type)){
-d.getElementById("message").textContent="Select PNG, JPG or WEBP.";
-d.getElementById("icon").value="";
-return;
-}
-
-if(file.size>5*1024*1024){
-d.getElementById("message").textContent="Icon must be under 5 MB.";
-d.getElementById("icon").value="";
-return;
-}
-
-previewUrl=URL.createObjectURL(file);
-preview.src=previewUrl;
-preview.style.display="block";
-});
-
-d.getElementById("cancel").addEventListener("click",()=>{
-popup.close();
-});
-
-// IMPORTANT: Parent window directly handles popup form submission.
-// No requestParentSave function or BroadcastChannel is needed.
-d.getElementById("editForm").addEventListener("submit",async event=>{
-event.preventDefault();
-
-const saveButton=d.getElementById("save");
-const message=d.getElementById("message");
-
-if(saveButton.disabled) return;
-
-saveButton.disabled=true;
-saveButton.textContent="Saving…";
-message.textContent="Saving changes…";
-
-const fields={
-title:d.getElementById("title").value.trim(),
-category:d.getElementById("category").value.trim()||"App",
-description:d.getElementById("description").value.trim(),
-image_url:d.getElementById("image").value.trim(),
-download_url:d.getElementById("download").value.trim()
-};
-
-const iconFile=d.getElementById("icon").files[0]||null;
-
-try{
-await window.saveEditedApp(
-app.id,
-fields,
-iconFile,
-popup
-);
-
-}catch(error){
-message.textContent=error.message||"Save failed.";
-saveButton.disabled=false;
-saveButton.textContent="Save changes";
-}
-});
-}
-
-// SAVE EDITED APP IN PARENT WINDOW
-window.saveEditedApp=async function(appId,fields,iconFile,popup){
-if(!creatorSession){
-throw new Error("Please sign in again.");
-}
-
-if(!fields.title){
-throw new Error("App title is required.");
-}
-
-let newIconPath=null;
-
-try{
-let finalIconPath="";
-
-const existing=currentApps.find(a=>String(a.id)===String(appId));
-
-if(!existing){
-throw new Error("App not found. Refresh the page and try again.");
-}
-
-if(iconFile){
-if(!["image/png","image/jpeg","image/webp"].includes(iconFile.type)){
-throw new Error("Icon must be PNG, JPG or WEBP.");
-}
-
-if(iconFile.size>5*1024*1024){
-throw new Error("Icon must be under 5 MB.");
-}
-
-const message=popup.document.getElementById("message");
-if(message) message.textContent="Uploading new icon…";
-
-newIconPath=await uploadImageWithProgress(iconFile);
-finalIconPath=newIconPath;
-}else{
-finalIconPath=existing.icon_path||"";
-}
-
-const record={
-title:fields.title,
-category:fields.category||"App",
-description:fields.description||"",
-image_url:safeUrl(fields.image_url),
-download_url:safeUrl(fields.download_url),
-icon_path:finalIconPath,
-
-// Keep the existing APK exactly as it is.
-apk_path:existing.apk_path||""
-};
-
-const {error}=await client.from("apps")
-.update(record)
-.eq("id",appId);
-
-if(error) throw error;
-
-// Refresh app list after successful update.
-await loadApps();
-
-const message=popup.document.getElementById("message");
-const saveButton=popup.document.getElementById("save");
-
-if(message) message.textContent="Saved successfully!";
-if(saveButton){
-saveButton.textContent="Saved!";
-saveButton.disabled=true;
-}
-
-// Delete old icon only after the database update succeeds.
-if(iconFile&&existing.icon_path&&existing.icon_path!==newIconPath){
-await deleteStorageFile(ICON_BUCKET,existing.icon_path);
-}
-
-setTimeout(()=>{
-if(popup&&!popup.closed){
-popup.close();
-}
-},900);
-
-return true;
-
-}catch(error){
-
-// Remove the new icon if database update failed.
-if(newIconPath){
-await deleteStorageFile(ICON_BUCKET,newIconPath);
-}
-
-throw error;
-}
-};
 
 // INITIAL LOAD
 loadSiteLogo();
