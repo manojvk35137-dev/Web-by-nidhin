@@ -106,9 +106,12 @@ header{padding-top:38px}
 </head>
 
 <body>
-
 <header>
-<div class="brand"><img id="siteLogo" class="site-logo" alt="Website logo"><span class="brand-mark" id="brandMark"></span> Independent app creator</div>
+<div class="brand">
+<img id="siteLogo" class="site-logo" alt="Website logo">
+<span class="brand-mark" id="brandMark"></span>
+Independent app creator
+</div>
 <h1>Apps <span>by Nidhin</span></h1>
 <p class="subtitle">Discover apps and games made with creativity. Search the collection and find something useful.</p>
 </header>
@@ -120,7 +123,6 @@ header{padding-top:38px}
 <option value="">All categories</option>
 </select>
 </div>
-
 <div id="status" class="status" aria-live="polite">Loading apps…</div>
 <section id="appGrid" class="grid" aria-label="Apps list">
 <div class="empty">Loading apps…</div>
@@ -139,7 +141,6 @@ header{padding-top:38px}
 <button class="secondary" type="button" data-close="loginModal">Close</button>
 </div>
 <p>Creator access only. Sign in with an authorised account.</p>
-
 <form id="loginForm">
 <div class="form-row">
 <label for="creatorId">Creator ID</label>
@@ -178,9 +179,15 @@ header{padding-top:38px}
 <input class="field" id="siteLogoFile" type="file" accept="image/png,image/jpeg,image/webp" style="margin-top:10px">
 <img id="siteLogoPreview" class="icon-preview" alt="Website logo preview">
 <div class="logo-progress" id="logoProgress" aria-live="polite">
-<div class="upload-heading"><span id="logoProgressText">Uploading logo…</span><strong class="upload-percent" id="logoPercent">0%</strong></div>
+<div class="upload-heading">
+<span id="logoProgressText">Uploading logo…</span>
+<strong class="upload-percent" id="logoPercent">0%</strong>
+</div>
 <div class="upload-track"><div class="upload-fill" id="logoFill"></div></div>
-<div class="upload-details"><span id="logoSize">0 MB / 0 MB</span><span id="logoStatus">Preparing…</span></div>
+<div class="upload-details">
+<span id="logoSize">0 MB / 0 MB</span>
+<span id="logoStatus">Preparing…</span>
+</div>
 </div>
 <button type="button" id="uploadLogoButton" style="margin-top:10px">Upload website logo</button>
 <div id="logoMessage" class="status" aria-live="polite"></div>
@@ -222,7 +229,6 @@ header{padding-top:38px}
 <input class="field" id="appDownload" type="url" placeholder="https://…">
 </div>
 
-<!-- APK UPLOAD: NEW APP ONLY; EDITING OPENS IN A SEPARATE WINDOW -->
 <div class="form-row" id="apkUploadRow">
 <label for="apkFile">Upload APK file (optional)</label>
 <input class="field" id="apkFile" type="file" accept=".apk,application/vnd.android.package-archive">
@@ -230,7 +236,6 @@ header{padding-top:38px}
 <div id="currentApk" class="file-current"></div>
 </div>
 
-<!-- UPLOAD PROGRESS -->
 <div class="upload-box" id="uploadBox" aria-live="polite">
 <div class="upload-heading">
 <div style="display:flex;align-items:center;gap:9px">
@@ -242,11 +247,9 @@ header{padding-top:38px}
 <button class="danger cancel-upload" type="button" id="cancelUploadButton">Cancel</button>
 </div>
 </div>
-
 <div class="upload-track">
 <div class="upload-fill" id="uploadFill"></div>
 </div>
-
 <div class="upload-details">
 <span id="uploadSize">0 MB / 0 MB</span>
 <span id="uploadRemaining">Starting…</span>
@@ -268,7 +271,6 @@ header{padding-top:38px}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
 (() => {
 "use strict";
@@ -369,7 +371,6 @@ return /^https?:\/\//i.test(String(value||""));
 function getPublicUrl(bucket,path){
 if(!path) return "";
 if(isExternalApk(path)) return safeUrl(path);
-
 const {data}=client.storage.from(bucket).getPublicUrl(path);
 return safeUrl(data?.publicUrl||"");
 }
@@ -544,541 +545,294 @@ if(creatorSession) renderAdminList();
 
 $("search").addEventListener("input",renderApps);
 $("categoryFilter").addEventListener("change",renderApps);
+  // AUTHENTICATION
+async function checkCreatorAccess(session){
+if(!session?.user?.email) return false;
 
-// CREATOR LOGIN
+const email=session.user.email.toLowerCase();
+
+if(!CREATOR_EMAILS.includes(email)) return false;
+
+const {data,error}=await client.from("creator_access")
+.select("email")
+.eq("email",email)
+.maybeSingle();
+
+if(error){
+console.error("Creator access check:",error);
+return false;
+}
+
+return !!data;
+}
+
 $("loginForm").addEventListener("submit",async e=>{
 e.preventDefault();
 
-const message=$("loginMessage");
 const button=$("loginButton");
-
-if($("creatorId").value.trim().toLowerCase()!==CREATOR_ID.toLowerCase()){
-message.textContent="Creator ID is not recognised.";
-return;
-}
-
-const enteredEmail=$("loginEmail").value.trim().toLowerCase();
-
-if(!CREATOR_EMAILS.includes(enteredEmail)){
-message.textContent="Use an authorised creator email.";
-return;
-}
-
 button.disabled=true;
-message.textContent="Signing in…";
+$("loginMessage").textContent="Signing in…";
 
 try{
-const {data,error}=await client.auth.signInWithPassword({
-email:enteredEmail,
-password:$("loginPassword").value
-});
+const creatorId=$("creatorId").value.trim();
+const email=$("loginEmail").value.trim().toLowerCase();
+const password=$("loginPassword").value;
 
-$("loginPassword").value="";
+if(creatorId!==CREATOR_ID){
+throw new Error("Invalid Creator ID.");
+}
+
+if(!CREATOR_EMAILS.includes(email)){
+throw new Error("This email is not authorised.");
+}
+
+const {data,error}=await client.auth.signInWithPassword({
+email,
+password
+});
 
 if(error) throw error;
 
-const {data:access,error:accessError}=await client.from("creator_access")
-.select("user_id")
-.eq("user_id",data.user.id)
-.maybeSingle();
+const allowed=await checkCreatorAccess(data.session);
 
-if(accessError||!access){
+if(!allowed){
 await client.auth.signOut();
-throw new Error(accessError
-?"Could not verify creator access: "+accessError.message
-:"This account does not have creator access.");
+throw new Error("Creator access not found. Check creator_access table.");
 }
 
 creatorSession=data.session;
-
 closeModal("loginModal");
-$("appMessage").textContent="";
+$("loginMessage").textContent="";
 showModal("adminModal");
-renderAdminList();
+await loadApps();
 
 }catch(error){
-message.textContent=error.message||"Login failed.";
+$("loginMessage").textContent=error.message||"Sign in failed.";
 }finally{
 button.disabled=false;
 }
 });
 
-// CLEAR FORM
-function clearAppForm(){
-$("appForm").reset();
-$("appId").value="";
-$("saveButton").textContent="Publish app";
-$("appMessage").textContent="";
-$("currentApk").textContent="";
-$("currentIcon").textContent="";
-$("iconPreview").style.display="none";
-
-// SHOW APK UPLOAD AGAIN FOR NEW APP
-$("apkUploadRow").style.display="block";
-
-if(iconPreviewUrl){
-URL.revokeObjectURL(iconPreviewUrl);
-iconPreviewUrl=null;
-}
-
-hideUploadProgress();
-}
-
-$("clearFormButton").addEventListener("click",clearAppForm);
-
-// SMALL APK: SUPABASE
-async function uploadToSupabase(file){
-const path=`apps/${crypto.randomUUID()}-${safeFileName(file.name)}`;
-
-const {data:sessionData,error:sessionError}=await client.auth.getSession();
-
-if(sessionError) throw sessionError;
-if(!sessionData.session) throw new Error("Your session expired. Please sign in again.");
-
-$("uploadTitle").textContent="Uploading APK";
-setProvider("S");
-$("uploadRemaining").textContent="Starting…";
-setUploadProgress(0,0,file.size,"Preparing upload…");
-
-return new Promise((resolve,reject)=>{
-const xhr=new XMLHttpRequest();
-activeUploadXhr=xhr;
-
-$("cancelUploadButton").style.display="inline-block";
-$("cancelUploadButton").disabled=false;
-
-const encodedPath=path.split("/").map(part=>encodeURIComponent(part)).join("/");
-const uploadUrl=`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${encodedPath}`;
-
-xhr.open("POST",uploadUrl,true);
-xhr.setRequestHeader("apikey",SUPABASE_PUBLISHABLE_KEY);
-xhr.setRequestHeader("Authorization","Bearer "+sessionData.session.access_token);
-xhr.setRequestHeader("Content-Type","application/vnd.android.package-archive");
-xhr.setRequestHeader("x-upsert","false");
-
-xhr.upload.addEventListener("progress",event=>{
-if(!event.lengthComputable) return;
-
-const percent=Math.min(100,Math.round(event.loaded/event.total*100));
-
-setUploadProgress(percent,event.loaded,event.total,
-percent>=100?"Processing…":"Uploading APK…");
-
-$("uploadRemaining").textContent=percent>=100
-?"Processing…"
-:formatMB(event.total-event.loaded)+" remaining";
+$("signOutButton").addEventListener("click",async()=>{
+await client.auth.signOut();
+creatorSession=null;
+closeModal("adminModal");
 });
 
-xhr.onload=()=>{
-if(activeUploadXhr===xhr) activeUploadXhr=null;
-
-$("cancelUploadButton").style.display="none";
-$("cancelUploadButton").disabled=false;
-
-let response={};
-try{response=JSON.parse(xhr.responseText||"{}")}catch{}
-
-if(xhr.status>=200&&xhr.status<300){
-setUploadProgress(100,file.size,file.size,"Upload complete!");
-$("uploadRemaining").textContent="Complete";
-resolve(path);
-}else{
-const message=response.message||response.error||response.msg||xhr.responseText||"Upload failed. HTTP "+xhr.status;
-reject(new Error(message));
-}
-};
-
-xhr.onerror=()=>{
-if(activeUploadXhr===xhr) activeUploadXhr=null;
-$("cancelUploadButton").style.display="none";
-$("cancelUploadButton").disabled=false;
-reject(new Error("Network error while uploading."));
-};
-
-xhr.onabort=()=>{
-if(activeUploadXhr===xhr) activeUploadXhr=null;
-$("cancelUploadButton").style.display="none";
-$("cancelUploadButton").disabled=false;
-reject(new Error("Upload cancelled."));
-};
-
-xhr.send(file);
-});
+client.auth.onAuthStateChange(async(event,session)=>{
+if(event==="SIGNED_OUT"){
+creatorSession=null;
+return;
 }
 
-// LARGE APK: GITHUB RELEASES
-async function uploadToGitHub(file){
-const {data:sessionData,error:sessionError}=await client.auth.getSession();
+if(session?.user){
+const allowed=await checkCreatorAccess(session);
 
-if(sessionError) throw sessionError;
-if(!sessionData.session) throw new Error("Your session expired. Please sign in again.");
-
-const formData=new FormData();
-formData.append("file",file,file.name);
-
-$("uploadTitle").textContent="Uploading APK";
-setProvider("G");
-$("uploadRemaining").textContent="Starting…";
-setUploadProgress(0,0,file.size,"Preparing upload…");
-
-return new Promise((resolve,reject)=>{
-const xhr=new XMLHttpRequest();
-activeUploadXhr=xhr;
-
-$("cancelUploadButton").style.display="inline-block";
-$("cancelUploadButton").disabled=false;
-
-xhr.open("POST",WORKER_URL,true);
-xhr.setRequestHeader("Authorization","Bearer "+sessionData.session.access_token);
-
-xhr.upload.addEventListener("progress",event=>{
-if(!event.lengthComputable) return;
-
-const percent=Math.min(100,Math.round(event.loaded/event.total*100));
-
-setUploadProgress(percent,event.loaded,event.total,
-percent>=100?"Processing…":"Uploading APK…");
-
-$("uploadRemaining").textContent=percent>=100
-?"Processing…"
-:formatMB(event.total-event.loaded)+" remaining";
+if(allowed){
+creatorSession=session;
+}
+}
 });
 
-xhr.onload=()=>{
-if(activeUploadXhr===xhr) activeUploadXhr=null;
+// RESTORE SESSION
+(async()=>{
+const {data}=await client.auth.getSession();
 
-$("cancelUploadButton").style.display="none";
-$("cancelUploadButton").disabled=false;
+if(data.session){
+const allowed=await checkCreatorAccess(data.session);
 
-let response={};
-try{response=JSON.parse(xhr.responseText||"{}")}catch{}
-
-if(xhr.status>=200&&xhr.status<300&&response.success&&response.downloadUrl){
-setUploadProgress(100,file.size,file.size,"Upload complete!");
-$("uploadRemaining").textContent="Complete";
-resolve(response.downloadUrl);
-}else{
-const message=response.details||response.error||"Upload failed. HTTP "+xhr.status;
-reject(new Error(message));
+if(allowed){
+creatorSession=data.session;
 }
-};
-
-xhr.onerror=()=>{
-if(activeUploadXhr===xhr) activeUploadXhr=null;
-$("cancelUploadButton").style.display="none";
-$("cancelUploadButton").disabled=false;
-reject(new Error("Network or CORS error. Check Worker settings."));
-};
-
-xhr.onabort=()=>{
-if(activeUploadXhr===xhr) activeUploadXhr=null;
-$("cancelUploadButton").style.display="none";
-$("cancelUploadButton").disabled=false;
-reject(new Error("Upload cancelled."));
-};
-
-xhr.send(formData);
-});
 }
-
-// APK ROUTING
-async function uploadApk(file){
-if(!file) return "";
-
-if(!file.name.toLowerCase().endsWith(".apk"))
-throw new Error("Please select a valid .apk file.");
-
-if(file.size===0)
-throw new Error("The selected APK file is empty.");
-
-if(!creatorSession)
-throw new Error("Please sign in again.");
-
-if(file.size<=SUPABASE_LIMIT){
-return await uploadToSupabase(file);
-}
-
-return await uploadToGitHub(file);
-}
-
-// IMAGE UPLOAD WITH REAL XHR PROGRESS (APP ICON + WEBSITE LOGO)
-async function uploadImageWithProgress(file,folder,onProgress){
-if(!file) return "";
-if(!["image/png","image/jpeg","image/webp"].includes(file.type))
-throw new Error("Only PNG, JPG and WEBP images are supported.");
-if(file.size>5*1024*1024) throw new Error("Image must be under 5 MB.");
-const {data:sessionData,error:sessionError}=await client.auth.getSession();
-if(sessionError) throw sessionError;
-if(!sessionData.session) throw new Error("Your session expired. Please sign in again.");
-const path=`${folder}/${crypto.randomUUID()}-${safeFileName(file.name)}`;
-const encodedPath=path.split("/").map(part=>encodeURIComponent(part)).join("/");
-const uploadUrl=`${SUPABASE_URL}/storage/v1/object/${ICON_BUCKET}/${encodedPath}`;
-return new Promise((resolve,reject)=>{
-const xhr=new XMLHttpRequest();
-xhr.open("POST",uploadUrl,true);
-xhr.setRequestHeader("apikey",SUPABASE_PUBLISHABLE_KEY);
-xhr.setRequestHeader("Authorization","Bearer "+sessionData.session.access_token);
-xhr.setRequestHeader("Content-Type",file.type);
-xhr.setRequestHeader("x-upsert","false");
-xhr.upload.addEventListener("progress",event=>{
-if(event.lengthComputable&&onProgress) onProgress(event.loaded,event.total,Math.min(100,Math.round(event.loaded/event.total*100)));
-});
-xhr.onload=()=>{
-let response={};try{response=JSON.parse(xhr.responseText||"{}")}catch{}
-if(xhr.status>=200&&xhr.status<300) resolve(path);
-else reject(new Error(response.message||response.error||response.msg||"Image upload failed. HTTP "+xhr.status));
-};
-xhr.onerror=()=>reject(new Error("Network or CORS error while uploading image."));
-xhr.onabort=()=>reject(new Error("Image upload cancelled."));
-xhr.send(file);
-});
-}
-
-
-// WEBSITE LOGO: stored in the public app-icons bucket; site_settings row shares it with visitors.
-async function loadSiteLogo(){
-try{
-const {data,error}=await client.from("site_settings").select("logo_path").eq("id",1).maybeSingle();
-if(error) throw error;
-siteLogoPath=data?.logo_path||"";
-applySiteLogo(siteLogoPath);
-}catch(error){console.warn("Website logo settings unavailable. Create the site_settings table using the SQL instructions.",error);}
-}
-function applySiteLogo(path){
-const img=$("siteLogo");
-const mark=$("brandMark");
-const url=getIconUrl(path);
-if(url){img.src=url;img.style.display="inline-block";mark.style.display="none";}
-else{img.removeAttribute("src");img.style.display="none";mark.style.display="inline-block";}
-}
-$("siteLogoFile").addEventListener("change",()=>{
-const file=$("siteLogoFile").files[0];
-if(logoPreviewUrl){URL.revokeObjectURL(logoPreviewUrl);logoPreviewUrl=null;}
-if(!file){$("siteLogoPreview").style.display="none";return;}
-if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>5*1024*1024){$("logoMessage").textContent="Choose PNG, JPG or WEBP under 5 MB.";$("siteLogoFile").value="";return;}
-logoPreviewUrl=URL.createObjectURL(file);$("siteLogoPreview").src=logoPreviewUrl;$("siteLogoPreview").style.display="block";$("logoMessage").textContent="";
-});
-$("uploadLogoButton").addEventListener("click",async()=>{
-const file=$("siteLogoFile").files[0];
-if(!file){$("logoMessage").textContent="Choose a logo image first.";return;}
-if(!creatorSession){$("logoMessage").textContent="Please sign in again.";return;}
-const button=$("uploadLogoButton");button.disabled=true;$("logoMessage").textContent="Uploading logo…";$("logoProgress").style.display="block";
-try{
-const newPath=await uploadImageWithProgress(file,"logos",(loaded,total,percent)=>{
-$("logoFill").style.width=percent+"%";$("logoPercent").textContent=percent+"%";$("logoSize").textContent=formatMB(loaded)+" / "+formatMB(total);$("logoStatus").textContent=percent>=100?"Saving settings…":"Uploading…";
-});
-const {error}=await client.from("site_settings").upsert({id:1,logo_path:newPath},{onConflict:"id"});
-if(error){try{await removeIcon(newPath)}catch(cleanupError){console.warn(cleanupError)}throw error;}
-const oldPath=siteLogoPath;siteLogoPath=newPath;applySiteLogo(newPath);
-$("logoFill").style.width="100%";$("logoPercent").textContent="100%";$("logoStatus").textContent="Complete ✓";$("logoMessage").textContent="Website logo updated successfully!";$("siteLogoFile").value="";
-if(logoPreviewUrl){URL.revokeObjectURL(logoPreviewUrl);logoPreviewUrl=null;}$("siteLogoPreview").style.display="none";
-if(oldPath){try{await removeIcon(oldPath)}catch(cleanupError){console.warn(cleanupError)}}
-}catch(error){$("logoMessage").textContent="Logo upload failed: "+(error.message||"Unknown error");}
-finally{button.disabled=false;}
-});
-
-// DELETE STORAGE FILES
-async function removeApk(path){
-if(!path||isExternalApk(path)) return true;
-
-const {error}=await client.storage.from(BUCKET).remove([path]);
-
-if(error) throw new Error("Old APK cleanup failed: "+error.message);
-
-return true;
-}
-
-async function removeIcon(path){
-if(!path) return true;
-
-const {error}=await client.storage.from(ICON_BUCKET).remove([path]);
-
-if(error) throw new Error("Old icon cleanup failed: "+error.message);
-
-return true;
-}
-
-// PUBLISH / UPDATE
-$("appForm").addEventListener("submit",async e=>{
-e.preventDefault();
-
-if(!creatorSession) return;
-
-const id=$("appId").value;
-const existing=currentApps.find(a=>a.id===id);
-
-// During edit APK input is hidden and cleared.
-// Existing APK path is therefore preserved.
-const selectedFile=$("appId").value
-?null
-:$("apkFile").files[0];
-
-const selectedIcon=$("appIcon").files[0];
-
-const record={
-title:$("appTitle").value.trim(),
-category:$("appCategory").value.trim()||"App",
-description:$("appDescription").value.trim(),
-image_url:safeUrl($("appImage").value.trim()),
-download_url:safeUrl($("appDownload").value.trim()),
-apk_path:existing?.apk_path||"",
-icon_path:existing?.icon_path||""
-};
-
-if(!record.title) return;
-
-$("saveButton").disabled=true;
-
-let newApkPath="";
-let newIconPath="";
-let saved=false;
-
-try{
-
-// APK: NEW APP ONLY
-if(selectedFile){
-newApkPath=await uploadApk(selectedFile);
-record.apk_path=newApkPath;
-}
-
-// ICON
-if(selectedIcon){
-$("uploadTitle").textContent="Uploading icon";
-setProvider("S");
-$("uploadBox").style.display="block";
-$("uploadStatus").textContent="Uploading app icon…";
-
-newIconPath=await uploadImageWithProgress(selectedIcon,"icons",(loaded,total,percent)=>{
-setUploadProgress(percent,loaded,total,percent>=100?"Processing icon…":"Uploading app icon…");
-$("uploadRemaining").textContent=percent>=100?"Processing…":formatMB(total-loaded)+" remaining";
-});
-record.icon_path=newIconPath;
-
-setUploadProgress(100,selectedIcon.size,selectedIcon.size,"Icon upload complete!");
-$("uploadRemaining").textContent="Complete";
-}
-
-$("appMessage").textContent="Saving app details…";
-
-const result=id
-?await client.from("apps").update(record).eq("id",id)
-:await client.from("apps").insert(record);
-
-if(result.error) throw result.error;
-
-saved=true;
-
-// CLEAN OLD APK ONLY IF A NEW APK WAS UPLOADED
-if(selectedFile&&existing?.apk_path){
-try{await removeApk(existing.apk_path)}
-catch(cleanupError){console.warn(cleanupError)}
-}
-
-// CLEAN OLD ICON AFTER SUCCESS
-if(selectedIcon&&existing?.icon_path){
-try{await removeIcon(existing.icon_path)}
-catch(cleanupError){console.warn(cleanupError)}
-}
-
-clearAppForm();
-$("appMessage").textContent="App published successfully!";
 
 await loadApps();
+})();
 
-}catch(error){
+// APK UPLOAD USING SUPABASE STORAGE
+function uploadToSupabase(file,path,onProgress){
+return new Promise((resolve,reject)=>{
+const xhr=new XMLHttpRequest();
+activeUploadXhr=xhr;
 
-if(!saved){
-if(newApkPath){
-try{await removeApk(newApkPath)}catch(cleanupError){console.warn(cleanupError)}
+xhr.open("POST",`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`);
+xhr.setRequestHeader("apikey",SUPABASE_PUBLISHABLE_KEY);
+xhr.setRequestHeader("Authorization","Bearer "+(creatorSession?.access_token||""));
+xhr.setRequestHeader("Content-Type",file.type||"application/octet-stream");
+xhr.setRequestHeader("x-upsert","true");
+
+xhr.upload.onprogress=e=>{
+if(e.lengthComputable){
+const percent=Math.round(e.loaded/e.total*100);
+onProgress(percent,e.loaded,e.total);
 }
-
-if(newIconPath){
-try{await removeIcon(newIconPath)}catch(cleanupError){console.warn(cleanupError)}
-}
-}
-
-$("appMessage").textContent=error.message||"Could not save app.";
-console.error(error);
-
-}finally{
-$("saveButton").disabled=false;
-}
-});
-
-// EDIT APP IN A SEPARATE WINDOW. APK IS INTENTIONALLY NOT EDITABLE.
-function openEditWindow(app){
-const channelName="appsByNidhinEdit_"+crypto.randomUUID();
-const popup=window.open("","appsByNidhinEdit","width=560,height=780,resizable=yes,scrollbars=yes");
-if(!popup){$("appMessage").textContent="Popup blocked. Allow popups for this website and try Edit again.";return;}
-// Use BroadcastChannel instead of window.opener: some browsers/isolation settings
-// deliberately set window.opener to null for separately opened windows.
-popup.name=channelName;
-const editChannel=new BroadcastChannel(channelName);
-editChannel.addEventListener("message",async event=>{
-const msg=event.data||{};
-if(msg.type!=="save-edit") return;
-try{
-await window.saveEditedApp(msg.id,msg.fields,msg.iconFile||null,popup);
-editChannel.postMessage({type:"save-edit-result",requestId:msg.requestId,ok:true});
-}catch(error){
-editChannel.postMessage({type:"save-edit-result",requestId:msg.requestId,ok:false,message:error.message||"Could not save changes."});
-}
-});
-popup.addEventListener("beforeunload",()=>editChannel.close());
-popup.document.open();
-popup.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edit app</title><style>
-*{box-sizing:border-box}body{margin:0;padding:20px;background:#080e1b;color:#f4f7ff;font:15px/1.5 system-ui,Arial}main{max-width:520px;margin:auto;background:#111c30;border:1px solid #30415e;border-radius:16px;padding:20px}h2{margin:0 0 5px}p,.note{color:#9cabc2;font-size:13px}.row{margin:13px 0}label{display:block;font-size:13px;margin-bottom:6px;color:#c2cde0}input,textarea{width:100%;padding:12px;background:#0b1425;border:1px solid #263651;border-radius:10px;color:#f4f7ff;font:inherit}button{border:0;border-radius:10px;padding:11px 16px;font-weight:700;background:linear-gradient(110deg,#70a5ff,#9b7bff);color:#081120;cursor:pointer}button:disabled{opacity:.5}.secondary{background:#202e46;color:#fff}.actions{display:flex;gap:9px;flex-wrap:wrap}.preview{width:85px;height:85px;object-fit:contain;display:none;margin-top:9px;border-radius:12px;background:#202e46;padding:4px}.progress{display:none;background:#0b1425;border:1px solid #263651;border-radius:11px;padding:12px;margin:12px 0}.track{height:11px;background:#263651;border-radius:20px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#70a5ff,#9b7bff)}.pct{float:right;color:#9fc5ff;font-weight:800}#message{font-size:13px;color:#b8d0ff;overflow-wrap:anywhere;margin-top:12px}
-</style></head><body><main><h2>Edit app</h2><p>Update app details. The existing APK will be kept unchanged.</p><form id="editForm"><div class="row"><label>App title *</label><input id="title" maxlength="90" required></div><div class="row"><label>Category</label><input id="category" maxlength="40"></div><div class="row"><label>Description</label><textarea id="description" rows="4" maxlength="1200"></textarea></div><div class="row"><label>Banner image URL</label><input id="image" type="url"></div><div class="row"><label>External download / app link</label><input id="download" type="url"></div><div class="row"><label>Replace app icon (optional)</label><input id="icon" type="file" accept="image/png,image/jpeg,image/webp"><div class="note">PNG, JPG, WEBP · Maximum 5 MB</div><img id="preview" class="preview" alt="Icon preview"></div><div class="note">APK upload and replacement are not available in this edit window.</div><div class="progress" id="progress"><span id="progressText">Uploading icon…</span><span class="pct" id="pct">0%</span><div class="track"><div class="fill" id="fill"></div></div><div class="note" id="progressStatus">Preparing…</div></div><div class="actions"><button id="save" type="submit">Save changes</button><button class="secondary" id="cancel" type="button">Close</button></div><div id="message" role="status"></div></form></main><script>
-const editChannel=new BroadcastChannel(window.name);
-const pendingEditSaves=new Map();
-let editSaveCounter=0;
-editChannel.addEventListener("message",event=>{
-const msg=event.data||{};
-if(msg.type!=="save-edit-result") return;
-const pending=pendingEditSaves.get(msg.requestId);
-if(!pending) return;
-pendingEditSaves.delete(msg.requestId);
-if(msg.ok) pending.resolve(); else pending.reject(new Error(msg.message||"Could not save changes."));
-});
-window.requestParentSave=(id,fields,iconFile)=>new Promise((resolve,reject)=>{
-const requestId=String(++editSaveCounter)+"_"+Date.now();
-pendingEditSaves.set(requestId,{resolve,reject});
-editChannel.postMessage({type:"save-edit",requestId,id,fields,iconFile});
-});
-<\/script></body></html>`);
-popup.document.close();
-const d=popup.document;
-d.getElementById("title").value=app.title||"";d.getElementById("category").value=app.category||"";d.getElementById("description").value=app.description||"";d.getElementById("image").value=app.image_url||"";d.getElementById("download").value=app.download_url||"";
-if(app.icon_path){d.getElementById("preview").src=getIconUrl(app.icon_path);d.getElementById("preview").style.display="block";}
-d.getElementById("cancel").addEventListener("click",()=>popup.close());
-d.getElementById("icon").addEventListener("change",()=>{const f=d.getElementById("icon").files[0];if(!f)return;if(!["image/png","image/jpeg","image/webp"].includes(f.type)||f.size>5*1024*1024){d.getElementById("message").textContent="Choose PNG, JPG or WEBP under 5 MB.";d.getElementById("icon").value="";return;}const u=URL.createObjectURL(f);d.getElementById("preview").src=u;d.getElementById("preview").style.display="block";});
-d.getElementById("editForm").addEventListener("submit",async e=>{e.preventDefault();const save=d.getElementById("save");save.disabled=true;d.getElementById("message").textContent="Saving changes…";const fields={title:d.getElementById("title").value.trim(),category:d.getElementById("category").value.trim()||"App",description:d.getElementById("description").value.trim(),image_url:safeUrl(d.getElementById("image").value.trim()),download_url:safeUrl(d.getElementById("download").value.trim())};try{await window.requestParentSave(app.id,fields,d.getElementById("icon").files[0]||null); }catch(err){d.getElementById("message").textContent=err.message||"Could not save changes.";save.disabled=false;}});
-d.getElementById("title").focus();
-}
-
-window.saveEditedApp=async function(id,fields,iconFile,popup){
-if(!creatorSession) throw new Error("Please sign in again.");
-const existing=currentApps.find(a=>String(a.id)===String(id));if(!existing) throw new Error("App not found. Refresh and try again.");
-if(!fields.title) throw new Error("App title is required.");
-const d=popup.document;let newIconPath="";
-const setPopupProgress=(loaded,total,percent)=>{d.getElementById("progress").style.display="block";d.getElementById("fill").style.width=percent+"%";d.getElementById("pct").textContent=percent+"%";d.getElementById("progressStatus").textContent=percent>=100?"Saving app details…":formatMB(loaded)+" / "+formatMB(total);};
-try{
-let iconPath=existing.icon_path||"";
-if(iconFile){if(!["image/png","image/jpeg","image/webp"].includes(iconFile.type)||iconFile.size>5*1024*1024)throw new Error("Icon must be PNG, JPG or WEBP under 5 MB.");newIconPath=await uploadImageWithProgress(iconFile,"icons",setPopupProgress);iconPath=newIconPath;}
-const record={...fields,apk_path:existing.apk_path||"",icon_path:iconPath};
-const {error}=await client.from("apps").update(record).eq("id",id);if(error)throw error;
-if(newIconPath&&existing.icon_path){try{await removeIcon(existing.icon_path)}catch(cleanupError){console.warn(cleanupError)}}
-d.getElementById("message").textContent="Changes saved successfully ✓";d.getElementById("save").textContent="Saved";d.getElementById("progress").style.display=iconFile?"block":"none";if(iconFile){d.getElementById("fill").style.width="100%";d.getElementById("pct").textContent="100%";d.getElementById("progressStatus").textContent="Complete ✓";}
-await loadApps();setTimeout(()=>{if(!popup.closed)popup.close();},900);
-}catch(error){if(newIconPath){try{await removeIcon(newIconPath)}catch(cleanupError){console.warn(cleanupError)}}throw error;}
 };
+
+xhr.onload=()=>{
+activeUploadXhr=null;
+
+if(xhr.status>=200&&xhr.status<300){
+resolve(path);
+}else{
+let message="Upload failed.";
+
+try{
+message=JSON.parse(xhr.responseText).message||message;
+}catch{}
+
+reject(new Error(message));
+}
+};
+
+xhr.onerror=()=>{
+activeUploadXhr=null;
+reject(new Error("Network error during upload."));
+};
+
+xhr.onabort=()=>{
+activeUploadXhr=null;
+reject(new Error("Upload cancelled."));
+};
+
+xhr.send(file);
+});
+}
+
+// LARGE APK UPLOAD THROUGH CLOUDFLARE WORKER
+async function uploadLargeApk(file,onProgress){
+const xhr=new XMLHttpRequest();
+activeUploadXhr=xhr;
+
+return new Promise((resolve,reject)=>{
+xhr.open("POST",WORKER_URL);
+xhr.setRequestHeader("Content-Type","application/octet-stream");
+xhr.setRequestHeader("X-File-Name",encodeURIComponent(safeFileName(file.name)));
+
+xhr.upload.onprogress=e=>{
+if(e.lengthComputable){
+const percent=Math.round(e.loaded/e.total*100);
+onProgress(percent,e.loaded,e.total);
+}
+};
+
+xhr.onload=()=>{
+activeUploadXhr=null;
+
+if(xhr.status>=200&&xhr.status<300){
+try{
+const result=JSON.parse(xhr.responseText);
+const url=result.url||result.download_url||result.apk_url;
+
+if(!url) throw new Error("Worker did not return a download URL.");
+
+resolve(url);
+}catch(error){
+reject(error);
+}
+}else{
+reject(new Error("Large APK upload failed: "+xhr.status+" "+xhr.responseText.slice(0,250)));
+}
+};
+
+xhr.onerror=()=>{
+activeUploadXhr=null;
+reject(new Error("Network error during large APK upload."));
+};
+
+xhr.onabort=()=>{
+activeUploadXhr=null;
+reject(new Error("Upload cancelled."));
+};
+
+xhr.send(file);
+});
+}
+
+// UPLOAD APK
+async function uploadApk(file){
+if(!creatorSession) throw new Error("Please sign in again.");
+
+const isLarge=file.size>SUPABASE_LIMIT;
+const provider=isLarge?"G":"S";
+
+setProvider(provider);
+$("uploadTitle").textContent=isLarge?"Uploading large APK":"Uploading APK";
+$("cancelUploadButton").style.display="inline-block";
+$("cancelUploadButton").disabled=false;
+$("uploadRemaining").textContent="Starting…";
+
+const started=Date.now();
+
+const progress=(percent,loaded,total)=>{
+setUploadProgress(percent,loaded,total,"Uploading…");
+
+const seconds=(Date.now()-started)/1000;
+const speed=seconds>0?loaded/seconds:0;
+const remaining=speed>0?(total-loaded)/speed:0;
+
+$("uploadRemaining").textContent=
+remaining>0?`About ${Math.ceil(remaining)} sec left`:"Finishing…";
+};
+
+if(isLarge){
+const url=await uploadLargeApk(file,progress);
+setUploadProgress(100,file.size,file.size,"Upload complete.");
+return url;
+}
+
+const path=`${Date.now()}-${safeFileName(file.name)}`;
+
+await uploadToSupabase(file,path,progress);
+
+setUploadProgress(100,file.size,file.size,"Upload complete.");
+return path;
+}
+
+// UPLOAD IMAGE
+async function uploadImageWithProgress(file){
+if(!creatorSession) throw new Error("Please sign in again.");
+
+if(file.size>5*1024*1024){
+throw new Error("Image must be under 5 MB.");
+}
+
+if(!["image/png","image/jpeg","image/webp"].includes(file.type)){
+throw new Error("Only PNG, JPG and WEBP images are supported.");
+}
+
+const path=`${Date.now()}-${safeFileName(file.name)}`;
+
+await client.storage.from(ICON_BUCKET).upload(path,file,{
+cacheControl:"3600",
+upsert:false,
+contentType:file.type
+});
+
+return path;
+}
+
+// DELETE STORAGE FILE
+async function deleteStorageFile(bucket,path){
+if(!path||isExternalApk(path)) return;
+
+const {error}=await client.storage.from(bucket).remove([path]);
+
+if(error){
+console.warn("Storage cleanup failed:",error.message);
+}
+}
 
 // ADMIN LIST
 function renderAdminList(){
 const list=$("adminList");
 
+if(!creatorSession){
+list.innerHTML="";
+return;
+}
+
 if(!currentApps.length){
-list.innerHTML='<div class="status">No apps published yet. Add your first app above.</div>';
+list.innerHTML='<div class="status">No apps published yet.</div>';
 return;
 }
 
@@ -1086,7 +840,7 @@ list.innerHTML=currentApps.map(app=>`
 <div class="admin-item">
 <div>
 <strong>${escapeHtml(app.title)}</strong>
-<small>${escapeHtml(app.category||"App")} · ${app.apk_path?(isExternalApk(app.apk_path)?"G APK":"S APK"):"No APK"} · ${app.icon_path?"Icon added":"No icon"}</small>
+<small>${escapeHtml(app.category||"App")}</small>
 </div>
 <div class="admin-actions">
 <button class="secondary" type="button" data-edit="${escapeHtml(app.id)}">Edit</button>
@@ -1095,78 +849,591 @@ list.innerHTML=currentApps.map(app=>`
 </div>
 `).join("");
 
-// EDIT: OPEN A SEPARATE WINDOW; APK IS KEPT UNCHANGED.
-list.querySelectorAll("[data-edit]").forEach(btn=>{
-btn.addEventListener("click",()=>{
-const app=currentApps.find(a=>String(a.id)===String(btn.dataset.edit));
+list.querySelectorAll("[data-edit]").forEach(button=>{
+button.addEventListener("click",()=>{
+const app=currentApps.find(a=>String(a.id)===button.dataset.edit);
 if(app) openEditWindow(app);
 });
 });
 
-// DELETE
-list.querySelectorAll("[data-delete]").forEach(btn=>{
-btn.addEventListener("click",async()=>{
-const app=currentApps.find(a=>a.id===btn.dataset.delete);
+list.querySelectorAll("[data-delete]").forEach(button=>{
+button.addEventListener("click",async()=>{
+const app=currentApps.find(a=>String(a.id)===button.dataset.delete);
 
 if(!app||!confirm(`Delete "${app.title}"? This cannot be undone.`)) return;
 
-$("appMessage").textContent="Deleting app…";
+button.disabled=true;
 
-const {error}=await client.from("apps").delete().eq("id",app.id);
+try{
+const {error}=await client.from("apps")
+.delete()
+.eq("id",app.id);
 
-if(error){
-$("appMessage").textContent=error.message;
+if(error) throw error;
+
+await deleteStorageFile(ICON_BUCKET,app.icon_path);
+
+await loadApps();
+
+$("appMessage").textContent="App deleted successfully.";
+}catch(error){
+alert(error.message||"Delete failed.");
+button.disabled=false;
+}
+});
+});
+}
+
+// CLEAR FORM
+function clearAppForm(){
+$("appForm").reset();
+$("appId").value="";
+$("currentApk").textContent="";
+$("currentIcon").textContent="";
+$("iconPreview").style.display="none";
+$("saveButton").textContent="Publish app";
+$("appMessage").textContent="";
+hideUploadProgress();
+
+if(iconPreviewUrl){
+URL.revokeObjectURL(iconPreviewUrl);
+iconPreviewUrl=null;
+}
+}
+
+$("clearFormButton").addEventListener("click",clearAppForm);
+
+// PUBLISH NEW APP
+$("appForm").addEventListener("submit",async e=>{
+e.preventDefault();
+
+if(!creatorSession){
+$("appMessage").textContent="Please sign in again.";
 return;
 }
 
-if(app.apk_path){
-try{await removeApk(app.apk_path)}
-catch(cleanupError){console.warn(cleanupError)}
+const saveButton=$("saveButton");
+saveButton.disabled=true;
+$("appMessage").textContent="Saving app…";
+
+let uploadedApk=null;
+let uploadedIcon=null;
+
+try{
+const title=$("appTitle").value.trim();
+
+if(!title) throw new Error("App title is required.");
+
+const apkFile=$("apkFile").files[0];
+const iconFile=$("appIcon").files[0];
+
+let apkPath="";
+let iconPath="";
+
+if(apkFile){
+if(!apkFile.name.toLowerCase().endsWith(".apk")){
+throw new Error("Please select a valid APK file.");
 }
 
-if(app.icon_path){
-try{await removeIcon(app.icon_path)}
-catch(cleanupError){console.warn(cleanupError)}
+$("appMessage").textContent="Uploading APK…";
+apkPath=await uploadApk(apkFile);
+uploadedApk=apkPath;
 }
 
+if(iconFile){
+$("appMessage").textContent="Uploading app icon…";
+iconPath=await uploadImageWithProgress(iconFile);
+uploadedIcon=iconPath;
+}
+
+const record={
+title,
+category:$("appCategory").value.trim()||"App",
+description:$("appDescription").value.trim(),
+image_url:safeUrl($("appImage").value.trim()),
+download_url:safeUrl($("appDownload").value.trim()),
+apk_path:apkPath,
+icon_path:iconPath
+};
+
+const {error}=await client.from("apps").insert(record);
+
+if(error) throw error;
+
+$("appMessage").textContent="App published successfully!";
 clearAppForm();
-$("appMessage").textContent="App deleted.";
-
 await loadApps();
-});
-});
+
+}catch(error){
+if(uploadedApk&&!isExternalApk(uploadedApk)){
+await deleteStorageFile(BUCKET,uploadedApk);
 }
 
-// SIGN OUT
-$("signOutButton").addEventListener("click",async()=>{
-await client.auth.signOut();
+if(uploadedIcon){
+await deleteStorageFile(ICON_BUCKET,uploadedIcon);
+}
 
-creatorSession=null;
-closeModal("adminModal");
-clearAppForm();
+$("appMessage").textContent=error.message||"Could not publish app.";
+}finally{
+saveButton.disabled=false;
+hideUploadProgress();
+}
 });
 
-// RESTORE AUTHORISED SESSION
-client.auth.getSession().then(async({data})=>{
-if(data.session){
+// WEBSITE LOGO PREVIEW
+$("siteLogoFile").addEventListener("change",()=>{
+const file=$("siteLogoFile").files[0];
 
-const {data:access,error}=await client.from("creator_access")
-.select("user_id")
-.eq("user_id",data.session.user.id)
+if(logoPreviewUrl){
+URL.revokeObjectURL(logoPreviewUrl);
+logoPreviewUrl=null;
+}
+
+if(!file){
+$("siteLogoPreview").style.display="none";
+return;
+}
+
+if(!["image/png","image/jpeg","image/webp"].includes(file.type)){
+$("logoMessage").textContent="Select PNG, JPG or WEBP.";
+$("siteLogoFile").value="";
+return;
+}
+
+if(file.size>5*1024*1024){
+$("logoMessage").textContent="Logo must be under 5 MB.";
+$("siteLogoFile").value="";
+return;
+}
+
+logoPreviewUrl=URL.createObjectURL(file);
+$("siteLogoPreview").src=logoPreviewUrl;
+$("siteLogoPreview").style.display="block";
+$("logoMessage").textContent="";
+});
+
+// WEBSITE LOGO UPLOAD
+$("uploadLogoButton").addEventListener("click",async()=>{
+const file=$("siteLogoFile").files[0];
+
+if(!file){
+$("logoMessage").textContent="Choose a logo image first.";
+return;
+}
+
+const button=$("uploadLogoButton");
+button.disabled=true;
+$("logoProgress").style.display="block";
+$("logoProgressText").textContent="Uploading logo…";
+$("logoPercent").textContent="0%";
+$("logoFill").style.width="0%";
+$("logoSize").textContent="0 MB / "+formatMB(file.size);
+$("logoStatus").textContent="Preparing…";
+
+let newPath=null;
+
+try{
+const path=`site-logo-${Date.now()}-${safeFileName(file.name)}`;
+
+const {data:uploadData,error:uploadError}=await client.storage
+.from(ICON_BUCKET)
+.upload(path,file,{
+cacheControl:"3600",
+upsert:false,
+contentType:file.type
+});
+
+if(uploadError) throw uploadError;
+
+newPath=uploadData.path;
+
+const {error:updateError}=await client.from("site_settings")
+.upsert({
+id:1,
+logo_path:newPath
+},{onConflict:"id"});
+
+if(updateError) throw updateError;
+
+const oldPath=siteLogoPath;
+
+siteLogoPath=newPath;
+await displaySiteLogo(newPath);
+
+if(oldPath&&oldPath!==newPath){
+await deleteStorageFile(ICON_BUCKET,oldPath);
+}
+
+$("logoPercent").textContent="100%";
+$("logoFill").style.width="100%";
+$("logoSize").textContent=formatMB(file.size)+" / "+formatMB(file.size);
+$("logoStatus").textContent="Upload complete.";
+$("logoMessage").textContent="Website logo updated successfully!";
+
+}catch(error){
+if(newPath){
+await deleteStorageFile(ICON_BUCKET,newPath);
+}
+
+$("logoMessage").textContent=error.message||"Logo upload failed.";
+$("logoStatus").textContent="Upload failed.";
+}finally{
+button.disabled=false;
+}
+});
+
+// DISPLAY WEBSITE LOGO
+async function displaySiteLogo(path){
+const img=$("siteLogo");
+const mark=$("brandMark");
+
+if(!path){
+img.style.display="none";
+mark.style.display="inline-block";
+return;
+}
+
+const url=getIconUrl(path);
+
+if(!url){
+img.style.display="none";
+mark.style.display="inline-block";
+return;
+}
+
+img.src=url;
+img.style.display="inline-block";
+mark.style.display="none";
+}
+
+// LOAD WEBSITE LOGO
+async function loadSiteLogo(){
+const {data,error}=await client.from("site_settings")
+.select("logo_path")
+.eq("id",1)
 .maybeSingle();
 
-if(!error&&access){
-creatorSession=data.session;
-renderAdminList();
-}else{
-await client.auth.signOut();
+if(error){
+console.warn("Logo settings:",error.message);
+return;
 }
+
+siteLogoPath=data?.logo_path||"";
+await displaySiteLogo(siteLogoPath);
 }
+
+loadSiteLogo();
+  // EDIT APP IN A SEPARATE WINDOW
+function openEditWindow(app){
+if(!creatorSession){
+alert("Please sign in again.");
+return;
+}
+
+const popup=window.open(
+"",
+"appsByNidhinEdit",
+"width=620,height=850,resizable=yes,scrollbars=yes"
+);
+
+if(!popup){
+alert("Popup blocked. Please allow popups for this website.");
+return;
+}
+
+const currentIconUrl=getIconUrl(app.icon_path);
+const currentApkText=app.apk_path
+? (isExternalApk(app.apk_path)?"External APK link":"APK already uploaded — unchanged")
+: "No APK uploaded";
+
+popup.document.open();
+popup.document.write(`<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edit ${escapeHtml(app.title)}</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+padding:22px;
+background:#080e1b;
+color:#f4f7ff;
+font:15px/1.5 system-ui,Arial,sans-serif
+}
+h2{margin:0 0 5px}
+p{color:#9cabc2;font-size:13px;margin:0 0 18px}
+label{display:block;margin:13px 0 6px;font-size:13px;color:#c2cde0}
+input,textarea{
+width:100%;
+padding:12px;
+border:1px solid #263651;
+border-radius:10px;
+background:#0b1425;
+color:#f4f7ff;
+font:inherit;
+outline:none
+}
+input:focus,textarea:focus{border-color:#70a5ff}
+button{
+padding:11px 17px;
+border:0;
+border-radius:10px;
+background:linear-gradient(110deg,#70a5ff,#9b7bff);
+color:#081120;
+font-weight:800;
+cursor:pointer
+}
+button:disabled{opacity:.55;cursor:not-allowed}
+.secondary{
+background:#202e46;
+color:#fff;
+border:1px solid #263651
+}
+.actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.preview{
+display:none;
+width:85px;
+height:85px;
+object-fit:contain;
+border-radius:14px;
+background:#202e46;
+padding:5px;
+margin-top:10px
+}
+.note{color:#9cabc2;font-size:12px;margin-top:6px}
+.message{margin-top:15px;font-size:13px;color:#9fc5ff;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<h2>Edit app</h2>
+<p>Update app details. Existing APK will remain unchanged.</p>
+
+<form id="editForm">
+<label for="title">App title *</label>
+<input id="title" maxlength="90" required>
+
+<label for="category">Category</label>
+<input id="category" maxlength="40">
+
+<label for="description">Description</label>
+<textarea id="description" rows="4" maxlength="1200"></textarea>
+
+<label for="image">Banner image URL</label>
+<input id="image" type="url">
+
+<label for="download">External download / app link</label>
+<input id="download" type="url">
+
+<label for="icon">Replace app icon (optional)</label>
+<input id="icon" type="file" accept="image/png,image/jpeg,image/webp">
+<div class="note">PNG, JPG or WEBP. Maximum 5 MB.</div>
+
+<img id="preview" class="preview" alt="New icon preview">
+
+<div class="note" style="margin-top:15px">
+<strong>Current icon:</strong> ${currentIconUrl?`<a href="${escapeHtml(currentIconUrl)}" target="_blank" rel="noopener" style="color:#9fc5ff">View current icon</a>`:"No icon"}
+</div>
+
+<div class="note" style="margin-top:10px">
+<strong>APK:</strong> ${escapeHtml(currentApkText)}.
+Editing does not change or delete the existing APK.
+</div>
+
+<div class="actions">
+<button id="save" type="submit">Save changes</button>
+<button class="secondary" id="cancel" type="button">Cancel</button>
+</div>
+
+<div id="message" class="message" role="status"></div>
+</form>
+</body>
+</html>`);
+popup.document.close();
+
+// Fill popup fields from the parent window
+const d=popup.document;
+
+d.getElementById("title").value=app.title||"";
+d.getElementById("category").value=app.category||"";
+d.getElementById("description").value=app.description||"";
+d.getElementById("image").value=app.image_url||"";
+d.getElementById("download").value=app.download_url||"";
+
+let previewUrl=null;
+
+d.getElementById("icon").addEventListener("change",()=>{
+const file=d.getElementById("icon").files[0];
+const preview=d.getElementById("preview");
+
+if(previewUrl){
+URL.revokeObjectURL(previewUrl);
+previewUrl=null;
+}
+
+if(!file){
+preview.style.display="none";
+return;
+}
+
+if(!["image/png","image/jpeg","image/webp"].includes(file.type)){
+d.getElementById("message").textContent="Select PNG, JPG or WEBP.";
+d.getElementById("icon").value="";
+return;
+}
+
+if(file.size>5*1024*1024){
+d.getElementById("message").textContent="Icon must be under 5 MB.";
+d.getElementById("icon").value="";
+return;
+}
+
+previewUrl=URL.createObjectURL(file);
+preview.src=previewUrl;
+preview.style.display="block";
 });
 
+d.getElementById("cancel").addEventListener("click",()=>{
+popup.close();
+});
+
+// IMPORTANT: Parent window directly handles popup form submission.
+// No requestParentSave function or BroadcastChannel is needed.
+d.getElementById("editForm").addEventListener("submit",async event=>{
+event.preventDefault();
+
+const saveButton=d.getElementById("save");
+const message=d.getElementById("message");
+
+if(saveButton.disabled) return;
+
+saveButton.disabled=true;
+saveButton.textContent="Saving…";
+message.textContent="Saving changes…";
+
+const fields={
+title:d.getElementById("title").value.trim(),
+category:d.getElementById("category").value.trim()||"App",
+description:d.getElementById("description").value.trim(),
+image_url:d.getElementById("image").value.trim(),
+download_url:d.getElementById("download").value.trim()
+};
+
+const iconFile=d.getElementById("icon").files[0]||null;
+
+try{
+await window.saveEditedApp(
+app.id,
+fields,
+iconFile,
+popup
+);
+
+}catch(error){
+message.textContent=error.message||"Save failed.";
+saveButton.disabled=false;
+saveButton.textContent="Save changes";
+}
+});
+}
+
+// SAVE EDITED APP IN PARENT WINDOW
+window.saveEditedApp=async function(appId,fields,iconFile,popup){
+if(!creatorSession){
+throw new Error("Please sign in again.");
+}
+
+if(!fields.title){
+throw new Error("App title is required.");
+}
+
+let newIconPath=null;
+
+try{
+let finalIconPath="";
+
+const existing=currentApps.find(a=>String(a.id)===String(appId));
+
+if(!existing){
+throw new Error("App not found. Refresh the page and try again.");
+}
+
+if(iconFile){
+if(!["image/png","image/jpeg","image/webp"].includes(iconFile.type)){
+throw new Error("Icon must be PNG, JPG or WEBP.");
+}
+
+if(iconFile.size>5*1024*1024){
+throw new Error("Icon must be under 5 MB.");
+}
+
+const message=popup.document.getElementById("message");
+if(message) message.textContent="Uploading new icon…";
+
+newIconPath=await uploadImageWithProgress(iconFile);
+finalIconPath=newIconPath;
+}else{
+finalIconPath=existing.icon_path||"";
+}
+
+const record={
+title:fields.title,
+category:fields.category||"App",
+description:fields.description||"",
+image_url:safeUrl(fields.image_url),
+download_url:safeUrl(fields.download_url),
+icon_path:finalIconPath,
+
+// Keep the existing APK exactly as it is.
+apk_path:existing.apk_path||""
+};
+
+const {error}=await client.from("apps")
+.update(record)
+.eq("id",appId);
+
+if(error) throw error;
+
+// Refresh app list after successful update.
+await loadApps();
+
+const message=popup.document.getElementById("message");
+const saveButton=popup.document.getElementById("save");
+
+if(message) message.textContent="Saved successfully!";
+if(saveButton){
+saveButton.textContent="Saved!";
+saveButton.disabled=true;
+}
+
+// Delete old icon only after the database update succeeds.
+if(iconFile&&existing.icon_path&&existing.icon_path!==newIconPath){
+await deleteStorageFile(ICON_BUCKET,existing.icon_path);
+}
+
+setTimeout(()=>{
+if(popup&&!popup.closed){
+popup.close();
+}
+},900);
+
+return true;
+
+}catch(error){
+
+// Remove the new icon if database update failed.
+if(newIconPath){
+await deleteStorageFile(ICON_BUCKET,newIconPath);
+}
+
+throw error;
+}
+};
+
 // INITIAL LOAD
-loadApps();
 loadSiteLogo();
+loadApps();
 
 })();
 </script>
