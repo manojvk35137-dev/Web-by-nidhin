@@ -1007,19 +1007,52 @@ $("saveButton").disabled=false;
 
 // EDIT APP IN A SEPARATE WINDOW. APK IS INTENTIONALLY NOT EDITABLE.
 function openEditWindow(app){
+const channelName="appsByNidhinEdit_"+crypto.randomUUID();
 const popup=window.open("","appsByNidhinEdit","width=560,height=780,resizable=yes,scrollbars=yes");
 if(!popup){$("appMessage").textContent="Popup blocked. Allow popups for this website and try Edit again.";return;}
+// Use BroadcastChannel instead of window.opener: some browsers/isolation settings
+// deliberately set window.opener to null for separately opened windows.
+popup.name=channelName;
+const editChannel=new BroadcastChannel(channelName);
+editChannel.addEventListener("message",async event=>{
+const msg=event.data||{};
+if(msg.type!=="save-edit") return;
+try{
+await window.saveEditedApp(msg.id,msg.fields,msg.iconFile||null,popup);
+editChannel.postMessage({type:"save-edit-result",requestId:msg.requestId,ok:true});
+}catch(error){
+editChannel.postMessage({type:"save-edit-result",requestId:msg.requestId,ok:false,message:error.message||"Could not save changes."});
+}
+});
+popup.addEventListener("beforeunload",()=>editChannel.close());
 popup.document.open();
 popup.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edit app</title><style>
 *{box-sizing:border-box}body{margin:0;padding:20px;background:#080e1b;color:#f4f7ff;font:15px/1.5 system-ui,Arial}main{max-width:520px;margin:auto;background:#111c30;border:1px solid #30415e;border-radius:16px;padding:20px}h2{margin:0 0 5px}p,.note{color:#9cabc2;font-size:13px}.row{margin:13px 0}label{display:block;font-size:13px;margin-bottom:6px;color:#c2cde0}input,textarea{width:100%;padding:12px;background:#0b1425;border:1px solid #263651;border-radius:10px;color:#f4f7ff;font:inherit}button{border:0;border-radius:10px;padding:11px 16px;font-weight:700;background:linear-gradient(110deg,#70a5ff,#9b7bff);color:#081120;cursor:pointer}button:disabled{opacity:.5}.secondary{background:#202e46;color:#fff}.actions{display:flex;gap:9px;flex-wrap:wrap}.preview{width:85px;height:85px;object-fit:contain;display:none;margin-top:9px;border-radius:12px;background:#202e46;padding:4px}.progress{display:none;background:#0b1425;border:1px solid #263651;border-radius:11px;padding:12px;margin:12px 0}.track{height:11px;background:#263651;border-radius:20px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#70a5ff,#9b7bff)}.pct{float:right;color:#9fc5ff;font-weight:800}#message{font-size:13px;color:#b8d0ff;overflow-wrap:anywhere;margin-top:12px}
-</style></head><body><main><h2>Edit app</h2><p>Update app details. The existing APK will be kept unchanged.</p><form id="editForm"><div class="row"><label>App title *</label><input id="title" maxlength="90" required></div><div class="row"><label>Category</label><input id="category" maxlength="40"></div><div class="row"><label>Description</label><textarea id="description" rows="4" maxlength="1200"></textarea></div><div class="row"><label>Banner image URL</label><input id="image" type="url"></div><div class="row"><label>External download / app link</label><input id="download" type="url"></div><div class="row"><label>Replace app icon (optional)</label><input id="icon" type="file" accept="image/png,image/jpeg,image/webp"><div class="note">PNG, JPG, WEBP · Maximum 5 MB</div><img id="preview" class="preview" alt="Icon preview"></div><div class="note">APK upload and replacement are not available in this edit window.</div><div class="progress" id="progress"><span id="progressText">Uploading icon…</span><span class="pct" id="pct">0%</span><div class="track"><div class="fill" id="fill"></div></div><div class="note" id="progressStatus">Preparing…</div></div><div class="actions"><button id="save" type="submit">Save changes</button><button class="secondary" id="cancel" type="button">Close</button></div><div id="message" role="status"></div></form></main></body></html>`);
+</style></head><body><main><h2>Edit app</h2><p>Update app details. The existing APK will be kept unchanged.</p><form id="editForm"><div class="row"><label>App title *</label><input id="title" maxlength="90" required></div><div class="row"><label>Category</label><input id="category" maxlength="40"></div><div class="row"><label>Description</label><textarea id="description" rows="4" maxlength="1200"></textarea></div><div class="row"><label>Banner image URL</label><input id="image" type="url"></div><div class="row"><label>External download / app link</label><input id="download" type="url"></div><div class="row"><label>Replace app icon (optional)</label><input id="icon" type="file" accept="image/png,image/jpeg,image/webp"><div class="note">PNG, JPG, WEBP · Maximum 5 MB</div><img id="preview" class="preview" alt="Icon preview"></div><div class="note">APK upload and replacement are not available in this edit window.</div><div class="progress" id="progress"><span id="progressText">Uploading icon…</span><span class="pct" id="pct">0%</span><div class="track"><div class="fill" id="fill"></div></div><div class="note" id="progressStatus">Preparing…</div></div><div class="actions"><button id="save" type="submit">Save changes</button><button class="secondary" id="cancel" type="button">Close</button></div><div id="message" role="status"></div></form></main><script>
+const editChannel=new BroadcastChannel(window.name);
+const pendingEditSaves=new Map();
+let editSaveCounter=0;
+editChannel.addEventListener("message",event=>{
+const msg=event.data||{};
+if(msg.type!=="save-edit-result") return;
+const pending=pendingEditSaves.get(msg.requestId);
+if(!pending) return;
+pendingEditSaves.delete(msg.requestId);
+if(msg.ok) pending.resolve(); else pending.reject(new Error(msg.message||"Could not save changes."));
+});
+window.requestParentSave=(id,fields,iconFile)=>new Promise((resolve,reject)=>{
+const requestId=String(++editSaveCounter)+"_"+Date.now();
+pendingEditSaves.set(requestId,{resolve,reject});
+editChannel.postMessage({type:"save-edit",requestId,id,fields,iconFile});
+});
+<\/script></body></html>`);
 popup.document.close();
 const d=popup.document;
 d.getElementById("title").value=app.title||"";d.getElementById("category").value=app.category||"";d.getElementById("description").value=app.description||"";d.getElementById("image").value=app.image_url||"";d.getElementById("download").value=app.download_url||"";
 if(app.icon_path){d.getElementById("preview").src=getIconUrl(app.icon_path);d.getElementById("preview").style.display="block";}
 d.getElementById("cancel").addEventListener("click",()=>popup.close());
 d.getElementById("icon").addEventListener("change",()=>{const f=d.getElementById("icon").files[0];if(!f)return;if(!["image/png","image/jpeg","image/webp"].includes(f.type)||f.size>5*1024*1024){d.getElementById("message").textContent="Choose PNG, JPG or WEBP under 5 MB.";d.getElementById("icon").value="";return;}const u=URL.createObjectURL(f);d.getElementById("preview").src=u;d.getElementById("preview").style.display="block";});
-d.getElementById("editForm").addEventListener("submit",async e=>{e.preventDefault();const save=d.getElementById("save");save.disabled=true;d.getElementById("message").textContent="Saving changes…";const fields={title:d.getElementById("title").value.trim(),category:d.getElementById("category").value.trim()||"App",description:d.getElementById("description").value.trim(),image_url:safeUrl(d.getElementById("image").value.trim()),download_url:safeUrl(d.getElementById("download").value.trim())};try{await window.opener.saveEditedApp(app.id,fields,d.getElementById("icon").files[0]||null,popup); }catch(err){d.getElementById("message").textContent=err.message||"Could not save changes.";save.disabled=false;}});
+d.getElementById("editForm").addEventListener("submit",async e=>{e.preventDefault();const save=d.getElementById("save");save.disabled=true;d.getElementById("message").textContent="Saving changes…";const fields={title:d.getElementById("title").value.trim(),category:d.getElementById("category").value.trim()||"App",description:d.getElementById("description").value.trim(),image_url:safeUrl(d.getElementById("image").value.trim()),download_url:safeUrl(d.getElementById("download").value.trim())};try{await window.requestParentSave(app.id,fields,d.getElementById("icon").files[0]||null); }catch(err){d.getElementById("message").textContent=err.message||"Could not save changes.";save.disabled=false;}});
 d.getElementById("title").focus();
 }
 
