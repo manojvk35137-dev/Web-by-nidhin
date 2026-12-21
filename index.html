@@ -59,6 +59,13 @@ footer{text-align:center;color:#77869e;font-size:13px;padding:25px 15px 38px}
 .admin-actions button{padding:7px 10px;font-size:12px}
 .file-note{font-size:12px;color:var(--muted);margin-top:6px}
 .file-current{font-size:13px;color:#9fc5ff;margin-top:7px;overflow-wrap:anywhere}
+.upload-box{display:none;background:#0b1425;border:1px solid var(--line);border-radius:13px;padding:13px;margin-top:14px}
+.upload-heading{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;margin-bottom:9px}
+.upload-percent{font-weight:800;color:#9fc5ff}
+.upload-track{height:12px;background:#263651;border-radius:20px;overflow:hidden}
+.upload-fill{height:100%;width:0%;background:linear-gradient(90deg,#70a5ff,#9b7bff);border-radius:20px;transition:width .12s linear}
+.upload-details{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:8px}
+.upload-status{font-size:12px;color:#b8d0ff;margin-top:8px;overflow-wrap:anywhere}
 @media(max-width:560px){
 header{padding-top:38px}
 .toolbar{flex-direction:column}
@@ -70,7 +77,6 @@ header{padding-top:38px}
 </style>
 </head>
 <body>
-
 <header>
   <div class="brand"><span class="brand-mark"></span> Independent app creator</div>
   <h1>Apps <span>by Nidhin</span></h1>
@@ -134,41 +140,50 @@ header{padding-top:38px}
 
     <form id="appForm">
       <input id="appId" type="hidden">
-
       <div class="form-row">
         <label for="appTitle">App title *</label>
         <input class="field" id="appTitle" maxlength="90" required>
       </div>
-
       <div class="form-row">
         <label for="appCategory">Category</label>
         <input class="field" id="appCategory" maxlength="40" placeholder="Game, Utility, Education…">
       </div>
-
       <div class="form-row">
         <label for="appDescription">Description</label>
         <textarea class="field" id="appDescription" rows="3" maxlength="1200"></textarea>
       </div>
-
       <div class="form-row">
         <label for="appImage">Image URL (optional)</label>
         <input class="field" id="appImage" type="url" placeholder="https://…">
       </div>
-
       <div class="form-row">
         <label for="appDownload">External download / app link (optional)</label>
         <input class="field" id="appDownload" type="url" placeholder="https://…">
       </div>
-
       <div class="form-row">
         <label for="apkFile">Upload APK file (optional)</label>
         <input class="field" id="apkFile" type="file" accept=".apk,application/vnd.android.package-archive">
-        <div class="file-note">Choose an Android .apk file from your phone. Large uploads may depend on your Supabase file-size limit and connection.</div>
+        <div class="file-note">Choose an Android .apk file from your phone.</div>
         <div id="currentApk" class="file-current"></div>
       </div>
 
-      <div id="appMessage" class="status" aria-live="polite"></div>
+      <!-- Live upload progress -->
+      <div class="upload-box" id="uploadBox" aria-live="polite">
+        <div class="upload-heading">
+          <span id="uploadTitle">Uploading APK</span>
+          <span class="upload-percent" id="uploadPercent">0%</span>
+        </div>
+        <div class="upload-track">
+          <div class="upload-fill" id="uploadFill"></div>
+        </div>
+        <div class="upload-details">
+          <span id="uploadSize">0 MB / 0 MB</span>
+          <span id="uploadRemaining">Starting…</span>
+        </div>
+        <div class="upload-status" id="uploadStatus">Preparing upload…</div>
+      </div>
 
+      <div id="appMessage" class="status" aria-live="polite"></div>
       <div class="form-actions">
         <button type="submit" id="saveButton">Publish app</button>
         <button class="secondary" type="button" id="clearFormButton">Clear</button>
@@ -187,9 +202,9 @@ header{padding-top:38px}
 
   const SUPABASE_URL = "https://cxvwxfbktcirnroqdewz.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_YCDzyGKOw7YTdQNw9Fyt3A_YvX4d5y4";
-
   const BUCKET = "apk-files";
   const CREATOR_ID = "Nidhin";
+
   const CREATOR_EMAILS = [
     "manojvk35137@gmail.com",
     "zeriya61@gmail.com"
@@ -270,6 +285,27 @@ header{padding-top:38px}
       .replace(/[^a-zA-Z0-9._-]+/g,"-")
       .replace(/^-+|-+$/g,"")
       .slice(-100) || "app.apk";
+  }
+
+  function formatMB(bytes){
+    return (bytes/1024/1024).toFixed(2)+" MB";
+  }
+
+  function setUploadProgress(percent,loaded,total,status){
+    $("uploadBox").style.display="block";
+    $("uploadFill").style.width=percent+"%";
+    $("uploadPercent").textContent=percent+"%";
+    $("uploadSize").textContent=formatMB(loaded)+" / "+formatMB(total);
+    $("uploadStatus").textContent=status;
+  }
+
+  function hideUploadProgress(){
+    $("uploadBox").style.display="none";
+    $("uploadFill").style.width="0%";
+    $("uploadPercent").textContent="0%";
+    $("uploadSize").textContent="0 MB / 0 MB";
+    $("uploadRemaining").textContent="Starting…";
+    $("uploadStatus").textContent="Preparing upload…";
   }
 
   function renderApps(){
@@ -401,6 +437,7 @@ header{padding-top:38px}
       $("appMessage").textContent="";
       showModal("adminModal");
       renderAdminList();
+
     }catch(error){
       message.textContent=error.message||"Login failed.";
     }finally{
@@ -414,10 +451,12 @@ header{padding-top:38px}
     $("saveButton").textContent="Publish app";
     $("appMessage").textContent="";
     $("currentApk").textContent="";
+    hideUploadProgress();
   }
 
   $("clearFormButton").addEventListener("click",clearAppForm);
 
+  // APK upload with live progress using XMLHttpRequest
   async function uploadApk(file){
     if(!file) return "";
 
@@ -429,21 +468,91 @@ header{padding-top:38px}
       throw new Error("The selected APK file is empty.");
     }
 
+    if(!creatorSession){
+      throw new Error("Please sign in again.");
+    }
+
     const path=`apps/${crypto.randomUUID()}-${safeFileName(file.name)}`;
 
-    $("appMessage").textContent="Uploading APK to storage…";
+    $("uploadBox").style.display="block";
+    $("uploadTitle").textContent="Uploading "+file.name;
+    $("uploadRemaining").textContent="Starting upload…";
+    setUploadProgress(0,0,file.size,"Connecting to Supabase Storage…");
 
-    const {data,error}=await client.storage
-      .from(BUCKET)
-      .upload(path,file,{
-        cacheControl:"3600",
-        contentType:"application/vnd.android.package-archive",
-        upsert:false
+    const {data:sessionData,error:sessionError}=await client.auth.getSession();
+
+    if(sessionError) throw sessionError;
+    if(!sessionData.session) throw new Error("Your session expired. Please sign in again.");
+
+    const token=sessionData.session.access_token;
+
+    const encodedPath=path.split("/").map(part=>encodeURIComponent(part)).join("/");
+    const uploadUrl=`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${encodedPath}`;
+
+    return new Promise((resolve,reject)=>{
+      const xhr=new XMLHttpRequest();
+
+      xhr.open("POST",uploadUrl,true);
+      xhr.setRequestHeader("apikey",SUPABASE_PUBLISHABLE_KEY);
+      xhr.setRequestHeader("Authorization","Bearer "+token);
+      xhr.setRequestHeader("Content-Type","application/vnd.android.package-archive");
+      xhr.setRequestHeader("x-upsert","false");
+
+      xhr.upload.addEventListener("progress",event=>{
+        if(!event.lengthComputable) return;
+
+        const loaded=event.loaded;
+        const total=event.total;
+        const percent=Math.min(100,Math.round((loaded/total)*100));
+
+        setUploadProgress(
+          percent,
+          loaded,
+          total,
+          percent>=100 ? "Upload sent. Waiting for Supabase…" : "Uploading APK…"
+        );
+
+        $("uploadRemaining").textContent=
+          percent>=100 ? "Processing…" : formatMB(Math.max(0,total-loaded))+" remaining";
       });
 
-    if(error) throw error;
+      xhr.addEventListener("load",()=>{
+        let response={};
 
-    return data.path;
+        try{
+          response=JSON.parse(xhr.responseText||"{}");
+        }catch{}
+
+        if(xhr.status>=200&&xhr.status<300){
+          setUploadProgress(100,file.size,file.size,"APK uploaded successfully!");
+          $("uploadRemaining").textContent="Complete";
+          resolve(path);
+          return;
+        }
+
+        const errorMessage=
+          response.message||
+          response.error||
+          response.msg||
+          xhr.responseText||
+          "Upload failed. HTTP "+xhr.status;
+
+        $("uploadStatus").textContent="Upload failed: "+errorMessage;
+        reject(new Error(errorMessage));
+      });
+
+      xhr.addEventListener("error",()=>{
+        $("uploadStatus").textContent="Network error. Check your internet connection.";
+        reject(new Error("Network error while uploading. Please check your connection."));
+      });
+
+      xhr.addEventListener("abort",()=>{
+        $("uploadStatus").textContent="Upload cancelled.";
+        reject(new Error("Upload cancelled."));
+      });
+
+      xhr.send(file);
+    });
   }
 
   async function removeApk(path){
@@ -462,6 +571,7 @@ header{padding-top:38px}
   // Add / update app and optionally upload APK
   $("appForm").addEventListener("submit",async e=>{
     e.preventDefault();
+
     if(!creatorSession) return;
 
     const id=$("appId").value;
@@ -519,6 +629,7 @@ header{padding-top:38px}
 
       $("appMessage").textContent=error.message||"Could not save app.";
       console.error(error);
+
     }finally{
       $("saveButton").disabled=false;
     }
@@ -557,12 +668,14 @@ header{padding-top:38px}
         $("appImage").value=app.image_url||"";
         $("appDownload").value=app.download_url||"";
         $("apkFile").value="";
+
         $("currentApk").textContent=app.apk_path
           ?"Current APK is uploaded. Choose another APK only if you want to replace it."
           :"No APK currently uploaded.";
 
         $("saveButton").textContent="Save changes";
         $("appMessage").textContent="Editing: "+app.title;
+        hideUploadProgress();
         $("appTitle").focus();
       });
     });
