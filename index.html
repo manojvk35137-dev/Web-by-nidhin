@@ -28,7 +28,7 @@ main{max-width:1100px;margin:auto;padding:18px 22px 70px}
 .field{width:100%;background:#0b1425;border:1px solid var(--line);border-radius:11px;padding:12px 13px;color:var(--text);outline:none}
 .field:focus{border-color:var(--accent)}
 select.field{width:auto;min-width:145px}
-.status{color:var(--muted);font-size:13px;margin:10px 0 16px}
+.status{color:var(--muted);font-size:13px;margin:10px 0 16px;overflow-wrap:anywhere}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:17px}
 .app-card{background:linear-gradient(150deg,#14213a,#0e182a);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
 .app-image{width:100%;aspect-ratio:16/9;object-fit:cover;background:#1a2942}
@@ -37,7 +37,8 @@ select.field{width:auto;min-width:145px}
 .category{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#9dbdff;font-weight:800}
 .app-content h2{font-size:20px;margin:6px 0}
 .description{color:var(--muted);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;flex:1}
-.download{display:inline-block;text-align:center;text-decoration:none;margin-top:15px;padding:10px 13px;border-radius:10px;background:#263c61;color:#e8f1ff;font-weight:700}
+.download{display:block;text-align:center;text-decoration:none;margin-top:15px;padding:10px 13px;border-radius:10px;background:#263c61;color:#e8f1ff;font-weight:700}
+.download.apk{background:linear-gradient(110deg,#70a5ff,#9b7bff);color:#081120}
 .empty{grid-column:1/-1;text-align:center;padding:55px 20px;border:1px dashed var(--line);border-radius:18px;color:var(--muted)}
 footer{text-align:center;color:#77869e;font-size:13px;padding:25px 15px 38px}
 #copyright{display:inline-block;user-select:none;cursor:pointer}
@@ -56,6 +57,8 @@ footer{text-align:center;color:#77869e;font-size:13px;padding:25px 15px 38px}
 .admin-item small{color:var(--muted)}
 .admin-actions{display:flex;gap:7px;flex-shrink:0}
 .admin-actions button{padding:7px 10px;font-size:12px}
+.file-note{font-size:12px;color:var(--muted);margin-top:6px}
+.file-current{font-size:13px;color:#9fc5ff;margin-top:7px;overflow-wrap:anywhere}
 @media(max-width:560px){
 header{padding-top:38px}
 .toolbar{flex-direction:column}
@@ -124,40 +127,55 @@ header{padding-top:38px}
     <div class="admin-top">
       <div>
         <h2 id="adminTitle">Creator panel</h2>
-        <div class="status">Manage published apps</div>
+        <div class="status">Manage published apps and APK files</div>
       </div>
       <button class="secondary" type="button" id="signOutButton">Sign out</button>
     </div>
 
     <form id="appForm">
       <input id="appId" type="hidden">
+
       <div class="form-row">
         <label for="appTitle">App title *</label>
         <input class="field" id="appTitle" maxlength="90" required>
       </div>
+
       <div class="form-row">
         <label for="appCategory">Category</label>
         <input class="field" id="appCategory" maxlength="40" placeholder="Game, Utility, Education…">
       </div>
+
       <div class="form-row">
         <label for="appDescription">Description</label>
         <textarea class="field" id="appDescription" rows="3" maxlength="1200"></textarea>
       </div>
+
       <div class="form-row">
         <label for="appImage">Image URL (optional)</label>
         <input class="field" id="appImage" type="url" placeholder="https://…">
       </div>
+
       <div class="form-row">
-        <label for="appDownload">Download / app link (optional)</label>
+        <label for="appDownload">External download / app link (optional)</label>
         <input class="field" id="appDownload" type="url" placeholder="https://…">
       </div>
+
+      <div class="form-row">
+        <label for="apkFile">Upload APK file (optional)</label>
+        <input class="field" id="apkFile" type="file" accept=".apk,application/vnd.android.package-archive">
+        <div class="file-note">Choose an Android .apk file from your phone. Large uploads may depend on your Supabase file-size limit and connection.</div>
+        <div id="currentApk" class="file-current"></div>
+      </div>
+
       <div id="appMessage" class="status" aria-live="polite"></div>
+
       <div class="form-actions">
         <button type="submit" id="saveButton">Publish app</button>
         <button class="secondary" type="button" id="clearFormButton">Clear</button>
         <button class="secondary" type="button" data-close="adminModal">Close panel</button>
       </div>
     </form>
+
     <div class="admin-list" id="adminList"></div>
   </section>
 </div>
@@ -165,9 +183,12 @@ header{padding-top:38px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {
+  "use strict";
+
   const SUPABASE_URL = "https://cxvwxfbktcirnroqdewz.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_YCDzyGKOw7YTdQNw9Fyt3A_YvX4d5y4";
 
+  const BUCKET = "apk-files";
   const CREATOR_ID = "Nidhin";
   const CREATOR_EMAILS = [
     "manojvk35137@gmail.com",
@@ -186,7 +207,7 @@ header{padding-top:38px}
   let currentApps = [];
   let creatorSession = null;
   let footerClicks = 0;
-  let footerTimer;
+  let footerTimer = null;
 
   function showModal(id){
     $(id).classList.add("show");
@@ -206,7 +227,6 @@ header{padding-top:38px}
     });
   });
 
-  // Double-click / double-tap footer to open creator login
   $("copyright").addEventListener("click",()=>{
     footerClicks++;
     clearTimeout(footerTimer);
@@ -238,6 +258,20 @@ header{padding-top:38px}
     }[c]));
   }
 
+  function getApkUrl(path){
+    if(!path) return "";
+    const {data}=client.storage.from(BUCKET).getPublicUrl(path);
+    return safeUrl(data?.publicUrl||"");
+  }
+
+  function safeFileName(name){
+    return String(name||"app.apk")
+      .normalize("NFKD")
+      .replace(/[^a-zA-Z0-9._-]+/g,"-")
+      .replace(/^-+|-+$/g,"")
+      .slice(-100) || "app.apk";
+  }
+
   function renderApps(){
     const q=$("search").value.trim().toLowerCase();
     const category=$("categoryFilter").value;
@@ -258,7 +292,9 @@ header{padding-top:38px}
 
     grid.innerHTML=filtered.map(app=>{
       const image=safeUrl(app.image_url);
-      const download=safeUrl(app.download_url);
+      const apkUrl=getApkUrl(app.apk_path);
+      const externalUrl=safeUrl(app.download_url);
+      const download=apkUrl||externalUrl;
 
       return `<article class="app-card">
         ${image
@@ -269,7 +305,7 @@ header{padding-top:38px}
           <h2>${escapeHtml(app.title)}</h2>
           <div class="description">${escapeHtml(app.description||"No description added yet.")}</div>
           ${download
-            ? `<a class="download" href="${escapeHtml(download)}" target="_blank" rel="noopener noreferrer">Open / Download ↗</a>`
+            ? `<a class="download ${apkUrl?"apk":""}" href="${escapeHtml(download)}" target="_blank" rel="noopener noreferrer" ${apkUrl?'download':''}>${apkUrl?"Download APK ↓":"Open / Download ↗"}</a>`
             : ""}
         </div>
       </article>`;
@@ -295,11 +331,11 @@ header{padding-top:38px}
 
     const {data,error}=await client
       .from("apps")
-      .select("id,title,description,category,image_url,download_url,created_at")
+      .select("id,title,description,category,image_url,download_url,apk_path,created_at")
       .order("created_at",{ascending:false});
 
     if(error){
-      $("status").textContent="Could not load apps. Check Supabase table and API permissions.";
+      $("status").textContent="Could not load apps. Check the apps table and API permissions.";
       $("appGrid").innerHTML='<div class="empty">Apps are temporarily unavailable. Please try again later.</div>';
       console.error(error);
       return;
@@ -337,38 +373,39 @@ header{padding-top:38px}
     button.disabled=true;
     message.textContent="Signing in…";
 
-    const {data,error}=await client.auth.signInWithPassword({
-      email:enteredEmail,
-      password:$("loginPassword").value
-    });
+    try{
+      const {data,error}=await client.auth.signInWithPassword({
+        email:enteredEmail,
+        password:$("loginPassword").value
+      });
 
-    button.disabled=false;
-    $("loginPassword").value="";
+      $("loginPassword").value="";
 
-    if(error){
-      message.textContent=error.message;
-      return;
+      if(error) throw error;
+
+      const {data:access,error:accessError}=await client
+        .from("creator_access")
+        .select("user_id")
+        .eq("user_id",data.user.id)
+        .maybeSingle();
+
+      if(accessError||!access){
+        await client.auth.signOut();
+        throw new Error(accessError
+          ? "Could not verify creator access: "+accessError.message
+          : "This account does not have creator access. Add this user's ID to creator_access.");
+      }
+
+      creatorSession=data.session;
+      closeModal("loginModal");
+      $("appMessage").textContent="";
+      showModal("adminModal");
+      renderAdminList();
+    }catch(error){
+      message.textContent=error.message||"Login failed.";
+    }finally{
+      button.disabled=false;
     }
-
-    const {data:access,error:accessError}=await client
-      .from("creator_access")
-      .select("user_id")
-      .eq("user_id",data.user.id)
-      .maybeSingle();
-
-    if(accessError||!access){
-      await client.auth.signOut();
-      message.textContent=accessError
-        ? "Could not verify creator access: "+accessError.message
-        : "This account does not have creator access. Add this user's ID to creator_access.";
-      return;
-    }
-
-    creatorSession=data.session;
-    closeModal("loginModal");
-    $("appMessage").textContent="";
-    showModal("adminModal");
-    renderAdminList();
   });
 
   function clearAppForm(){
@@ -376,44 +413,115 @@ header{padding-top:38px}
     $("appId").value="";
     $("saveButton").textContent="Publish app";
     $("appMessage").textContent="";
+    $("currentApk").textContent="";
   }
 
   $("clearFormButton").addEventListener("click",clearAppForm);
 
-  // Add / update app
+  async function uploadApk(file){
+    if(!file) return "";
+
+    if(!file.name.toLowerCase().endsWith(".apk")){
+      throw new Error("Please select a valid .apk file.");
+    }
+
+    if(file.size===0){
+      throw new Error("The selected APK file is empty.");
+    }
+
+    const path=`apps/${crypto.randomUUID()}-${safeFileName(file.name)}`;
+
+    $("appMessage").textContent="Uploading APK to storage…";
+
+    const {data,error}=await client.storage
+      .from(BUCKET)
+      .upload(path,file,{
+        cacheControl:"3600",
+        contentType:"application/vnd.android.package-archive",
+        upsert:false
+      });
+
+    if(error) throw error;
+
+    return data.path;
+  }
+
+  async function removeApk(path){
+    if(!path) return;
+
+    const {error}=await client.storage
+      .from(BUCKET)
+      .remove([path]);
+
+    if(error){
+      console.error("Could not remove APK:",error);
+      throw new Error("App data was saved, but old APK cleanup failed: "+error.message);
+    }
+  }
+
+  // Add / update app and optionally upload APK
   $("appForm").addEventListener("submit",async e=>{
     e.preventDefault();
     if(!creatorSession) return;
 
     const id=$("appId").value;
+    const existing=currentApps.find(a=>a.id===id);
+    const selectedFile=$("apkFile").files[0];
 
     const record={
       title:$("appTitle").value.trim(),
       category:$("appCategory").value.trim()||"App",
       description:$("appDescription").value.trim(),
       image_url:safeUrl($("appImage").value.trim()),
-      download_url:safeUrl($("appDownload").value.trim())
+      download_url:safeUrl($("appDownload").value.trim()),
+      apk_path:existing?.apk_path||""
     };
 
     if(!record.title) return;
 
     $("saveButton").disabled=true;
-    $("appMessage").textContent="Saving…";
 
-    const result=id
-      ? await client.from("apps").update(record).eq("id",id)
-      : await client.from("apps").insert(record);
+    let newApkPath="";
+    let saved=false;
 
-    $("saveButton").disabled=false;
+    try{
+      if(selectedFile){
+        newApkPath=await uploadApk(selectedFile);
+        record.apk_path=newApkPath;
+      }
 
-    if(result.error){
-      $("appMessage").textContent=result.error.message;
-      return;
+      $("appMessage").textContent="Saving app details…";
+
+      const result=id
+        ? await client.from("apps").update(record).eq("id",id)
+        : await client.from("apps").insert(record);
+
+      if(result.error) throw result.error;
+
+      saved=true;
+
+      if(selectedFile&&existing?.apk_path){
+        try{
+          await removeApk(existing.apk_path);
+        }catch(cleanupError){
+          $("appMessage").textContent=cleanupError.message;
+        }
+      }
+
+      clearAppForm();
+      $("appMessage").textContent="App published successfully!";
+      await loadApps();
+
+    }catch(error){
+      if(newApkPath&&!saved){
+        await client.storage.from(BUCKET).remove([newApkPath]);
+      }
+
+      $("appMessage").textContent=error.message||"Could not save app.";
+      console.error(error);
+    }finally{
+      $("saveButton").disabled=false;
     }
-
-    clearAppForm();
-    $("appMessage").textContent="Saved successfully.";
-    await loadApps();
   });
 
   function renderAdminList(){
@@ -428,7 +536,7 @@ header{padding-top:38px}
       <div class="admin-item">
         <div>
           <strong>${escapeHtml(app.title)}</strong>
-          <small>${escapeHtml(app.category||"App")}</small>
+          <small>${escapeHtml(app.category||"App")} · ${app.apk_path?"APK uploaded":"No APK"}</small>
         </div>
         <div class="admin-actions">
           <button class="secondary" type="button" data-edit="${escapeHtml(app.id)}">Edit</button>
@@ -448,6 +556,10 @@ header{padding-top:38px}
         $("appDescription").value=app.description||"";
         $("appImage").value=app.image_url||"";
         $("appDownload").value=app.download_url||"";
+        $("apkFile").value="";
+        $("currentApk").textContent=app.apk_path
+          ?"Current APK is uploaded. Choose another APK only if you want to replace it."
+          :"No APK currently uploaded.";
 
         $("saveButton").textContent="Save changes";
         $("appMessage").textContent="Editing: "+app.title;
@@ -459,7 +571,9 @@ header{padding-top:38px}
       btn.addEventListener("click",async()=>{
         const app=currentApps.find(a=>a.id===btn.dataset.delete);
 
-        if(!app||!confirm(`Delete "${app.title}"? This cannot be undone.`)) return;
+        if(!app||!confirm(`Delete "${app.title}" and its uploaded APK? This cannot be undone.`)) return;
+
+        $("appMessage").textContent="Deleting app…";
 
         const {error}=await client
           .from("apps")
@@ -469,6 +583,14 @@ header{padding-top:38px}
         if(error){
           $("appMessage").textContent=error.message;
           return;
+        }
+
+        if(app.apk_path){
+          try{
+            await removeApk(app.apk_path);
+          }catch(cleanupError){
+            $("appMessage").textContent=cleanupError.message;
+          }
         }
 
         clearAppForm();
@@ -487,13 +609,13 @@ header{padding-top:38px}
   // Restore authorised creator session
   client.auth.getSession().then(async({data})=>{
     if(data.session){
-      const {data:access}=await client
+      const {data:access,error}=await client
         .from("creator_access")
         .select("user_id")
         .eq("user_id",data.session.user.id)
         .maybeSingle();
 
-      if(access){
+      if(!error&&access){
         creatorSession=data.session;
         renderAdminList();
       }else{
