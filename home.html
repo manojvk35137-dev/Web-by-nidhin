@@ -1,0 +1,371 @@
+
+<style>
+.home-page {
+  background:#090909;
+  color:#f5efdf;
+  min-height:100vh;
+  font-family:inherit;
+}
+.home-page *{box-sizing:border-box}
+
+.home-nav {
+  max-width:1200px;
+  margin:auto;
+  padding:25px 24px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid #352b1b;
+}
+
+.home-brand {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:#d8b96f;
+  font-size:17px;
+  font-weight:900;
+  letter-spacing:3px;
+}
+
+.home-brand img {
+  display:none;
+  width:40px;
+  height:40px;
+  object-fit:contain;
+  border-radius:50%;
+}
+
+.home-brand-mark {
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:#d8b96f;
+  box-shadow:0 0 14px #d8b96f;
+}
+
+.home-nav-links {
+  display:flex;
+  align-items:center;
+  gap:28px;
+}
+
+.home-nav-links a {
+  color:#aaa18f;
+  text-decoration:none;
+  font-size:13px;
+  letter-spacing:1px;
+  transition:.2s;
+}
+
+.home-nav-links a:hover,
+.home-nav-links a.active {
+  color:#e2c37d;
+}
+
+.home-hero {
+  min-height:610px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:60px 22px;
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 55%,#72532630,transparent 55%),
+    linear-gradient(145deg,#17130c,#090909 70%);
+}
+
+.home-hero-content {
+  max-width:900px;
+  position:relative;
+}
+
+.home-eyebrow {
+  font-size:11px;
+  letter-spacing:6px;
+  color:#c9a95e;
+  text-transform:uppercase;
+  margin-bottom:30px;
+}
+
+.home-hero h1 {
+  font-family:Georgia,serif;
+  font-weight:400;
+  font-size:clamp(48px,8vw,92px);
+  line-height:1.08;
+  letter-spacing:-3px;
+  margin:0;
+}
+
+.home-hero h1 span {
+  display:block;
+  color:#d7b66b;
+  font-style:italic;
+  margin-top:8px;
+}
+
+.home-subtitle {
+  max-width:540px;
+  margin:30px auto;
+  color:#aaa18f;
+  line-height:2;
+  font-size:15px;
+}
+
+.home-line {
+  width:75px;
+  height:1px;
+  background:#c9a95e;
+  margin:35px auto;
+}
+
+.home-explore {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:15px;
+  padding:16px 30px;
+  background:#c7a75f;
+  color:#15110a;
+  text-decoration:none;
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:2px;
+  transition:.25s;
+}
+
+.home-explore:hover {
+  background:#f0d38e;
+  transform:translateY(-3px);
+}
+
+.home-footer {
+  padding:28px 15px;
+  text-align:center;
+  border-top:1px solid #352b1b;
+  color:#827762;
+  font-size:12px;
+  letter-spacing:1px;
+}
+
+.home-footer #copyright {
+  cursor:pointer;
+}
+
+.apps-page {
+  display:none;
+  max-width:1200px;
+  margin:auto;
+  padding:65px 24px 90px;
+}
+
+.apps-heading {
+  margin-bottom:30px;
+}
+
+.apps-heading h2 {
+  font-family:Georgia,serif;
+  font-size:42px;
+  font-weight:400;
+  color:#dfc17d;
+  margin:0;
+}
+
+.apps-heading p {
+  color:#938975;
+  font-size:14px;
+}
+
+.apps-search {
+  width:100%;
+  max-width:550px;
+  padding:17px 18px;
+  background:#15130f;
+  border:1px solid #4a3c25;
+  color:#fff;
+  border-radius:3px;
+  outline:none;
+  margin:15px 0 28px;
+}
+
+.apps-search:focus {
+  border-color:#d1ad62;
+}
+
+.apps-status {
+  color:#a99a7b;
+  font-size:13px;
+  margin-bottom:20px;
+}
+
+.apps-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+  gap:22px;
+}
+
+.apps-grid .app-card {
+  background:linear-gradient(145deg,#1b1914,#100f0c);
+  border:1px solid #3b3323;
+  border-radius:5px;
+  overflow:hidden;
+  transition:.25s;
+}
+
+.apps-grid .app-card:hover {
+  transform:translateY(-5px);
+  border-color:#b99a5b;
+}
+
+.apps-grid .app-content {
+  padding:20px;
+}
+
+.apps-grid .download {
+  background:#c5a45e;
+  color:#15110a;
+  border-radius:3px;
+  font-weight:800;
+}
+
+.apps-grid .empty {
+  grid-column:1/-1;
+  padding:60px 20px;
+  text-align:center;
+  color:#a99a7b;
+  border:1px solid #413722;
+  background:#14120e;
+}
+
+@media(max-width:600px) {
+  .home-nav {
+    padding:20px 16px;
+  }
+
+  .home-nav-links {
+    gap:17px;
+  }
+
+  .home-nav-links a {
+    font-size:12px;
+  }
+
+  .home-hero {
+    min-height:550px;
+  }
+
+  .home-hero h1 {
+    font-size:49px;
+  }
+
+  .apps-page {
+    padding:45px 16px 65px;
+  }
+
+  .apps-heading h2 {
+    font-size:34px;
+  }
+}
+</style>
+
+<div class="home-page">
+
+  <nav class="home-nav">
+    <div class="home-brand">
+      <img id="siteLogo" alt="Logo">
+      <span class="home-brand-mark" id="brandMark"></span>
+      <span>BY NIDHIN</span>
+    </div>
+
+    <div class="home-nav-links">
+      <a href="#home" class="active" id="homeTab">Home</a>
+      <a href="#apps" id="appsTab">Apps</a>
+    </div>
+  </nav>
+
+  <section class="home-hero" id="heroSection">
+    <div class="home-hero-content">
+      <div class="home-eyebrow">
+        DIGITAL COLLECTION
+      </div>
+
+      <h1>
+        Discover the Art
+        <span>of Innovation.</span>
+      </h1>
+
+      <p class="home-subtitle">
+        Explore a collection of applications, games
+        and digital experiences. Discover something
+        exceptional.
+      </p>
+
+      <div class="home-line"></div>
+
+      <a href="#apps" class="home-explore" id="exploreApps">
+        EXPLORE APPS <span>→</span>
+      </a>
+    </div>
+  </section>
+
+  <main class="apps-page" id="appsSection">
+    <div class="apps-heading">
+      <h2>All Apps</h2>
+      <p>Explore the complete collection.</p>
+    </div>
+
+    <input
+      id="search"
+      class="apps-search"
+      type="search"
+      placeholder="Search apps..."
+      aria-label="Search apps"
+    >
+
+    <div id="status" class="apps-status" aria-live="polite">
+      Loading apps…
+    </div>
+
+    <section id="appGrid" class="apps-grid">
+      <div class="empty">Loading apps…</div>
+    </section>
+  </main>
+
+  <footer class="home-footer">
+    <span id="copyright">
+      © <span id="year"></span> Apps by Nidhin · All Rights Reserved.
+    </span>
+  </footer>
+
+</div>
+
+<script>
+(() => {
+  const hero = document.getElementById("heroSection");
+  const apps = document.getElementById("appsSection");
+  const homeTab = document.getElementById("homeTab");
+  const appsTab = document.getElementById("appsTab");
+
+  function showPage() {
+    const showApps = location.hash === "#apps";
+
+    hero.style.display = showApps ? "none" : "flex";
+    apps.style.display = showApps ? "block" : "none";
+
+    homeTab.classList.toggle("active", !showApps);
+    appsTab.classList.toggle("active", showApps);
+
+    if (showApps) {
+      window.scrollTo(0, 0);
+    }
+  }
+
+  window.addEventListener("hashchange", showPage);
+  showPage();
+
+  document.getElementById("year").textContent =
+    new Date().getFullYear();
+})();
+</script>
