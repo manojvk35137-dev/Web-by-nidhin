@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,7 +10,11 @@
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
+*{
+ box-sizing:border-box;
+ margin:0;
+ padding:0;
+}
 
 :root{
  color-scheme:dark;
@@ -48,6 +51,14 @@ body:before{
  linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
  linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
  background-size:45px 45px;
+}
+
+button,input,select,textarea{
+ font:inherit;
+}
+
+button{
+ cursor:pointer;
 }
 
 .page{
@@ -101,7 +112,6 @@ body:before{
  border-radius:11px;
  font-size:12px;
  font-weight:700;
- cursor:pointer;
  transition:.2s;
 }
 
@@ -111,7 +121,9 @@ body:before{
  transform:translateY(-2px);
 }
 
-.heading{margin-bottom:25px}
+.heading{
+ margin-bottom:25px;
+}
 
 .heading-tag{
  display:inline-flex;
@@ -175,7 +187,9 @@ body:before{
  font-size:11px;
 }
 
-.preview-panel{padding:20px}
+.preview-panel{
+ padding:20px;
+}
 
 .preview-stage{
  min-height:245px;
@@ -217,7 +231,6 @@ body:before{
  background:#1b2b45;
  border:1px solid rgba(255,255,255,.15);
  box-shadow:0 16px 45px rgba(0,0,0,.35);
- transition:.25s;
 }
 
 .preview-caption{
@@ -230,7 +243,9 @@ body:before{
  font-weight:800;
 }
 
-.app-preview-info{padding:20px 2px 4px}
+.app-preview-info{
+ padding:20px 2px 4px;
+}
 
 .app-preview-info h3{
  font-size:19px;
@@ -270,9 +285,13 @@ body:before{
  line-height:1.7;
 }
 
-.form-panel{padding-bottom:22px}
+.form-panel{
+ padding-bottom:22px;
+}
 
-.form-body{padding:23px}
+.form-body{
+ padding:23px;
+}
 
 .section-title{
  display:flex;
@@ -296,7 +315,9 @@ body:before{
  font-size:11px;
 }
 
-.field{margin-bottom:19px}
+.field{
+ margin-bottom:19px;
+}
 
 label{
  display:block;
@@ -306,7 +327,9 @@ label{
  margin-bottom:9px;
 }
 
-.required{color:var(--cyan)}
+.required{
+ color:var(--cyan);
+}
 
 input,select,textarea{
  width:100%;
@@ -317,13 +340,17 @@ input,select,textarea{
  padding:14px 15px;
  border-radius:11px;
  font-size:13px;
- font-family:inherit;
  transition:.2s;
 }
 
-input::placeholder,textarea::placeholder{color:#60718c}
+input::placeholder,
+textarea::placeholder{
+ color:#60718c;
+}
 
-input:focus,select:focus,textarea:focus{
+input:focus,
+select:focus,
+textarea:focus{
  border-color:rgba(67,140,255,.8);
  box-shadow:0 0 0 3px rgba(67,140,255,.10);
  background:#0b172a;
@@ -335,7 +362,9 @@ textarea{
  line-height:1.6;
 }
 
-select{cursor:pointer}
+select{
+ cursor:pointer;
+}
 
 .divider{
  height:1px;
@@ -363,7 +392,10 @@ select{cursor:pointer}
  background:rgba(67,140,255,.04);
 }
 
-.file-icon{font-size:21px;margin-bottom:8px}
+.file-icon{
+ font-size:21px;
+ margin-bottom:8px;
+}
 
 .file-title{
  font-size:12px;
@@ -394,7 +426,6 @@ select{cursor:pointer}
  background:linear-gradient(110deg,#347dff,#16a9d5);
  font-size:12px;
  font-weight:850;
- cursor:pointer;
  transition:.2s;
 }
 
@@ -421,9 +452,13 @@ select{cursor:pointer}
  margin-bottom:9px;
 }
 
-.progress-info span{color:#a5b8d5}
+.progress-info span{
+ color:#a5b8d5;
+}
 
-.progress-info strong{color:#7fc3ff}
+.progress-info strong{
+ color:#7fc3ff;
+}
 
 .progress-track{
  height:10px;
@@ -448,6 +483,23 @@ select{cursor:pointer}
  overflow-wrap:anywhere;
 }
 
+.cancel-upload-btn{
+ display:none;
+ width:100%;
+ min-height:38px;
+ margin-top:10px;
+ border:1px solid rgba(255,100,124,.3);
+ border-radius:10px;
+ background:rgba(255,100,124,.08);
+ color:#ff9cab;
+ font-size:11px;
+ font-weight:800;
+}
+
+.cancel-upload-btn:disabled{
+ opacity:.5;
+}
+
 .security-box{
  display:flex;
  gap:11px;
@@ -458,7 +510,9 @@ select{cursor:pointer}
  margin-top:20px;
 }
 
-.security-icon{font-size:19px}
+.security-icon{
+ font-size:19px;
+}
 
 .security-text strong{
  display:block;
@@ -521,7 +575,6 @@ select{cursor:pointer}
  box-shadow:0 9px 25px rgba(47,120,255,.22);
  font-size:12px;
  font-weight:850;
- cursor:pointer;
  transition:.2s;
 }
 
@@ -546,7 +599,6 @@ select{cursor:pointer}
  color:#c9d8ee;
  font-size:12px;
  font-weight:800;
- cursor:pointer;
 }
 
 .footer{
@@ -576,7 +628,9 @@ select{cursor:pointer}
  margin:0 auto 14px;
 }
 
-@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spin{
+ to{transform:rotate(360deg)}
+}
 
 @media(max-width:800px){
  .layout{grid-template-columns:1fr}
@@ -597,7 +651,6 @@ select{cursor:pointer}
 }
 </style>
 </head>
-
 <body>
 
 <div class="page">
@@ -631,6 +684,8 @@ select{cursor:pointer}
 
 <div class="layout" id="mainLayout" style="display:none;">
 
+<!-- LIVE PREVIEW -->
+
 <aside class="panel">
 
  <div class="panel-head">
@@ -641,13 +696,22 @@ select{cursor:pointer}
  <div class="preview-panel">
 
   <div class="preview-stage">
-   <img id="iconPreview" class="preview-icon" src="" alt="App icon">
+   <img
+    id="iconPreview"
+    class="preview-icon"
+    src=""
+    alt="App icon"
+   >
    <div class="preview-caption">APPLICATION ICON</div>
   </div>
 
   <div class="app-preview-info">
    <h3 id="previewTitle">App Name</h3>
-   <span class="category-preview" id="previewCategory">Category</span>
+
+   <span class="category-preview" id="previewCategory">
+    Category
+   </span>
+
    <p class="preview-description" id="previewDescription">
     Your app description will appear here.
    </p>
@@ -661,6 +725,8 @@ select{cursor:pointer}
 
  </div>
 </aside>
+
+<!-- EDIT FORM -->
 
 <main class="panel form-panel">
 
@@ -679,13 +745,24 @@ select{cursor:pointer}
    </div>
 
    <div class="field">
-    <label for="title">Application Name <span class="required">*</span></label>
-    <input id="title" type="text" maxlength="150"
-     placeholder="Enter application name" required>
+    <label for="title">
+     Application Name <span class="required">*</span>
+    </label>
+
+    <input
+     id="title"
+     type="text"
+     maxlength="150"
+     placeholder="Enter application name"
+     required
+    >
    </div>
 
    <div class="field">
-    <label for="category">Application Category <span class="required">*</span></label>
+    <label for="category">
+     Application Category <span class="required">*</span>
+    </label>
+
     <select id="category" required>
      <option value="">Select category</option>
      <option value="Games">Games</option>
@@ -699,8 +776,11 @@ select{cursor:pointer}
 
    <div class="field">
     <label for="description">Description</label>
-    <textarea id="description"
-     placeholder="Write something about your application..."></textarea>
+
+    <textarea
+     id="description"
+     placeholder="Write something about your application..."
+    ></textarea>
    </div>
 
    <div class="divider"></div>
@@ -712,16 +792,30 @@ select{cursor:pointer}
 
    <div class="field">
     <label for="image_url">App Image URL</label>
-    <input id="image_url" type="url"
-     placeholder="https://example.com/image.png">
-    <div class="helper">Enter the URL of your app banner or preview image.</div>
+
+    <input
+     id="image_url"
+     type="url"
+     placeholder="https://example.com/image.png"
+    >
+
+    <div class="helper">
+     Enter the URL of your app banner or preview image.
+    </div>
    </div>
 
    <div class="field">
     <label for="download_url">Download URL</label>
-    <input id="download_url" type="url"
-     placeholder="https://example.com/download.apk">
-    <div class="helper">This updates the download link only.</div>
+
+    <input
+     id="download_url"
+     type="url"
+     placeholder="https://example.com/download.apk"
+    >
+
+    <div class="helper">
+     This updates the download link only.
+    </div>
    </div>
 
    <div class="divider"></div>
@@ -734,27 +828,61 @@ select{cursor:pointer}
    <div class="file-box">
 
     <div class="file-icon">🖼️</div>
-    <div class="file-title">Choose Application Icon</div>
-    <div class="file-sub">PNG, JPG, WEBP · Maximum 5 MB</div>
 
-    <input type="file" id="iconFile"
-     accept="image/png,image/jpeg,image/webp">
+    <div class="file-title">
+     Choose Application Icon
+    </div>
 
-    <button type="button" id="uploadIconBtn"
-     class="upload-btn" disabled>
+    <div class="file-sub">
+     PNG, JPG, WEBP · Maximum 5 MB
+    </div>
+
+    <input
+     type="file"
+     id="iconFile"
+     accept="image/png,image/jpeg,image/webp"
+    >
+
+    <button
+     type="button"
+     id="uploadIconBtn"
+     class="upload-btn"
+     disabled
+    >
      ⬆ Upload Icon
     </button>
+
+    <!-- UPLOAD PROGRESS -->
 
     <div id="uploadProgressArea" class="progress-area">
 
      <div class="progress-info">
-      <span id="uploadStatus">Preparing upload...</span>
+      <span id="uploadStatus">
+       Preparing upload...
+      </span>
+
       <strong id="uploadPercent">0%</strong>
      </div>
 
      <div class="progress-track">
-      <div id="uploadProgressBar" class="progress-bar"></div>
+      <div
+       id="uploadProgressBar"
+       class="progress-bar"
+      ></div>
      </div>
+
+     <div class="progress-info" style="margin-top:9px;">
+      <span id="uploadMB">0 MB / 0 MB</span>
+      <span id="uploadSpeed"></span>
+     </div>
+
+     <button
+      type="button"
+      id="cancelIconUpload"
+      class="cancel-upload-btn"
+     >
+      ✕ Cancel Upload
+     </button>
 
     </div>
 
@@ -764,11 +892,17 @@ select{cursor:pointer}
 
    </div>
 
+   <!-- APK PROTECTION -->
+
    <div class="security-box">
     <div class="security-icon">🔒</div>
+
     <div class="security-text">
      <strong>APK File Protection Enabled</strong>
-     <p>Your current APK file will not be replaced, deleted or modified by this edit operation.</p>
+
+     <p>
+      Your current APK file will not be replaced, deleted or modified by this edit operation.
+     </p>
     </div>
    </div>
 
@@ -777,17 +911,28 @@ select{cursor:pointer}
   <div id="status" class="status"></div>
 
   <div class="form-footer">
-   <button type="submit" class="save-btn" id="saveBtn">
+
+   <button
+    type="submit"
+    class="save-btn"
+    id="saveBtn"
+   >
     ✓ Save Changes
    </button>
 
-   <button type="button" class="cancel-btn" id="cancelBtn">
+   <button
+    type="button"
+    class="cancel-btn"
+    id="cancelBtn"
+   >
     Cancel
    </button>
+
   </div>
 
  </form>
 </main>
+
 </div>
 
 <footer class="footer">
@@ -795,18 +940,19 @@ select{cursor:pointer}
 </footer>
 
 </div>
-
 <script>
-
 /* =====================================
-   SUPABASE CONFIG
+   SUPABASE CONFIGURATION
 ===================================== */
 
-const SUPABASE_URL =
- "https://cxvwxfbktcirnroqdewz.supabase.co";
+const SUPABASE_URL = "https://cxvwxfbktcirnroqdewz.supabase.co";
 
-const SUPABASE_KEY =
- "sb_publishable_YCDzyGKOw7YTdQNw9Fyt3A_YvX4d5y4";
+const SUPABASE_KEY = "sb_publishable_YCDzyGKOw7YTdQNw9Fyt3A_YvX4d5y4";
+
+const ALLOWED_EMAILS = [
+ "manojvk35137@gmail.com",
+ "zeriya61@gmail.com"
+];
 
 const supabaseClient = window.supabase.createClient(
  SUPABASE_URL,
@@ -815,154 +961,89 @@ const supabaseClient = window.supabase.createClient(
 
 
 /* =====================================
-   VARIABLES
+   GLOBAL VARIABLES
 ===================================== */
 
-const appId =
- new URLSearchParams(window.location.search).get("id");
-
 let currentUser = null;
+let currentSession = null;
 let currentApp = null;
 
+let selectedIconFile = null;
 let uploadedIconPath = null;
 let iconUploadComplete = false;
+
 let activeUpload = null;
+let uploadStarted = false;
 
-const loadingArea =
- document.getElementById("loadingArea");
 
-const mainLayout =
- document.getElementById("mainLayout");
+/* =====================================
+   ELEMENTS
+===================================== */
 
-const editForm =
- document.getElementById("editForm");
+const $ = id => document.getElementById(id);
 
-const statusBox =
- document.getElementById("status");
+const loadingArea = $("loadingArea");
+const mainLayout = $("mainLayout");
 
-const saveBtn =
- document.getElementById("saveBtn");
+const titleInput = $("title");
+const categoryInput = $("category");
+const descriptionInput = $("description");
+const imageUrlInput = $("image_url");
+const downloadUrlInput = $("download_url");
 
-const iconInput =
- document.getElementById("iconFile");
+const iconFileInput = $("iconFile");
+const uploadIconBtn = $("uploadIconBtn");
+const saveBtn = $("saveBtn");
 
-const uploadIconBtn =
- document.getElementById("uploadIconBtn");
+const uploadProgressArea = $("uploadProgressArea");
+const uploadStatus = $("uploadStatus");
+const uploadPercent = $("uploadPercent");
+const uploadProgressBar = $("uploadProgressBar");
+const uploadMB = $("uploadMB");
+const uploadSpeed = $("uploadSpeed");
 
-const progressArea =
- document.getElementById("uploadProgressArea");
-
-const progressBar =
- document.getElementById("uploadProgressBar");
-
-const progressPercent =
- document.getElementById("uploadPercent");
-
-const uploadStatus =
- document.getElementById("uploadStatus");
-
-const uploadResult =
- document.getElementById("iconUploadResult");
+const cancelIconUpload = $("cancelIconUpload");
+const iconUploadResult = $("iconUploadResult");
 
 
 /* =====================================
    NAVIGATION
 ===================================== */
 
-function goBack(){
- window.location.href="./index.html";
+function goBack() {
+ window.location.href = "index.html#home";
 }
 
-document.getElementById("topBack")
- .addEventListener("click",goBack);
-
-document.getElementById("cancelBtn")
- .addEventListener("click",goBack);
+$("topBack").addEventListener("click", goBack);
+$("cancelBtn").addEventListener("click", goBack);
 
 
 /* =====================================
-   STATUS
+   STATUS MESSAGE
 ===================================== */
 
-function showStatus(message,type="info"){
- statusBox.textContent=message;
- statusBox.className="status "+type;
+function showStatus(message, type = "info") {
+ const box = $("status");
+
+ box.textContent = message;
+ box.className = "status " + type;
+ box.style.display = "block";
 }
 
-function showLoadingError(message){
+function hideStatus() {
+ const box = $("status");
 
- loadingArea.style.display="grid";
-
- const box=document.createElement("div");
- const title=document.createElement("strong");
- const detail=document.createElement("div");
- const button=document.createElement("button");
-
- title.textContent="Unable to open editor";
- detail.textContent=message;
- button.textContent="Back to Apps";
-
- detail.style.cssText=
-  "font-size:12px;color:#a8b6ca;margin-top:9px;";
-
- button.style.cssText=
-  "margin-top:18px;background:#263b5a;color:white;padding:11px 17px;border:0;border-radius:9px;";
-
- button.addEventListener("click",goBack);
-
- box.append(title,detail,button);
- loadingArea.replaceChildren(box);
+ box.textContent = "";
+ box.style.display = "none";
 }
 
 
 /* =====================================
-   CREATOR ACCESS
+   FORMAT FILE SIZE
 ===================================== */
 
-async function checkCreatorAccess(){
-
- const {
-  data:{session},
-  error
- }=await supabaseClient.auth.getSession();
-
- if(error) throw error;
-
- if(!session||!session.user){
-  throw new Error(
-   "Please sign in again from the main website."
-  );
- }
-
- currentUser=session.user;
-
- const allowedEmails=[
-  "manojvk35137@gmail.com",
-  "zeriya61@gmail.com"
- ];
-
- const email=(currentUser.email||"").toLowerCase();
-
- if(!allowedEmails.includes(email)){
-  throw new Error("This account is not authorized.");
- }
-
- const {data:access,error:accessError}=
-  await supabaseClient
-   .from("creator_access")
-   .select("user_id,email")
-   .eq("user_id",currentUser.id)
-   .maybeSingle();
-
- if(accessError) throw accessError;
-
- if(!access){
-  throw new Error(
-   "Creator access not found. Check creator_access table."
-  );
- }
-
- return true;
+function formatMB(bytes) {
+ return (bytes / (1024 * 1024)).toFixed(2) + " MB";
 }
 
 
@@ -970,18 +1051,56 @@ async function checkCreatorAccess(){
    ICON URL
 ===================================== */
 
-function getIconURL(app){
+function getIconURL(app) {
 
- if(app.icon_path){
-  const {data}=supabaseClient
-   .storage
+ if (app && app.icon_path) {
+  const result = supabaseClient.storage
    .from("app-icons")
    .getPublicUrl(app.icon_path);
 
-  return data.publicUrl;
+  return result.data.publicUrl;
  }
 
- return app.image_url||"";
+ return app && app.image_url ? app.image_url : "";
+}
+
+
+/* =====================================
+   CREATOR ACCESS CHECK
+===================================== */
+
+async function checkCreatorAccess() {
+
+ const { data, error } =
+  await supabaseClient.auth.getSession();
+
+ if (error) {
+  throw error;
+ }
+
+ currentSession = data.session;
+
+ if (!currentSession || !currentSession.user) {
+  alert("Please login with your creator account.");
+
+  window.location.href = "index.html";
+  return false;
+ }
+
+ currentUser = currentSession.user;
+
+ const email = (currentUser.email || "").toLowerCase();
+
+ if (!ALLOWED_EMAILS.includes(email)) {
+  alert("Access denied. This account is not authorized.");
+
+  await supabaseClient.auth.signOut();
+
+  window.location.href = "index.html";
+  return false;
+ }
+
+ return true;
 }
 
 
@@ -989,477 +1108,508 @@ function getIconURL(app){
    LIVE PREVIEW
 ===================================== */
 
-function updatePreview(){
+function updatePreview() {
 
- const title=
-  document.getElementById("title").value.trim();
+ $("previewTitle").textContent =
+  titleInput.value.trim() || "App Name";
 
- const category=
-  document.getElementById("category").value;
+ $("previewCategory").textContent =
+  categoryInput.value || "Category";
 
- const description=
-  document.getElementById("description").value.trim();
+ $("previewDescription").textContent =
+  descriptionInput.value.trim() ||
+  "Your app description will appear here.";
 
- document.getElementById("previewTitle").textContent=
-  title||"App Name";
-
- document.getElementById("previewCategory").textContent=
-  category||"Category";
-
- document.getElementById("previewDescription").textContent=
-  description||"Your app description will appear here.";
 }
-
-["title","category","description"].forEach(id=>{
- document.getElementById(id).addEventListener(
-  "input",updatePreview
- );
-});
 
 
 /* =====================================
-   LOAD APP
+   PREVIEW INPUT EVENTS
 ===================================== */
 
-async function loadApp(){
+titleInput.addEventListener("input", updatePreview);
 
- if(!appId){
-  throw new Error(
-   "App ID missing. Open Edit from the main website."
-  );
+categoryInput.addEventListener("change", updatePreview);
+
+descriptionInput.addEventListener("input", updatePreview);
+
+
+/* =====================================
+   LOAD APP DETAILS
+===================================== */
+
+async function loadApp() {
+
+ const params = new URLSearchParams(window.location.search);
+
+ const appId = params.get("id");
+
+ if (!appId) {
+  throw new Error("Application ID is missing.");
  }
 
- const {data,error}=await supabaseClient
+ const { data, error } = await supabaseClient
   .from("apps")
   .select("*")
-  .eq("id",appId)
+  .eq("id", appId)
   .maybeSingle();
 
- if(error) throw error;
-
- if(!data){
-  throw new Error("Selected app was not found.");
+ if (error) {
+  throw error;
  }
 
- currentApp=data;
+ if (!data) {
+  throw new Error("Application not found.");
+ }
 
- document.getElementById("title").value=
-  data.title||"";
+ currentApp = data;
 
- document.getElementById("category").value=
-  data.category||"";
+ titleInput.value = data.title || "";
+ categoryInput.value = data.category || "";
+ descriptionInput.value = data.description || "";
+ imageUrlInput.value = data.image_url || "";
+ downloadUrlInput.value = data.download_url || "";
 
- document.getElementById("description").value=
-  data.description||"";
+ const iconURL = getIconURL(data);
 
- document.getElementById("image_url").value=
-  data.image_url||"";
-
- document.getElementById("download_url").value=
-  data.download_url||"";
-
- document.getElementById("iconPreview").src=
-  getIconURL(data)||
-  "https://placehold.co/200x200/17243b/ffffff?text=APP";
-
- document.getElementById("iconPreview").onerror=function(){
-  this.src=
-   "https://placehold.co/200x200/17243b/ffffff?text=APP";
- };
+ $("iconPreview").src = iconURL ||
+  "https://placehold.co/180x180/111111/ffffff?text=APP";
 
  updatePreview();
 
- loadingArea.style.display="none";
- mainLayout.style.display="grid";
+ loadingArea.style.display = "none";
+ mainLayout.style.display = "grid";
+
 }
 
 
 /* =====================================
-   SELECT ICON
+   ICON FILE SELECTION
 ===================================== */
 
-iconInput.addEventListener("change",event=>{
+iconFileInput.addEventListener("change", function() {
 
- const file=event.target.files[0];
+ hideStatus();
 
- uploadedIconPath=null;
- iconUploadComplete=false;
+ selectedIconFile = this.files && this.files[0]
+  ? this.files[0]
+  : null;
 
- uploadIconBtn.disabled=!file;
- uploadIconBtn.textContent="⬆ Upload Icon";
+ uploadedIconPath = null;
+ iconUploadComplete = false;
 
- progressArea.style.display="none";
- progressBar.style.width="0%";
- progressPercent.textContent="0%";
+ uploadIconBtn.disabled = !selectedIconFile;
 
- if(!file){
-  uploadResult.textContent=
+ if (!selectedIconFile) {
+  iconUploadResult.textContent =
    "Select an icon and press Upload Icon.";
   return;
  }
 
- if(file.size>5*1024*1024){
-  showStatus("Icon must be smaller than 5 MB.","error");
-  iconInput.value="";
-  uploadIconBtn.disabled=true;
-  return;
- }
-
- const allowedTypes=[
+ const allowedTypes = [
   "image/png",
   "image/jpeg",
   "image/webp"
  ];
 
- if(!allowedTypes.includes(file.type)){
-  showStatus("Select PNG, JPG or WEBP.","error");
-  iconInput.value="";
-  uploadIconBtn.disabled=true;
+ if (!allowedTypes.includes(selectedIconFile.type)) {
+
+  alert("Please select a PNG, JPG or WEBP image.");
+
+  this.value = "";
+  selectedIconFile = null;
+  uploadIconBtn.disabled = true;
   return;
  }
 
- const localURL=URL.createObjectURL(file);
+ if (selectedIconFile.size > 5 * 1024 * 1024) {
 
- document.getElementById("iconPreview").src=localURL;
+  alert("Icon size must be 5 MB or less.");
 
- uploadResult.textContent=
-  "Icon selected. Press Upload Icon to upload it.";
-
- uploadResult.style.color="#8295b1";
-});
-
-
-/* =====================================
-   UPLOAD ICON WITH LIVE PROGRESS
-===================================== */
-
-uploadIconBtn.addEventListener("click",async()=>{
-
- const file=iconInput.files[0];
-
- if(!file||!currentUser){
-  showStatus("Select an icon first.","error");
+  this.value = "";
+  selectedIconFile = null;
+  uploadIconBtn.disabled = true;
   return;
  }
 
- if(!window.tus){
-  showStatus(
-   "Upload library failed to load. Refresh the page and try again.",
-   "error"
-  );
-  return;
- }
+ const localPreview = URL.createObjectURL(selectedIconFile);
 
- uploadIconBtn.disabled=true;
- uploadIconBtn.textContent="Uploading...";
+ $("iconPreview").src = localPreview;
 
- progressArea.style.display="block";
- progressBar.style.width="0%";
- progressPercent.textContent="0%";
- uploadStatus.textContent="Preparing upload...";
- uploadResult.textContent="Uploading icon...";
- uploadResult.style.color="#8295b1";
-
- try{
-
-  const {
-   data:{session},
-   error:sessionError
-  }=await supabaseClient.auth.getSession();
-
-  if(sessionError) throw sessionError;
-
-  if(!session){
-   throw new Error("Please sign in again.");
-  }
-
-  const extension=file.name.split(".").pop().toLowerCase();
-
-  const safeExtension=
-   ["png","jpg","jpeg","webp"].includes(extension)
-    ?extension:"png";
-
-  const filePath=
-   currentUser.id+"/"+
-   Date.now()+"."+safeExtension;
-
-  const upload=new tus.Upload(file,{
-
-   endpoint:
-    SUPABASE_URL+"/storage/v1/upload/resumable",
-
-   retryDelays:[0,1000,3000,5000],
-
-   headers:{
-    authorization:"Bearer "+session.access_token,
-    apikey:SUPABASE_KEY
-   },
-
-   metadata:{
-    bucketName:"app-icons",
-    objectName:filePath,
-    contentType:file.type,
-    cacheControl:"3600"
-   },
-
-   uploadDataDuringCreation:true,
-   removeFingerprintOnSuccess:true,
-
-   onError:error=>{
-
-    console.error("Icon upload error:",error);
-
-    activeUpload=null;
-    uploadedIconPath=null;
-    iconUploadComplete=false;
-
-    uploadStatus.textContent="Upload failed";
-    uploadResult.textContent=error.message;
-    uploadResult.style.color="#ff8795";
-
-    showStatus(
-     "Icon upload failed: "+error.message,
-     "error"
-    );
-
-    uploadIconBtn.disabled=false;
-    uploadIconBtn.textContent="↻ Try Upload Again";
-   },
-
-   onProgress:(bytesUploaded,bytesTotal)=>{
-
-    const percentage=Math.round(
-     (bytesUploaded/bytesTotal)*100
-    );
-
-    progressBar.style.width=percentage+"%";
-    progressPercent.textContent=percentage+"%";
-
-    uploadStatus.textContent=
-     "Uploading "+percentage+"%";
-   },
-
-   onSuccess:()=>{
-
-    activeUpload=null;
-
-    uploadedIconPath=filePath;
-    iconUploadComplete=true;
-
-    progressBar.style.width="100%";
-    progressPercent.textContent="100%";
-
-    uploadStatus.textContent="Upload completed!";
-
-    uploadResult.textContent=
-     "✓ Icon uploaded successfully. Press Save Changes to apply it.";
-
-    uploadResult.style.color="#26d9a0";
-
-    uploadIconBtn.disabled=true;
-    uploadIconBtn.textContent="✓ Icon Uploaded";
-
-    showStatus(
-     "✓ Icon uploaded successfully! Now press Save Changes.",
-     "success"
-    );
-
-   }
-
-  });
-
-  activeUpload=upload;
-  upload.start();
-
- }catch(error){
-
-  console.error(error);
-
-  activeUpload=null;
-
-  uploadStatus.textContent="Upload failed";
-  uploadResult.textContent=error.message;
-  uploadResult.style.color="#ff8795";
-
-  showStatus(error.message,"error");
-
-  uploadIconBtn.disabled=false;
-  uploadIconBtn.textContent="↻ Try Upload Again";
- }
+ iconUploadResult.textContent =
+  selectedIconFile.name + " selected. Upload it to apply the new icon.";
 
 });
 
 
 /* =====================================
-   SAVE CHANGES
+   INITIAL PAGE SETUP
 ===================================== */
 
-editForm.addEventListener("submit",async event=>{
+async function initializePage() {
 
- event.preventDefault();
+ try {
 
- if(!currentApp||!currentUser){
-  showStatus("App is not ready.","error");
-  return;
- }
+  const allowed = await checkCreatorAccess();
 
- if(activeUpload){
-  showStatus(
-   "Please wait until icon upload finishes.",
-   "error"
-  );
-  return;
- }
+  if (!allowed) return;
 
- saveBtn.disabled=true;
- saveBtn.textContent="Saving Changes...";
-
- try{
-
-  const title=
-   document.getElementById("title").value.trim();
-
-  const category=
-   document.getElementById("category").value;
-
-  const description=
-   document.getElementById("description").value.trim();
-
-  const imageUrl=
-   document.getElementById("image_url").value.trim();
-
-  const downloadUrl=
-   document.getElementById("download_url").value.trim();
-
-  const iconFile=iconInput.files[0];
-
-  if(!title){
-   throw new Error("Application name is required.");
-  }
-
-  if(!category){
-   throw new Error("Please select a category.");
-  }
-
-  let iconPath=currentApp.icon_path||null;
-
-  if(iconFile){
-
-   if(!iconUploadComplete||!uploadedIconPath){
-    throw new Error(
-     "Please upload the selected icon first."
-    );
-   }
-
-   iconPath=uploadedIconPath;
-  }
-
-  showStatus("Updating your application...","info");
-
-  /*
-   APK PROTECTION:
-   apk_path is intentionally not included.
-   Existing APK is never replaced or deleted.
-  */
-
-  const updateData={
-   title:title,
-   category:category,
-   description:description,
-   image_url:imageUrl,
-   download_url:downloadUrl,
-   icon_path:iconPath
-  };
-
-  const {data,error}=await supabaseClient
-   .from("apps")
-   .update(updateData)
-   .eq("id",currentApp.id)
-   .select("id")
-   .maybeSingle();
-
-  if(error) throw error;
-
-  if(!data){
-   throw new Error(
-    "Save was not confirmed. Check your Supabase permissions."
-   );
-  }
-
-  currentApp.title=title;
-  currentApp.category=category;
-  currentApp.description=description;
-  currentApp.image_url=imageUrl;
-  currentApp.download_url=downloadUrl;
-  currentApp.icon_path=iconPath;
-
-  updatePreview();
-
-  document.getElementById("iconPreview").src=
-   getIconURL(currentApp)||
-   "https://placehold.co/200x200/17243b/ffffff?text=APP";
-
-  iconInput.value="";
-
-  uploadedIconPath=null;
-  iconUploadComplete=false;
-
-  uploadIconBtn.disabled=true;
-  uploadIconBtn.textContent="⬆ Upload Icon";
-
-  uploadResult.textContent=
-   "Select an icon and press Upload Icon.";
-
-  progressArea.style.display="none";
-
-  showStatus(
-   "✓ Your application has been updated successfully!",
-   "success"
-  );
-
- }catch(error){
-
-  console.error("Update error:",error);
-
-  showStatus(
-   error.message||"Unable to save changes.",
-   "error"
-  );
-
- }finally{
-
-  saveBtn.disabled=false;
-  saveBtn.textContent="✓ Save Changes";
-
- }
-
-});
-
-
-/* =====================================
-   INITIALIZE PAGE
-===================================== */
-
-async function initializePage(){
-
- try{
-
-  await checkCreatorAccess();
   await loadApp();
 
- }catch(error){
+ } catch (error) {
 
-  console.error("Page initialization error:",error);
+  console.error("Edit page error:", error);
 
-  showLoadingError(
-   error.message||"Something went wrong."
-  );
+  loadingArea.innerHTML =
+   '<div class="error-message">Unable to load application: ' +
+   String(error.message || error) +
+   '</div>';
 
  }
 
 }
 
 initializePage();
+ /* =====================================
+   RESET UPLOAD PROGRESS
+===================================== */
+
+function resetUploadProgress() {
+
+ uploadProgressArea.style.display = "none";
+
+ uploadPercent.textContent = "0%";
+ uploadProgressBar.style.width = "0%";
+
+ uploadMB.textContent = "0 MB / 0 MB";
+ uploadSpeed.textContent = "";
+
+ uploadStatus.textContent = "Preparing upload...";
+
+}
+
+
+/* =====================================
+   SHOW UPLOAD PROGRESS
+===================================== */
+
+function updateUploadProgress(uploaded, total) {
+
+ const percent = total > 0
+  ? Math.min(100, Math.round((uploaded / total) * 100))
+  : 0;
+
+ uploadProgressArea.style.display = "block";
+
+ uploadPercent.textContent = percent + "%";
+
+ uploadProgressBar.style.width = percent + "%";
+
+ uploadMB.textContent =
+  formatMB(uploaded) + " / " + formatMB(total);
+
+ uploadStatus.textContent =
+  percent >= 100 ? "Upload completed" : "Uploading icon...";
+
+}
+
+
+/* =====================================
+   UPLOAD ICON WITH TUS
+===================================== */
+
+uploadIconBtn.addEventListener("click", async function() {
+
+ if (!selectedIconFile) {
+  alert("Please select an icon first.");
+  return;
+ }
+
+ if (activeUpload) return;
+
+ try {
+
+  const { data, error } =
+   await supabaseClient.auth.getSession();
+
+  if (error) throw error;
+
+  const session = data.session;
+
+  if (!session) {
+   throw new Error("Login session expired. Please login again.");
+  }
+
+  const file = selectedIconFile;
+
+  const extension = file.name.split(".").pop().toLowerCase();
+
+  const safeExtension = ["png", "jpg", "jpeg", "webp"]
+   .includes(extension) ? extension : "png";
+
+  const filePath =
+   currentApp.id + "/" +
+   Date.now() + "-" +
+   crypto.randomUUID() + "." +
+   safeExtension;
+
+  uploadStarted = true;
+
+  uploadIconBtn.disabled = true;
+  saveBtn.disabled = true;
+
+  cancelIconUpload.style.display = "block";
+
+  iconUploadResult.textContent = "Uploading icon...";
+
+  uploadProgressArea.style.display = "block";
+
+  updateUploadProgress(0, file.size);
+
+  const upload = new tus.Upload(file, {
+
+   endpoint: SUPABASE_URL + "/storage/v1/upload/resumable",
+
+   retryDelays: [0, 1000, 3000, 5000],
+
+   chunkSize: 6 * 1024 * 1024,
+
+   headers: {
+    apikey: SUPABASE_KEY,
+    authorization: "Bearer " + session.access_token,
+    "x-upsert": "false"
+   },
+
+   metadata: {
+    bucketName: "app-icons",
+    objectName: filePath,
+    contentType: file.type,
+    cacheControl: "3600"
+   },
+
+   removeFingerprintOnSuccess: true,
+
+   onError: function(error) {
+
+    activeUpload = null;
+    uploadStarted = false;
+
+    uploadIconBtn.disabled = false;
+    saveBtn.disabled = false;
+
+    cancelIconUpload.style.display = "none";
+
+    uploadStatus.textContent = "Upload failed";
+
+    iconUploadResult.textContent =
+     "Upload failed: " + error.message;
+
+    showStatus("Icon upload failed. Please try again.", "error");
+
+   },
+
+   onProgress: function(bytesUploaded, bytesTotal) {
+
+    updateUploadProgress(bytesUploaded, bytesTotal);
+
+   },
+
+   onSuccess: function() {
+
+    activeUpload = null;
+    uploadStarted = false;
+
+    uploadedIconPath = filePath;
+    iconUploadComplete = true;
+
+    uploadIconBtn.disabled = false;
+    saveBtn.disabled = false;
+
+    cancelIconUpload.style.display = "none";
+
+    updateUploadProgress(file.size, file.size);
+
+    uploadStatus.textContent = "Upload successful ✓";
+
+    iconUploadResult.textContent =
+     "✓ Icon uploaded successfully. Press Save Changes to apply it.";
+
+    showStatus("Icon uploaded successfully.", "success");
+
+   }
+
+  });
+
+  activeUpload = upload;
+
+  upload.start();
+
+ } catch (error) {
+
+  activeUpload = null;
+  uploadStarted = false;
+
+  uploadIconBtn.disabled = false;
+  saveBtn.disabled = false;
+
+  cancelIconUpload.style.display = "none";
+
+  console.error(error);
+
+  showStatus(error.message || "Unable to upload icon.", "error");
+
+ }
+
+});
+
+
+/* =====================================
+   CANCEL ICON UPLOAD
+===================================== */
+
+cancelIconUpload.addEventListener("click", async function() {
+
+ if (!activeUpload) return;
+
+ const upload = activeUpload;
+
+ activeUpload = null;
+ uploadStarted = false;
+
+ try {
+  await upload.abort(true);
+ } catch (error) {
+  console.warn("Upload cancellation:", error);
+ }
+
+ uploadIconBtn.disabled = !selectedIconFile;
+ saveBtn.disabled = false;
+
+ cancelIconUpload.style.display = "none";
+
+ uploadedIconPath = null;
+ iconUploadComplete = false;
+
+ resetUploadProgress();
+
+ iconUploadResult.textContent =
+  "Upload cancelled. You can try again.";
+
+ showStatus("Icon upload cancelled.", "info");
+
+});
+
+
+/* =====================================
+   SAVE APPLICATION CHANGES
+===================================== */
+
+$("editForm").addEventListener("submit", async function(event) {
+
+ event.preventDefault();
+
+ hideStatus();
+
+ if (!currentApp || !currentUser) {
+  showStatus("Application or creator session is missing.", "error");
+  return;
+ }
+
+ if (uploadStarted || activeUpload) {
+  showStatus("Please wait until the icon upload finishes.", "error");
+  return;
+ }
+
+ const title = titleInput.value.trim();
+ const category = categoryInput.value.trim();
+
+ if (!title || !category) {
+  showStatus("Application name and category are required.", "error");
+  return;
+ }
+
+ if (selectedIconFile && !iconUploadComplete) {
+  showStatus("Please upload the selected icon before saving.", "error");
+  return;
+ }
+
+ saveBtn.disabled = true;
+ saveBtn.textContent = "Saving...";
+
+ try {
+
+  const updateData = {
+   title: title,
+   category: category,
+   description: descriptionInput.value.trim(),
+   image_url: imageUrlInput.value.trim() || null,
+   download_url: downloadUrlInput.value.trim() || null
+  };
+
+  // Only update icon_path when a new icon was uploaded.
+  if (iconUploadComplete && uploadedIconPath) {
+   updateData.icon_path = uploadedIconPath;
+  }
+
+  // IMPORTANT:
+  // apk_path, apk_filename and apk_size are NOT updated.
+
+  const { data, error } = await supabaseClient
+   .from("apps")
+   .update(updateData)
+   .eq("id", currentApp.id)
+   .select("id")
+   .maybeSingle();
+
+  if (error) throw error;
+
+  if (!data) {
+   throw new Error("No application was updated. Check your permissions.");
+  }
+
+  currentApp = {
+   ...currentApp,
+   ...updateData
+  };
+
+  iconUploadComplete = false;
+  uploadedIconPath = null;
+  selectedIconFile = null;
+
+  iconFileInput.value = "";
+  uploadIconBtn.disabled = true;
+
+  saveBtn.textContent = "✓ Saved";
+
+  showStatus("Application details saved successfully. Existing APK is unchanged.", "success");
+
+  setTimeout(function() {
+   saveBtn.textContent = "✓ Save Changes";
+  }, 2500);
+
+ } catch (error) {
+
+  console.error("Save error:", error);
+
+  showStatus(
+   "Could not save changes: " + (error.message || error),
+   "error"
+  );
+
+ } finally {
+
+  saveBtn.disabled = false;
+
+ }
+
+});
+
+
+/* =====================================
+   INITIAL UPLOAD UI
+===================================== */
+
+resetUploadProgress();
 
 </script>
 
