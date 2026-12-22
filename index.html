@@ -131,7 +131,6 @@ Independent app creator
 <span id="copyright">© <span id="year"></span> Apps by Nidhin · All rights reserved.</span>
 </footer>
 
-<!-- LOGIN MODAL -->
 <div class="modal-backdrop" id="loginModal">
 <section class="modal" role="dialog" aria-modal="true">
 <div class="admin-top">
@@ -160,7 +159,6 @@ Independent app creator
 </section>
 </div>
 
-<!-- ADMIN MODAL -->
 <div class="modal-backdrop" id="adminModal">
 <section class="modal" role="dialog" aria-modal="true">
 <div class="admin-top">
@@ -256,9 +254,10 @@ Independent app creator
 <div class="admin-list" id="adminList"></div>
 </section>
 </div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-(() => {
+  (() => {
 "use strict";
 
 // SUPABASE CONFIG
@@ -282,7 +281,8 @@ const $ = id => document.getElementById(id);
 $("year").textContent = new Date().getFullYear();
 
 if(!window.supabase){
-$("status").textContent="Supabase library failed to load. Refresh the page.";
+$("status").textContent =
+"Supabase library failed to load. Refresh the page.";
 return;
 }
 
@@ -336,9 +336,8 @@ bg.classList.remove("show");
 
 document.addEventListener("keydown",e=>{
 if(e.key==="Escape"){
-document.querySelectorAll(".modal-backdrop.show").forEach(modal=>{
-modal.classList.remove("show");
-});
+document.querySelectorAll(".modal-backdrop.show")
+.forEach(modal=>modal.classList.remove("show"));
 }
 });
 
@@ -456,7 +455,8 @@ function setUploadProgress(percent,loaded,total,status){
 $("uploadBox").style.display="block";
 $("uploadFill").style.width=percent+"%";
 $("uploadPercent").textContent=percent+"%";
-$("uploadSize").textContent=formatMB(loaded)+" / "+formatMB(total);
+$("uploadSize").textContent=
+formatMB(loaded)+" / "+formatMB(total);
 $("uploadStatus").textContent=status;
 }
 
@@ -475,9 +475,8 @@ function setProvider(provider){
 const symbol=$("providerSymbol");
 
 symbol.textContent=provider;
-symbol.className="provider-symbol "+(
-provider==="G"?"github":"supabase"
-);
+symbol.className="provider-symbol "+
+(provider==="G"?"github":"supabase");
 }
 
 // CANCEL APK UPLOAD
@@ -587,7 +586,7 @@ select.value=selected;
 }
 }
 
-// LOAD APPS - PREVENT DUPLICATE REQUESTS
+// LOAD APPS
 async function loadApps(){
 if(loadingApps){
 refreshQueued=true;
@@ -623,7 +622,7 @@ renderAdminList();
 console.error("Load apps error:",error);
 
 $("status").textContent=
-"Could not load apps. Check the apps table and API permissions.";
+"Could not load apps. Check apps table and API permissions.";
 
 $("appGrid").innerHTML=
 '<div class="empty">Apps are temporarily unavailable. Please try again later.</div>';
@@ -692,7 +691,9 @@ const allowed=await checkCreatorAccess(data.session);
 
 if(!allowed){
 await client.auth.signOut();
-throw new Error("Creator access not found. Check creator_access table.");
+throw new Error(
+"Creator access not found. Check creator_access table."
+);
 }
 
 creatorSession=data.session;
@@ -759,7 +760,7 @@ console.error("Session restore failed:",error);
 
 await loadApps();
 }
-  // APK UPLOAD TO SUPABASE
+    // APK UPLOAD TO SUPABASE
 function uploadToSupabase(file,path,onProgress){
 return new Promise((resolve,reject)=>{
 const xhr=new XMLHttpRequest();
@@ -903,9 +904,8 @@ throw new Error("APK file is empty.");
 }
 
 const isLarge=file.size>SUPABASE_LIMIT;
-const provider=isLarge?"G":"S";
 
-setProvider(provider);
+setProvider(isLarge?"G":"S");
 
 $("uploadTitle").textContent=
 isLarge?"Uploading large APK":"Uploading APK";
@@ -1194,21 +1194,22 @@ saveButton.disabled=false;
 hideUploadProgress();
 }
 });
-  // WEBSITE LOGO PREVIEW
-$("siteLogoFile").addEventListener("change",e=>{
-const file=e.target.files[0];
+    // WEBSITE LOGO PREVIEW
+$("siteLogoFile").addEventListener("change",()=>{
+const file=$("siteLogoFile").files[0];
 
-if(!file) return;
-
-if(file.size>MAX_IMAGE_SIZE){
-alert("Logo must be under 5 MB.");
-e.target.value="";
+if(!file){
+$("siteLogoPreview").style.display="none";
 return;
 }
 
-if(!["image/png","image/jpeg","image/webp"].includes(file.type)){
-alert("Only PNG, JPG and WEBP images are supported.");
-e.target.value="";
+if(!file.type.startsWith("image/")){
+$("logoMessage").textContent="Select a valid image.";
+return;
+}
+
+if(file.size>MAX_IMAGE_SIZE){
+$("logoMessage").textContent="Logo must be under 5 MB.";
 return;
 }
 
@@ -1220,27 +1221,30 @@ logoPreviewUrl=URL.createObjectURL(file);
 
 $("siteLogoPreview").src=logoPreviewUrl;
 $("siteLogoPreview").style.display="block";
+
+$("logoMessage").textContent="Logo ready to upload.";
 });
 
 // DISPLAY WEBSITE LOGO
 function displaySiteLogo(path){
 const logo=$("siteLogo");
-const brand=$("brandMark");
+
+if(!logo) return;
 
 if(!path){
 logo.style.display="none";
-brand.style.display="flex";
 return;
 }
 
-logo.src=getIconUrl(path);
-logo.style.display="block";
-brand.style.display="none";
+const url=getIconUrl(path);
 
-logo.onerror=()=>{
+if(!url){
 logo.style.display="none";
-brand.style.display="flex";
-};
+return;
+}
+
+logo.src=url;
+logo.style.display="block";
 }
 
 // LOAD WEBSITE LOGO
@@ -1259,45 +1263,36 @@ siteLogoPath=data?.logo_path||"";
 displaySiteLogo(siteLogoPath);
 
 }catch(error){
-console.warn("Logo load failed:",error.message);
-displaySiteLogo("");
+console.warn("Logo loading failed:",error.message);
 }
 }
 
 // SAVE WEBSITE LOGO
-$("saveLogoButton").addEventListener("click",async()=>{
+$("uploadLogoButton").addEventListener("click",async()=>{
 if(!creatorSession){
-alert("Please sign in again.");
+$("logoMessage").textContent="Please sign in first.";
 return;
 }
 
 const file=$("siteLogoFile").files[0];
 
 if(!file){
-alert("Select a logo image first.");
+$("logoMessage").textContent="Choose a logo image first.";
 return;
 }
 
-const button=$("saveLogoButton");
+const button=$("uploadLogoButton");
+
+if(button.disabled) return;
 
 button.disabled=true;
 
 let newPath=null;
 
 try{
-if(file.size>MAX_IMAGE_SIZE){
-throw new Error("Logo must be under 5 MB.");
-}
-
-if(!["image/png","image/jpeg","image/webp"].includes(file.type)){
-throw new Error("Only PNG, JPG and WEBP images are supported.");
-}
-
 $("logoMessage").textContent="Uploading logo…";
 
 newPath=await uploadImageWithProgress(file);
-
-const oldPath=siteLogoPath;
 
 const {error}=await client
 .from("site_settings")
@@ -1310,29 +1305,28 @@ onConflict:"id"
 
 if(error) throw error;
 
+const oldPath=siteLogoPath;
+
 siteLogoPath=newPath;
 
 displaySiteLogo(newPath);
 
-$("logoMessage").textContent="Logo updated successfully.";
+if(oldPath&&oldPath!==newPath){
+await deleteStorageFile(ICON_BUCKET,oldPath);
+}
+
+$("logoMessage").textContent="Logo saved successfully.";
 
 $("siteLogoFile").value="";
+$("siteLogoPreview").style.display="none";
 
 if(logoPreviewUrl){
 URL.revokeObjectURL(logoPreviewUrl);
 logoPreviewUrl=null;
 }
 
-$("siteLogoPreview").style.display="none";
-
-if(oldPath&&oldPath!==newPath){
-await deleteStorageFile(ICON_BUCKET,oldPath);
-}
-
 }catch(error){
-console.error("Logo save failed:",error);
-
-if(newPath&&newPath!==siteLogoPath){
+if(newPath){
 await deleteStorageFile(ICON_BUCKET,newPath);
 }
 
@@ -1341,35 +1335,32 @@ error.message||"Logo upload failed.";
 
 }finally{
 button.disabled=false;
-hideUploadProgress();
 }
 });
 
 // OPEN EDIT PAGE
 function openEditWindow(app){
-if(!app||!app.id) return;
+if(!app?.id) return;
 
 const url=new URL("./edit.html",window.location.href);
 
 url.searchParams.set("id",app.id);
 
-const popup=window.open(
+window.open(
 url.href,
-"_blank"
+"_blank",
+"noopener"
 );
-
-if(!popup){
-alert("Popup blocked. Allow popups for this website.");
-}
 }
 
-// REFRESH AFTER EDIT PAGE
+// REFRESH WHEN RETURNING TO TAB
 window.addEventListener("focus",()=>{
 const now=Date.now();
 
-if(now-lastRefresh>3000){
+if(now-lastRefresh>5000){
 lastRefresh=now;
 loadApps();
+loadSiteLogo();
 }
 });
 
@@ -1377,17 +1368,18 @@ document.addEventListener("visibilitychange",()=>{
 if(!document.hidden){
 const now=Date.now();
 
-if(now-lastRefresh>3000){
+if(now-lastRefresh>5000){
 lastRefresh=now;
 loadApps();
+loadSiteLogo();
 }
 }
 });
 
-// REALTIME APP UPDATES
+// SUPABASE REALTIME
 try{
 client
-.channel("apps-live-updates")
+.channel("public-apps-changes")
 .on(
 "postgres_changes",
 {
@@ -1400,6 +1392,7 @@ loadApps();
 }
 )
 .subscribe();
+
 }catch(error){
 console.warn("Realtime unavailable:",error);
 }
