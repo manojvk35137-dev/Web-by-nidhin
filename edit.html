@@ -209,18 +209,12 @@ button:disabled {
   background:#b52e2e;
   color:white;
   margin-top:12px;
+  display:block;
 }
 
 #cancelUpload:disabled {
   opacity:.5;
-}
-
-#cancelUpload:disabled {
   cursor:not-allowed;
-}
-
-#cancelUpload {
-  display:block;
 }
 
 footer {
@@ -269,6 +263,7 @@ footer {
     <label>CATEGORY *</label>
     <select id="category" required>
       <option value="">Select category</option>
+      <option value="App">App</option>
       <option value="Games">Games</option>
       <option value="Tools">Tools</option>
       <option value="Entertainment">Entertainment</option>
@@ -335,9 +330,6 @@ footer {
 <footer>© APPS BY NIDHIN</footer>
 
 <script>
-
-/* SUPABASE CONFIG */
-
 const SUPABASE_URL =
   "https://cxvwxfbktcirnroqdewz.supabase.co";
 
@@ -367,16 +359,10 @@ let activeUpload = null;
 let uploadCancelled = false;
 let isSaving = false;
 
-
-/* MESSAGE */
-
 function message(text, type = "") {
   $("message").textContent = text;
   $("message").className = type;
 }
-
-
-/* ICON URL */
 
 function iconUrl(app) {
   const raw = app.icon_url || app.image_url ||
@@ -395,9 +381,6 @@ function iconUrl(app) {
   return db.storage.from(ICON_BUCKET)
     .getPublicUrl(path).data.publicUrl;
 }
-
-
-/* CHECK LOGIN AND LOAD APP */
 
 async function initialize() {
   try {
@@ -460,9 +443,6 @@ async function initialize() {
   }
 }
 
-
-/* LIVE PREVIEW */
-
 $("title").addEventListener("input", () => {
   $("previewTitle").textContent =
     $("title").value || "App Name";
@@ -493,9 +473,6 @@ $("icon").addEventListener("change", event => {
   $("previewImage").src = URL.createObjectURL(file);
 });
 
-
-/* RESET UPLOAD UI */
-
 function resetUploadUI() {
   $("uploadProgressBox").style.display = "none";
   $("uploadBar").style.width = "0%";
@@ -505,13 +482,8 @@ function resetUploadUI() {
   activeUpload = null;
 }
 
-
-/* UPLOAD ICON WITH PROGRESS */
-
 function uploadIcon(file) {
-
   return new Promise(async (resolve, reject) => {
-
     uploadCancelled = false;
 
     const { data: sessionData, error: sessionError } =
@@ -532,7 +504,6 @@ function uploadIcon(file) {
     const path = Date.now() + "-" + cleanName;
 
     const upload = new tus.Upload(file, {
-
       endpoint:
         SUPABASE_URL + "/storage/v1/upload/resumable",
 
@@ -549,52 +520,38 @@ function uploadIcon(file) {
       },
 
       chunkSize: 6 * 1024 * 1024,
-
       retryDelays: [0, 1000, 3000, 5000],
 
       onError: error => {
-
         if (uploadCancelled) return;
-
         activeUpload = null;
         $("cancelUpload").disabled = true;
-
         reject(error);
       },
 
       onProgress: (bytesUploaded, bytesTotal) => {
-
         const percent = Math.round(
           (bytesUploaded / bytesTotal) * 100
         );
 
         $("uploadBar").style.width = percent + "%";
-
-        $("uploadPercent").textContent =
-          percent + "%";
-
-        $("uploadStatus").textContent =
-          "Uploading icon...";
+        $("uploadPercent").textContent = percent + "%";
+        $("uploadStatus").textContent = "Uploading icon...";
       },
 
       onSuccess: () => {
-
         if (uploadCancelled) return;
 
         $("uploadPercent").textContent = "100%";
-
-        $("uploadStatus").textContent =
-          "Upload completed!";
+        $("uploadStatus").textContent = "Upload completed!";
 
         const { data } = db.storage
           .from(ICON_BUCKET)
           .getPublicUrl(path);
 
         activeUpload = null;
-
         resolve(data.publicUrl);
       }
-
     });
 
     activeUpload = upload;
@@ -605,21 +562,15 @@ function uploadIcon(file) {
     $("uploadStatus").textContent = "Uploading icon...";
 
     upload.start();
-
   });
 }
 
-
-/* CANCEL UPLOAD */
-
 $("cancelUpload").addEventListener("click", async () => {
-
   if (!activeUpload) return;
 
   uploadCancelled = true;
 
   const upload = activeUpload;
-
   activeUpload = null;
 
   $("cancelUpload").disabled = true;
@@ -633,12 +584,10 @@ $("cancelUpload").addEventListener("click", async () => {
   $("uploadStatus").textContent = "Upload cancelled.";
   $("uploadPercent").textContent = "Cancelled";
   $("uploadBar").style.width = "0%";
-
   $("uploadProgressBox").style.display = "none";
 
   $("saveButton").disabled = false;
   $("saveButton").textContent = "SAVE CHANGES";
-
   $("icon").value = "";
 
   if (currentApp) {
@@ -649,14 +598,9 @@ $("cancelUpload").addEventListener("click", async () => {
     "Icon upload cancelled. Existing icon is unchanged.",
     "error"
   );
-
 });
 
-
-/* SAVE APP DETAILS */
-
 $("editForm").addEventListener("submit", async event => {
-
   event.preventDefault();
 
   if (isSaving) return;
@@ -673,7 +617,6 @@ $("editForm").addEventListener("submit", async event => {
   button.textContent = "SAVING...";
 
   try {
-
     const { data: sessionData, error: sessionError } =
       await db.auth.getSession();
 
@@ -707,10 +650,7 @@ $("editForm").addEventListener("submit", async event => {
 
     const iconFile = $("icon").files[0];
 
-    /* UPLOAD NEW ICON IF SELECTED */
-
     if (iconFile) {
-
       if (!iconFile.type.startsWith("image/")) {
         throw new Error("Invalid image file.");
       }
@@ -729,8 +669,6 @@ $("editForm").addEventListener("submit", async event => {
 
       resetUploadUI();
     }
-
-    /* UPDATE DATABASE */
 
     const updateData = {
       title: title,
@@ -759,7 +697,6 @@ $("editForm").addEventListener("submit", async event => {
     }, 1200);
 
   } catch (error) {
-
     console.error(error);
 
     message(
@@ -771,18 +708,11 @@ $("editForm").addEventListener("submit", async event => {
     button.textContent = "SAVE CHANGES";
 
   } finally {
-
     isSaving = false;
-
   }
-
 });
 
-
-/* START */
-
 initialize();
-
 </script>
 
 </body>
