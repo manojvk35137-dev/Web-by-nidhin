@@ -7,270 +7,126 @@
 <meta name="theme-color" content="#090909">
 <title>Apps by Nidhin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-:root{
-  color-scheme:dark;
-  --bg:#090909;
-  --gold:#d4b36b;
-  --gold2:#f0d99e;
-  --muted:#a59b87;
-  --line:#403522;
-}
+:root{color-scheme:dark;--bg:#090909;--gold:#d4b36b;--gold2:#f0d99e;--muted:#a59b87;--line:#403522}
 *{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:#f5efdf;
-  font-family:system-ui,Arial,sans-serif;
-}
+body{margin:0;background:var(--bg);color:#f5efdf;font-family:system-ui,Arial,sans-serif}
 button,input{font:inherit}
-nav{
-  max-width:1200px;margin:auto;padding:22px 24px;
-  display:flex;justify-content:space-between;align-items:center;
-  border-bottom:1px solid var(--line);
-}
-.brand{
-  display:flex;align-items:center;gap:12px;
-  color:var(--gold);font-weight:900;letter-spacing:3px;
-}
-.brand-dot{
-  width:9px;height:9px;border-radius:50%;
-  background:var(--gold);box-shadow:0 0 15px var(--gold);
-}
+nav{max-width:1200px;margin:auto;padding:22px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;color:var(--gold);font-weight:900;letter-spacing:3px}
+.brand-dot{width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 15px var(--gold)}
 .nav-links{display:flex;gap:25px}
-.nav-links a{
-  color:var(--muted);text-decoration:none;
-  font-size:13px;letter-spacing:1px;
-}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:13px;letter-spacing:1px}
 .nav-links a.active,.nav-links a:hover{color:var(--gold2)}
-.hero{
-  min-height:570px;display:flex;justify-content:center;
-  align-items:center;text-align:center;padding:60px 20px;
-  background:
-    radial-gradient(ellipse at 50% 50%,#72532635,transparent 60%),
-    linear-gradient(145deg,#17130c,#090909 70%);
-}
+.hero{min-height:570px;display:flex;justify-content:center;align-items:center;text-align:center;padding:60px 20px;background:radial-gradient(ellipse at 50% 50%,#72532635,transparent 60%),linear-gradient(145deg,#17130c,#090909 70%)}
 .hero-inner{max-width:850px}
-.eyebrow{
-  color:var(--gold);font-size:11px;
-  letter-spacing:6px;margin-bottom:27px;
-}
-.hero h1{
-  font-family:Georgia,serif;
-  font-size:clamp(48px,8vw,88px);
-  font-weight:400;line-height:1.08;
-  letter-spacing:-3px;margin:0;
-}
-.hero h1 span{
-  display:block;color:var(--gold);font-style:italic;
-}
-.hero p{
-  max-width:520px;margin:27px auto;
-  color:var(--muted);line-height:2;font-size:15px;
-}
-.gold-line{
-  width:75px;height:1px;background:var(--gold);
-  margin:32px auto;
-}
-.explore{
-  display:inline-block;padding:15px 29px;
-  background:var(--gold);color:#15110a;
-  text-decoration:none;font-size:12px;
-  font-weight:900;letter-spacing:2px;transition:.2s;
-}
+.eyebrow{color:var(--gold);font-size:11px;letter-spacing:6px;margin-bottom:27px}
+.hero h1{font-family:Georgia,serif;font-size:clamp(48px,8vw,88px);font-weight:400;line-height:1.08;letter-spacing:-3px;margin:0}
+.hero h1 span{display:block;color:var(--gold);font-style:italic}
+.hero p{max-width:520px;margin:27px auto;color:var(--muted);line-height:2;font-size:15px}
+.gold-line{width:75px;height:1px;background:var(--gold);margin:32px auto}
+.explore{display:inline-block;padding:15px 29px;background:var(--gold);color:#15110a;text-decoration:none;font-size:12px;font-weight:900;letter-spacing:2px;transition:.2s}
 .explore:hover{background:var(--gold2);transform:translateY(-3px)}
-.apps-page{
-  display:none;max-width:1050px;min-height:65vh;
-  margin:auto;padding:55px 22px 90px;
-}
-.apps-title{
-  font-family:Georgia,serif;font-size:39px;
-  font-weight:400;color:var(--gold);margin:0;
-}
+.apps-page{display:none;max-width:1050px;min-height:65vh;margin:auto;padding:55px 22px 90px}
+.apps-title{font-family:Georgia,serif;font-size:39px;font-weight:400;color:var(--gold);margin:0}
 .apps-subtitle{color:var(--muted);font-size:13px;margin:8px 0 25px}
-.search{
-  width:100%;max-width:550px;padding:15px 17px;
-  background:#15130f;border:1px solid var(--line);
-  color:white;outline:none;border-radius:3px;margin:14px 0 25px;
-}
+.search{width:100%;max-width:550px;padding:15px 17px;background:#15130f;border:1px solid var(--line);color:white;outline:none;border-radius:3px;margin:14px 0 25px}
 .search:focus{border-color:var(--gold)}
 .status{color:var(--muted);font-size:13px;margin:0 0 15px}
-.app-list{
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
-  gap:10px;
-}
-.app-item{
-  width:100%;min-width:0;display:flex;align-items:center;
-  gap:12px;padding:11px;text-align:left;
-  background:#13120f;border:1px solid #332c20;
-  color:#f5efdf;border-radius:5px;cursor:pointer;transition:.2s;
-}
-.app-item:hover{
-  border-color:var(--gold);background:#201b12;
-  transform:translateY(-2px);
-}
-.app-icon{
-  width:47px;height:47px;flex-shrink:0;
-  object-fit:cover;border-radius:11px;
-  background:#292216;border:1px solid #54452b;
-}
-.app-icon-placeholder{
-  width:47px;height:47px;flex-shrink:0;
-  display:grid;place-items:center;border-radius:11px;
-  background:#292216;color:var(--gold);font-size:22px;
-}
-.app-name{
-  display:block;font-size:14px;font-weight:700;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
+.app-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.app-item{width:100%;min-width:0;display:flex;align-items:center;gap:12px;padding:11px;text-align:left;background:#13120f;border:1px solid #332c20;color:#f5efdf;border-radius:5px;cursor:pointer;transition:.2s}
+.app-item:hover{border-color:var(--gold);background:#201b12;transform:translateY(-2px)}
+.app-icon{width:47px;height:47px;flex-shrink:0;object-fit:cover;border-radius:11px;background:#292216;border:1px solid #54452b}
+.app-icon-placeholder{width:47px;height:47px;flex-shrink:0;display:grid;place-items:center;border-radius:11px;background:#292216;color:var(--gold);font-size:22px}
+.app-name{display:block;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .app-category{display:block;color:#a99a7b;font-size:11px;margin-top:4px}
-.empty{
-  grid-column:1/-1;padding:50px 15px;text-align:center;
-  color:var(--muted);border:1px dashed var(--line);
-}
-.backdrop{
-  position:fixed;inset:0;z-index:20;display:none;
-  align-items:center;justify-content:center;padding:15px;
-  background:#000d;
-}
+.empty{grid-column:1/-1;padding:50px 15px;text-align:center;color:var(--muted);border:1px dashed var(--line)}
+.backdrop{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:15px;background:#000d}
 .backdrop.show{display:flex}
-.modal{
-  width:min(480px,100%);max-height:90vh;overflow:auto;
-  padding:24px;background:#15130f;
-  border:1px solid #68542e;border-radius:8px;
-  box-shadow:0 20px 80px #000b;
-}
+.modal{width:min(480px,100%);max-height:90vh;overflow:auto;padding:24px;background:#15130f;border:1px solid #68542e;border-radius:8px;box-shadow:0 20px 80px #000b}
 .modal-top{display:flex;justify-content:space-between;align-items:center}
 .modal-top small{color:var(--gold);letter-spacing:2px;font-size:10px}
-.close{
-  background:transparent;color:#d8c9a7;
-  border:1px solid var(--line);padding:7px 12px;cursor:pointer;
-}
-.detail-icon{
-  width:82px;height:82px;object-fit:cover;
-  border-radius:18px;margin:25px 0 12px;background:#292216;
-}
-.modal h2{
-  font-family:Georgia,serif;font-size:29px;
-  font-weight:400;color:var(--gold);margin:5px 0;
-  overflow-wrap:anywhere;
-}
-.description{
-  color:#b6aa94;font-size:14px;line-height:1.8;
-  white-space:pre-wrap;overflow-wrap:anywhere;margin:15px 0 22px;
-}
+.close{background:transparent;color:#d8c9a7;border:1px solid var(--line);padding:7px 12px;cursor:pointer}
+.detail-icon{width:82px;height:82px;object-fit:cover;border-radius:18px;margin:25px 0 12px;background:#292216}
+.modal h2{font-family:Georgia,serif;font-size:29px;font-weight:400;color:var(--gold);margin:5px 0;overflow-wrap:anywhere}
+.description{color:#b6aa94;font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;margin:15px 0 22px}
 .info{border-top:1px solid var(--line)}
-.info-row{
-  display:flex;justify-content:space-between;gap:15px;
-  padding:12px 0;border-bottom:1px solid #30291e;font-size:13px;
-}
+.info-row{display:flex;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:1px solid #30291e;font-size:13px}
 .info-row span:first-child{color:#998d77}
-.info-row span:last-child{
-  color:#e8d8b3;text-align:right;overflow-wrap:anywhere;
-}
-.download{
-  display:block;width:100%;text-align:center;padding:15px;
-  margin-top:22px;background:var(--gold);color:#15110a;
-  font-weight:900;letter-spacing:1px;text-decoration:none;
-}
+.info-row span:last-child{color:#e8d8b3;text-align:right;overflow-wrap:anywhere}
+.download{display:block;width:100%;text-align:center;padding:15px;margin-top:22px;background:var(--gold);color:#15110a;font-weight:900;letter-spacing:1px;text-decoration:none;border:0;cursor:pointer}
 .download:hover{background:var(--gold2)}
-.unavailable{
-  color:#a99a7b;font-size:12px;text-align:center;margin-top:17px;
-}
-.footer{
-  text-align:center;padding:28px 15px;
-  border-top:1px solid var(--line);
-  color:#827762;font-size:12px;letter-spacing:1px;
-}
+.unavailable{color:#a99a7b;font-size:12px;text-align:center;margin-top:17px}
+.footer{text-align:center;padding:28px 15px;border-top:1px solid var(--line);color:#827762;font-size:12px;letter-spacing:1px}
 #copyright{cursor:pointer;user-select:none}
 #copyright:hover{color:var(--gold)}
 @media(max-width:600px){
-  nav{padding:19px 15px}
-  .nav-links{gap:17px}
-  .nav-links a{font-size:12px}
-  .hero{min-height:500px}
-  .hero h1{font-size:49px}
-  .apps-page{padding:40px 15px 65px}
-  .apps-title{font-size:33px}
-  .app-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .app-item{padding:9px;gap:9px}
-  .app-icon,.app-icon-placeholder{width:40px;height:40px}
-  .app-name{font-size:12px}
-  .app-category{font-size:10px}
-  .modal{padding:19px}
+nav{padding:19px 15px}
+.nav-links{gap:17px}
+.nav-links a{font-size:12px}
+.hero{min-height:500px}
+.hero h1{font-size:49px}
+.apps-page{padding:40px 15px 65px}
+.apps-title{font-size:33px}
+.app-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.app-item{padding:9px;gap:9px}
+.app-icon,.app-icon-placeholder{width:40px;height:40px}
+.app-name{font-size:12px}
+.app-category{font-size:10px}
+.modal{padding:19px}
 }
 </style>
 </head>
-
 <body>
 
 <nav>
-  <div class="brand">
-    <span class="brand-dot"></span>
-    <span>BY NIDHIN</span>
-  </div>
-  <div class="nav-links">
-    <a href="#home" id="homeTab" class="active">Home</a>
-    <a href="#apps" id="appsTab">Apps</a>
-  </div>
+<div class="brand"><span class="brand-dot"></span><span>BY NIDHIN</span></div>
+<div class="nav-links">
+<a href="#home" id="homeTab" class="active">Home</a>
+<a href="#apps" id="appsTab">Apps</a>
+</div>
 </nav>
 
 <section class="hero" id="heroSection">
-  <div class="hero-inner">
-    <div class="eyebrow">DIGITAL COLLECTION</div>
-    <h1>Discover the Art<span>of Innovation.</span></h1>
-    <p>
-      Explore a collection of applications, games
-      and digital experiences. Discover something
-      exceptional.
-    </p>
-    <div class="gold-line"></div>
-    <a href="#apps" class="explore">EXPLORE APPS →</a>
-  </div>
+<div class="hero-inner">
+<div class="eyebrow">DIGITAL COLLECTION</div>
+<h1>Discover the Art<span>of Innovation.</span></h1>
+<p>Explore a collection of applications, games and digital experiences. Discover something exceptional.</p>
+<div class="gold-line"></div>
+<a href="#apps" class="explore">EXPLORE APPS →</a>
+</div>
 </section>
 
 <main class="apps-page" id="appsSection">
-  <h1 class="apps-title">All Applications</h1>
-  <p class="apps-subtitle">Select an app to explore its details.</p>
-
-  <input id="search" class="search" type="search"
-    placeholder="Search apps..." autocomplete="off">
-
-  <div id="status" class="status">Loading apps…</div>
-  <section id="appGrid" class="app-list"></section>
+<h1 class="apps-title">All Applications</h1>
+<p class="apps-subtitle">Select an app to explore its details.</p>
+<input id="search" class="search" type="search" placeholder="Search apps..." autocomplete="off">
+<div id="status" class="status">Loading apps…</div>
+<section id="appGrid" class="app-list"></section>
 </main>
 
 <div class="backdrop" id="backdrop">
-  <section class="modal" role="dialog" aria-modal="true">
-    <div class="modal-top">
-      <small>APPLICATION DETAILS</small>
-      <button class="close" id="closeDetails">Close ✕</button>
-    </div>
-
-    <img class="detail-icon" id="detailIcon" alt="App icon">
-    <h2 id="detailTitle"></h2>
-    <div class="description" id="detailDescription"></div>
-
-    <div class="info">
-      <div class="info-row"><span>Category</span><span id="detailCategory">—</span></div>
-      <div class="info-row"><span>Version</span><span id="detailVersion">Not provided</span></div>
-      <div class="info-row"><span>APK file</span><span id="detailFilename">Not available</span></div>
-      <div class="info-row"><span>APK size</span><span id="detailSize">Not provided</span></div>
-    </div>
-
-    <a id="downloadButton" class="download"
-       href="#" target="_blank" rel="noopener noreferrer"
-       style="display:none">DOWNLOAD APPLICATION ↓</a>
-
-    <div id="downloadUnavailable" class="unavailable">
-      Download is not available yet.
-    </div>
-  </section>
+<section class="modal" role="dialog" aria-modal="true">
+<div class="modal-top">
+<small>APPLICATION DETAILS</small>
+<button class="close" id="closeDetails">Close ✕</button>
+</div>
+<img class="detail-icon" id="detailIcon" alt="App icon">
+<h2 id="detailTitle"></h2>
+<div class="description" id="detailDescription"></div>
+<div class="info">
+<div class="info-row"><span>Category</span><span id="detailCategory">—</span></div>
+<div class="info-row"><span>Version</span><span id="detailVersion">Not provided</span></div>
+<div class="info-row"><span>APK file</span><span id="detailFilename">Not available</span></div>
+<div class="info-row"><span>APK size</span><span id="detailSize">Not provided</span></div>
+</div>
+<a id="downloadButton" class="download" href="#" style="display:none">DOWNLOAD APPLICATION ↓</a>
+<div id="downloadUnavailable" class="unavailable">Download is not available yet.</div>
+</section>
 </div>
 
 <footer class="footer">
-  <span id="copyright">
-    © <span id="year"></span> Apps by Nidhin · All Rights Reserved.
-  </span>
+<span id="copyright">© <span id="year"></span> Apps by Nidhin · All Rights Reserved.</span>
 </footer>
 
 <script>
@@ -281,7 +137,6 @@ const SUPABASE_URL = "https://cxvwxfbktcirnroqdewz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_YCDzyGKOw7YTdQNw9Fyt3A_YvX4d5y4";
 
 const client = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
 const $ = id => document.getElementById(id);
 let allApps = [];
 
@@ -311,56 +166,38 @@ function safeUrl(value){
   }
 }
 
-/* SUPABASE STORAGE PUBLIC URL */
 function publicUrl(bucket,path){
   if(!path)return "";
-
   const value = String(path).trim();
-
-  if(/^https?:\/\//i.test(value)){
-    return safeUrl(value);
-  }
-
+  if(/^https?:\/\//i.test(value))return safeUrl(value);
   const {data} = client.storage.from(bucket).getPublicUrl(value);
   return safeUrl(data?.publicUrl);
 }
 
-/* APP ICON - SUPPORT DIFFERENT DATABASE COLUMN NAMES */
 function getIcon(app){
-  return (
-    safeUrl(app.icon_url) ||
-    publicUrl("app-icons",app.icon_path) ||
-    safeUrl(app.image_url)
-  );
+  return safeUrl(app.icon_url) ||
+         publicUrl("app-icons",app.icon_path) ||
+         safeUrl(app.image_url);
 }
 
-/* DOWNLOAD - SUPPORT SUPABASE AND GITHUB WORKER URLS */
 function getDownload(app){
-  return (
-    safeUrl(app.download_url) ||
-    safeUrl(app.apk_url) ||
-    safeUrl(app.file_url) ||
-    publicUrl("apk-files",app.apk_path)
-  );
+  return safeUrl(app.download_url) ||
+         safeUrl(app.apk_url) ||
+         safeUrl(app.file_url) ||
+         publicUrl("apk-files",app.apk_path);
 }
 
 function getVersion(app){
-  return app.version ||
-         app.app_version ||
-         app.apk_version ||
-         "Not provided";
+  return app.version || app.app_version ||
+         app.apk_version || "Not provided";
 }
 
 function getFilename(app){
   if(app.apk_filename)return app.apk_filename;
-
-  const path = app.apk_path || app.download_url || app.apk_url || "";
-
+  const path = app.apk_path || app.download_url || app.apk_url || app.file_url;
   if(!path)return "Not available";
-
   try{
-    const url = new URL(path);
-    return decodeURIComponent(url.pathname.split("/").pop()) || "APK file";
+    return decodeURIComponent(new URL(path).pathname.split("/").pop()) || "APK file";
   }catch{
     return String(path).split("/").pop() || "APK file";
   }
@@ -368,23 +205,16 @@ function getFilename(app){
 
 function formatSize(value){
   const n = Number(value);
-
   if(!Number.isFinite(n) || n<=0)return "Not provided";
   if(n>=1024*1024)return (n/1024/1024).toFixed(2)+" MB";
   if(n>=1024)return (n/1024).toFixed(1)+" KB";
-
   return n+" bytes";
 }
 
 function renderApps(){
   const query = $("search").value.trim().toLowerCase();
-
   const filtered = allApps.filter(app=>
-    [
-      app.title,
-      app.description,
-      app.category
-    ].join(" ").toLowerCase().includes(query)
+    [app.title,app.description,app.category].join(" ").toLowerCase().includes(query)
   );
 
   $("status").textContent =
@@ -397,20 +227,17 @@ function renderApps(){
 
   $("appGrid").innerHTML = filtered.map((app,index)=>{
     const icon = getIcon(app);
-
     const visual = icon
       ? `<img class="app-icon" src="${escapeHTML(icon)}" alt="" loading="lazy">`
       : `<div class="app-icon-placeholder">✦</div>`;
 
-    return `
-      <button class="app-item" type="button" data-index="${index}">
-        ${visual}
-        <span style="min-width:0">
-          <span class="app-name">${escapeHTML(app.title || "Untitled App")}</span>
-          <span class="app-category">${escapeHTML(app.category || "App")}</span>
-        </span>
-      </button>
-    `;
+    return `<button class="app-item" type="button" data-index="${index}">
+      ${visual}
+      <span style="min-width:0">
+        <span class="app-name">${escapeHTML(app.title || "Untitled App")}</span>
+        <span class="app-category">${escapeHTML(app.category || "App")}</span>
+      </span>
+    </button>`;
   }).join("");
 
   $("appGrid").querySelectorAll("[data-index]").forEach(button=>{
@@ -426,18 +253,15 @@ function openDetails(app){
   const download = getDownload(app);
 
   $("detailTitle").textContent = app.title || "Untitled App";
-  $("detailDescription").textContent =
-    app.description || "No description added yet.";
+  $("detailDescription").textContent = app.description || "No description added yet.";
   $("detailCategory").textContent = app.category || "App";
   $("detailVersion").textContent = getVersion(app);
   $("detailFilename").textContent = getFilename(app);
-
   $("detailSize").textContent = formatSize(
     app.apk_size || app.file_size || app.apk_file_size
   );
 
   const img = $("detailIcon");
-
   if(icon){
     img.src = icon;
     img.style.display = "block";
@@ -447,6 +271,7 @@ function openDetails(app){
   }
 
   const btn = $("downloadButton");
+  btn.dataset.downloadUrl = download || "";
 
   if(download){
     btn.href = download;
@@ -461,23 +286,36 @@ function openDetails(app){
   $("backdrop").classList.add("show");
 }
 
+/* DOWNLOAD CLICK HANDLER */
+$("downloadButton").addEventListener("click",event=>{
+  const btn = event.currentTarget;
+  const url = safeUrl(btn.dataset.downloadUrl);
+
+  if(!url){
+    event.preventDefault();
+    alert("Download link is missing. Please contact the app owner.");
+    return;
+  }
+
+  // Open the actual APK URL in the current tab.
+  event.preventDefault();
+  window.location.assign(url);
+});
+
 function closeDetails(){
   $("backdrop").classList.remove("show");
 }
 
 $("closeDetails").addEventListener("click",closeDetails);
-
 $("backdrop").addEventListener("click",event=>{
   if(event.target === $("backdrop"))closeDetails();
 });
-
 document.addEventListener("keydown",event=>{
   if(event.key==="Escape")closeDetails();
 });
 
 async function loadApps(){
   $("status").textContent = "Loading apps…";
-
   try{
     const {data,error} = await client
       .from("apps")
@@ -485,30 +323,21 @@ async function loadApps(){
       .order("created_at",{ascending:false});
 
     if(error)throw error;
-
     allApps = data || [];
     renderApps();
-
   }catch(error){
     console.error("Apps loading error:",error);
-
-    $("status").textContent =
-      "Could not load apps. Check Supabase permissions.";
-
-    $("appGrid").innerHTML =
-      '<div class="empty">Apps are temporarily unavailable.</div>';
+    $("status").textContent = "Could not load apps. Check Supabase permissions.";
+    $("appGrid").innerHTML = '<div class="empty">Apps are temporarily unavailable.</div>';
   }
 }
 
 function showPage(){
   const isApps = location.hash === "#apps";
-
   $("heroSection").style.display = isApps ? "none" : "flex";
   $("appsSection").style.display = isApps ? "block" : "none";
-
   $("homeTab").classList.toggle("active",!isApps);
   $("appsTab").classList.toggle("active",isApps);
-
   window.scrollTo(0,0);
 }
 
