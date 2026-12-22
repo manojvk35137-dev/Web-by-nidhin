@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -192,6 +193,7 @@ Independent app creator
 <button type="button" id="uploadLogoButton" style="margin-top:10px">Upload website logo</button>
 <div id="logoMessage" class="status" aria-live="polite"></div>
 </section>
+
 <form id="appForm">
 <input id="appId" type="hidden">
 
@@ -268,6 +270,7 @@ Independent app creator
 <div class="admin-list" id="adminList"></div>
 </section>
 </div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {
@@ -424,6 +427,7 @@ $("iconPreview").src=iconPreviewUrl;
 $("iconPreview").style.display="block";
 $("appMessage").textContent="";
 });
+</script>
 
 // UPLOAD PROGRESS
 function setUploadProgress(percent,loaded,total,status){
@@ -544,6 +548,33 @@ if(creatorSession) renderAdminList();
 $("search").addEventListener("input",renderApps);
 $("categoryFilter").addEventListener("change",renderApps);
 
+// AUTO REFRESH AFTER EDITOR 2 SAVES
+// Also refresh when the main page becomes active again.
+let refreshTimer=null;
+
+function refreshAppsFromEditor(){
+clearTimeout(refreshTimer);
+refreshTimer=setTimeout(()=>{
+loadApps();
+},400);
+}
+
+window.addEventListener("focus",refreshAppsFromEditor);
+document.addEventListener("visibilitychange",()=>{
+if(!document.hidden) refreshAppsFromEditor();
+});
+
+// Supabase live updates
+const appsRealtime=client.channel("public-apps-live")
+.on("postgres_changes",{
+event:"*",
+schema:"public",
+table:"apps"
+},()=>{
+refreshAppsFromEditor();
+})
+.subscribe();
+
 // AUTHENTICATION
 async function checkCreatorAccess(session){
 if(!session?.user?.email) return false;
@@ -647,7 +678,8 @@ creatorSession=data.session;
 
 await loadApps();
 })();
-  // APK UPLOAD USING SUPABASE STORAGE
+
+// APK UPLOAD USING SUPABASE STORAGE
 function uploadToSupabase(file,path,onProgress){
 return new Promise((resolve,reject)=>{
 const xhr=new XMLHttpRequest();
@@ -673,11 +705,9 @@ if(xhr.status>=200&&xhr.status<300){
 resolve(path);
 }else{
 let message="Upload failed.";
-
 try{
 message=JSON.parse(xhr.responseText).message||message;
 }catch{}
-
 reject(new Error(message));
 }
 };
@@ -720,9 +750,7 @@ if(xhr.status>=200&&xhr.status<300){
 try{
 const result=JSON.parse(xhr.responseText);
 const url=result.url||result.download_url||result.apk_url;
-
 if(!url) throw new Error("Worker did not return a download URL.");
-
 resolve(url);
 }catch(error){
 reject(error);
@@ -779,9 +807,7 @@ return url;
 }
 
 const path=`${Date.now()}-${safeFileName(file.name)}`;
-
 await uploadToSupabase(file,path,progress);
-
 setUploadProgress(100,file.size,file.size,"Upload complete.");
 return path;
 }
@@ -800,12 +826,13 @@ throw new Error("Only PNG, JPG and WEBP images are supported.");
 
 const path=`${Date.now()}-${safeFileName(file.name)}`;
 
-await client.storage.from(ICON_BUCKET).upload(path,file,{
+const {error}=await client.storage.from(ICON_BUCKET).upload(path,file,{
 cacheControl:"3600",
 upsert:false,
 contentType:file.type
 });
 
+if(error) throw error;
 return path;
 }
 
@@ -870,10 +897,9 @@ const {error}=await client.from("apps")
 if(error) throw error;
 
 await deleteStorageFile(ICON_BUCKET,app.icon_path);
-
 await loadApps();
-
 $("appMessage").textContent="App deleted successfully.";
+
 }catch(error){
 alert(error.message||"Delete failed.");
 button.disabled=false;
@@ -919,7 +945,6 @@ let uploadedIcon=null;
 
 try{
 const title=$("appTitle").value.trim();
-
 if(!title) throw new Error("App title is required.");
 
 const apkFile=$("apkFile").files[0];
@@ -955,7 +980,6 @@ icon_path:iconPath
 };
 
 const {error}=await client.from("apps").insert(record);
-
 if(error) throw error;
 
 $("appMessage").textContent="App published successfully!";
@@ -972,12 +996,14 @@ await deleteStorageFile(ICON_BUCKET,uploadedIcon);
 }
 
 $("appMessage").textContent=error.message||"Could not publish app.";
+
 }finally{
 saveButton.disabled=false;
 hideUploadProgress();
 }
 });
-  // WEBSITE LOGO PREVIEW
+
+// WEBSITE LOGO PREVIEW
 $("siteLogoFile").addEventListener("change",()=>{
 const file=$("siteLogoFile").files[0];
 
@@ -1053,7 +1079,6 @@ logo_path:newPath
 if(updateError) throw updateError;
 
 const oldPath=siteLogoPath;
-
 siteLogoPath=newPath;
 await displaySiteLogo(newPath);
 
@@ -1074,6 +1099,7 @@ await deleteStorageFile(ICON_BUCKET,newPath);
 
 $("logoMessage").textContent=error.message||"Logo upload failed.";
 $("logoStatus").textContent="Upload failed.";
+
 }finally{
 button.disabled=false;
 }
