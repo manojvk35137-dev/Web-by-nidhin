@@ -1,1966 +1,2338 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080808">
-<meta name="description" content="Discover apps and games created by Nidhin.">
+<meta name="description" content="Discover premium apps and games by Nidhin.">
 <title>Apps by Nidhin</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+
 <style>
-:root {
-  color-scheme: dark;
-  --bg: #080808;
-  --panel: #111111;
-  --panel2: #171717;
-  --gold: #d6ad55;
-  --gold2: #f2d58a;
-  --text: #f5f2e9;
-  --muted: #929292;
-  --line: rgba(214,173,85,.2);
-  --danger: #ff6262;
-  --success: #69d69a;
+:root{
+  color-scheme:dark;
+  --bg:#080808;
+  --panel:#11100e;
+  --panel2:#171510;
+  --gold:#d7b56d;
+  --gold2:#f2dba7;
+  --text:#f7f1e5;
+  --muted:#9c9484;
+  --line:#30291e;
+  --danger:#d66b62;
+  --success:#75b88b;
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
 }
 
-html {
-  scroll-behavior: smooth;
+html{
+  scroll-behavior:smooth;
 }
 
-body {
-  min-height: 100vh;
+body{
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--text);
+  font-family:"DM Sans",Arial,sans-serif;
+  overflow-x:hidden;
+}
+
+body.modal-open{
+  overflow:hidden;
+}
+
+button,input,textarea,select{
+  font:inherit;
+}
+
+button,a{
+  -webkit-tap-highlight-color:transparent;
+}
+
+button{
+  cursor:pointer;
+}
+
+a{
+  color:inherit;
+  text-decoration:none;
+}
+
+::selection{
+  background:var(--gold);
+  color:#090909;
+}
+
+/* BACKGROUND */
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:-1;
   background:
-    radial-gradient(ellipse at 50% -20%, rgba(214,173,85,.12), transparent 55%),
-    var(--bg);
-  color: var(--text);
-  font-family: Inter, Arial, sans-serif;
+    radial-gradient(ellipse at 50% -20%,#a17b3920,transparent 55%),
+    radial-gradient(ellipse at 100% 70%,#8b67200c,transparent 40%);
 }
 
-button, input, textarea, select {
-  font: inherit;
+/* NAVIGATION */
+
+.site-header{
+  position:sticky;
+  top:0;
+  z-index:15;
+  background:#080808eF;
+  backdrop-filter:blur(18px);
+  border-bottom:1px solid #ffffff0d;
 }
 
-button {
-  cursor: pointer;
+.navbar{
+  max-width:1250px;
+  margin:auto;
+  padding:18px 28px;
+  min-height:76px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:14px;
+  font-weight:800;
+  letter-spacing:3px;
+  color:var(--gold2);
 }
 
-.hidden {
-  display: none !important;
+.brand-mark{
+  width:34px;
+  height:34px;
+  border:1px solid #8c703f;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  color:var(--gold);
+  font-family:"Playfair Display",serif;
+  font-size:19px;
+  box-shadow:0 0 20px #d7b56d18;
 }
 
-header {
-  height: 76px;
-  padding: 0 7%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--line);
-  background: rgba(8,8,8,.9);
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  backdrop-filter: blur(18px);
+.nav-links{
+  display:flex;
+  align-items:center;
+  gap:32px;
 }
 
-.logo {
-  color: var(--gold2);
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-}
-
-.logo span {
-  color: white;
-}
-
-nav {
-  display: flex;
-  gap: 28px;
-  align-items: center;
-}
-
-.nav-link {
-  border: 0;
-  background: transparent;
-  color: #aaa;
-  font-size: 13px;
-  transition: .2s;
+.nav-link{
+  color:var(--muted);
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  transition:.2s;
 }
 
 .nav-link:hover,
-.nav-link.active {
-  color: var(--gold2);
+.nav-link.active{
+  color:var(--gold2);
 }
 
-.nav-link.active::after {
-  content: "";
-  display: block;
-  height: 2px;
-  background: var(--gold);
-  margin-top: 7px;
+.nav-link.active::after{
+  content:"";
+  display:block;
+  height:1px;
+  background:var(--gold);
+  margin-top:7px;
 }
 
-.menu-button {
-  display: none;
-  color: var(--gold2);
-  border: 1px solid var(--line);
-  background: var(--panel);
-  padding: 9px 12px;
-  border-radius: 9px;
+/* HERO */
+
+.hero{
+  min-height:660px;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:90px 22px 100px;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at center,#8c67252a 0%,transparent 55%),
+    linear-gradient(180deg,#100e0a 0%,#080808 100%);
 }
 
-main {
-  min-height: calc(100vh - 150px);
+.hero::before,
+.hero::after{
+  content:"";
+  position:absolute;
+  width:360px;
+  height:360px;
+  border:1px solid #d7b56d12;
+  border-radius:50%;
+  pointer-events:none;
 }
 
-.page {
-  display: none;
+.hero::before{
+  left:-230px;
+  top:80px;
 }
 
-.page.active {
-  display: block;
+.hero::after{
+  right:-230px;
+  bottom:30px;
 }
 
-/* PREMIUM HOME */
-
-.hero {
-  min-height: 590px;
-  padding: 100px 8%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  position: relative;
-  overflow: hidden;
+.hero-inner{
+  max-width:850px;
+  position:relative;
+  z-index:1;
 }
 
-.hero::before {
-  content: "";
-  position: absolute;
-  width: 480px;
-  height: 480px;
-  border-radius: 50%;
-  border: 1px solid rgba(214,173,85,.13);
-  box-shadow:
-    0 0 100px rgba(214,173,85,.07),
-    inset 0 0 100px rgba(214,173,85,.04);
-  pointer-events: none;
+.hero-label{
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  color:var(--gold);
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:5px;
+  margin-bottom:30px;
 }
 
-.hero-content {
-  position: relative;
-  max-width: 760px;
+.hero-label::before,
+.hero-label::after{
+  content:"";
+  width:27px;
+  height:1px;
+  background:var(--gold);
 }
 
-.hero-label {
-  color: var(--gold);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 5px;
-  text-transform: uppercase;
-  margin-bottom: 25px;
+.hero h1{
+  font-family:"Playfair Display",Georgia,serif;
+  font-size:clamp(49px,8vw,91px);
+  line-height:1.08;
+  font-weight:500;
+  letter-spacing:-2px;
 }
 
-.hero h1 {
-  font-size: clamp(42px, 8vw, 82px);
-  line-height: 1.05;
-  letter-spacing: -3px;
-  margin-bottom: 24px;
+.hero h1 span{
+  display:block;
+  color:var(--gold);
+  font-style:italic;
 }
 
-.hero h1 span {
-  color: var(--gold2);
+.hero-description{
+  max-width:510px;
+  margin:28px auto 0;
+  color:var(--muted);
+  font-size:14px;
+  line-height:2;
 }
 
-.hero p {
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.9;
-  max-width: 550px;
-  margin: 0 auto 35px;
+.hero-divider{
+  width:65px;
+  height:1px;
+  background:var(--gold);
+  margin:32px auto;
 }
 
-.primary-button {
-  border: 0;
-  background: linear-gradient(135deg, #f1d58c, #bd8c37);
-  color: #17120a;
-  padding: 14px 27px;
-  border-radius: 8px;
-  font-weight: 800;
-  font-size: 13px;
-  transition: .2s;
+.primary-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  padding:16px 28px;
+  min-height:50px;
+  background:linear-gradient(135deg,var(--gold2),var(--gold));
+  color:#100d07;
+  border:1px solid var(--gold);
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:2px;
+  transition:.25s;
 }
 
-.primary-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(214,173,85,.2);
+.primary-button:hover{
+  transform:translateY(-3px);
+  box-shadow:0 10px 35px #d7b56d25;
 }
 
-.secondary-button {
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--gold2);
-  padding: 13px 24px;
-  border-radius: 8px;
-  font-weight: 700;
-  font-size: 13px;
+.primary-button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+  transform:none;
 }
 
-.section {
-  padding: 65px 7%;
+/* HOME FEATURE */
+
+.feature-section{
+  max-width:1150px;
+  margin:auto;
+  padding:65px 25px 100px;
 }
 
-.section-heading {
-  text-align: center;
-  margin-bottom: 35px;
+.section-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  gap:20px;
+  margin-bottom:30px;
 }
 
-.section-heading small {
-  display: block;
-  color: var(--gold);
-  letter-spacing: 4px;
-  font-size: 10px;
-  font-weight: 800;
-  margin-bottom: 12px;
+.section-kicker{
+  color:var(--gold);
+  font-size:10px;
+  letter-spacing:4px;
+  font-weight:800;
+  margin-bottom:12px;
 }
 
-.section-heading h2 {
-  font-size: clamp(27px, 4vw, 40px);
+.section-title{
+  font-family:"Playfair Display",Georgia,serif;
+  font-size:clamp(30px,5vw,46px);
+  font-weight:500;
 }
 
-.section-heading p {
-  color: var(--muted);
-  font-size: 13px;
-  margin-top: 12px;
+.section-description{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.8;
+  margin-top:9px;
 }
 
-.featured-card {
-  max-width: 850px;
-  margin: auto;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 35px;
-  background: linear-gradient(135deg, #171510, #0d0d0d);
-  text-align: center;
+.text-link{
+  color:var(--gold);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1.5px;
+  white-space:nowrap;
 }
 
-.featured-card h3 {
-  color: var(--gold2);
-  font-size: 22px;
-  margin-bottom: 12px;
-}
-
-.featured-card p {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.8;
-  margin-bottom: 22px;
+.text-link:hover{
+  color:var(--gold2);
 }
 
 /* APPS PAGE */
 
-.apps-section {
-  max-width: 1200px;
-  margin: auto;
-  padding: 65px 6%;
+.apps-page{
+  display:none;
+  max-width:1150px;
+  min-height:70vh;
+  margin:auto;
+  padding:65px 25px 100px;
 }
 
-.apps-top {
-  text-align: center;
-  margin-bottom: 35px;
+.apps-page.active{
+  display:block;
 }
 
-.apps-top small {
-  color: var(--gold);
-  font-size: 10px;
-  letter-spacing: 4px;
-  font-weight: 800;
+.apps-heading{
+  margin-bottom:35px;
 }
 
-.apps-top h1 {
-  font-size: clamp(30px, 5vw, 44px);
-  margin: 13px 0;
+.apps-heading h1{
+  font-family:"Playfair Display",Georgia,serif;
+  font-size:clamp(34px,5vw,52px);
+  font-weight:500;
 }
 
-.apps-top p {
-  color: var(--muted);
-  font-size: 13px;
+.apps-heading p{
+  color:var(--muted);
+  font-size:13px;
+  margin-top:10px;
 }
 
-.search-wrap {
-  max-width: 520px;
-  margin: 28px auto 35px;
-  position: relative;
+.search-wrap{
+  position:relative;
+  max-width:570px;
+  margin-bottom:30px;
 }
 
-.search-wrap input {
-  width: 100%;
-  padding: 16px 20px 16px 48px;
-  background: #121212;
-  color: white;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  outline: none;
-  font-size: 13px;
+.search-icon{
+  position:absolute;
+  left:17px;
+  top:50%;
+  transform:translateY(-50%);
+  color:var(--gold);
+  font-size:17px;
 }
 
-.search-wrap input:focus {
-  border-color: var(--gold);
+.search{
+  width:100%;
+  height:54px;
+  padding:0 18px 0 48px;
+  border:1px solid var(--line);
+  border-radius:4px;
+  background:#11100d;
+  color:var(--text);
+  outline:none;
+  transition:.2s;
 }
 
-.search-icon {
-  position: absolute;
-  left: 17px;
-  top: 14px;
-  color: var(--gold);
-  font-size: 18px;
+.search:focus{
+  border-color:var(--gold);
+  box-shadow:0 0 20px #d7b56d12;
 }
 
-.apps-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-  gap: 14px;
+.search::placeholder{
+  color:#716a5e;
 }
 
-.app-card {
-  min-width: 0;
-  padding: 17px 12px;
-  border: 1px solid rgba(255,255,255,.07);
-  background: linear-gradient(145deg, #151515, #0d0d0d);
-  border-radius: 12px;
-  text-align: center;
-  transition: .2s;
-  cursor: pointer;
+.apps-status{
+  color:var(--muted);
+  font-size:12px;
+  margin-bottom:18px;
 }
 
-.app-card:hover {
-  border-color: var(--gold);
-  transform: translateY(-3px);
-  background: #19160f;
+.app-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+  gap:13px;
 }
 
-.app-icon {
-  width: 62px;
-  height: 62px;
-  object-fit: cover;
-  border-radius: 15px;
-  background: #222;
-  margin: 0 auto 12px;
-  display: block;
-  border: 1px solid rgba(214,173,85,.2);
+.app-card{
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:14px;
+  text-align:left;
+  color:var(--text);
+  background:linear-gradient(145deg,#171510,#100f0d);
+  border:1px solid #ffffff10;
+  border-radius:7px;
+  transition:.25s;
 }
 
-.app-card h3 {
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.app-card:hover{
+  border-color:#a88a50;
+  background:#1b1811;
+  transform:translateY(-3px);
+  box-shadow:0 12px 30px #0008;
 }
 
-.app-card p {
-  color: var(--muted);
-  font-size: 10px;
-  margin-top: 6px;
+.app-icon{
+  width:52px;
+  height:52px;
+  flex-shrink:0;
+  object-fit:cover;
+  border-radius:13px;
+  border:1px solid #79623a70;
+  background:#282116;
 }
 
-.empty-state {
-  text-align: center;
-  padding: 55px 15px;
-  color: var(--muted);
-  font-size: 13px;
-  grid-column: 1 / -1;
+.app-icon-placeholder{
+  width:52px;
+  height:52px;
+  flex-shrink:0;
+  border-radius:13px;
+  display:grid;
+  place-items:center;
+  background:#292216;
+  color:var(--gold);
+  font-family:"Playfair Display",serif;
+  font-size:25px;
 }
 
-/* FOOTER */
-
-footer {
-  border-top: 1px solid var(--line);
-  padding: 25px 15px;
-  text-align: center;
-  color: #777;
-  font-size: 11px;
+.app-card-info{
+  min-width:0;
 }
 
-footer strong {
-  color: var(--gold);
-  font-weight: 700;
-  display: inline-block;
-  cursor: pointer;
-  touch-action: manipulation;
-  user-select: none;
+.app-card-title{
+  display:block;
+  font-size:13px;
+  font-weight:800;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+
+.app-card-category{
+  display:block;
+  margin-top:5px;
+  color:var(--gold);
+  font-size:10px;
+  letter-spacing:.5px;
+}
+
+.empty-state{
+  grid-column:1/-1;
+  text-align:center;
+  padding:55px 15px;
+  border:1px dashed var(--line);
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.8;
 }
 
 /* MODALS */
 
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  background: rgba(0,0,0,.82);
-  backdrop-filter: blur(9px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 18px;
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:50;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  background:#000d;
+  backdrop-filter:blur(7px);
 }
 
-.modal {
-  width: 100%;
-  max-width: 460px;
-  max-height: 90vh;
-  overflow-y: auto;
-  background: #111;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 28px;
-  position: relative;
+.modal-backdrop.active{
+  display:flex;
 }
 
-.close-button {
-  position: absolute;
-  top: 13px;
-  right: 15px;
-  border: 0;
-  background: transparent;
-  color: #aaa;
-  font-size: 25px;
+.modal{
+  width:min(490px,100%);
+  max-height:90vh;
+  overflow-y:auto;
+  padding:27px;
+  background:linear-gradient(145deg,#191711,#0e0d0b);
+  border:1px solid #78603a;
+  border-radius:9px;
+  box-shadow:0 25px 90px #000c;
 }
 
-.detail-icon {
-  width: 82px;
-  height: 82px;
-  border-radius: 19px;
-  object-fit: cover;
-  display: block;
-  margin: 5px auto 18px;
-  background: #222;
+.modal-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  margin-bottom:22px;
 }
 
-.modal h2 {
-  text-align: center;
-  font-size: 23px;
-  margin-bottom: 8px;
+.modal-label{
+  color:var(--gold);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:2px;
 }
 
-.detail-category {
-  text-align: center;
-  color: var(--gold);
-  font-size: 11px;
-  margin-bottom: 20px;
+.close-button{
+  padding:8px 12px;
+  color:var(--muted);
+  background:transparent;
+  border:1px solid var(--line);
+  border-radius:3px;
 }
 
-.detail-description {
-  color: #aaa;
-  font-size: 13px;
-  line-height: 1.8;
-  margin-bottom: 22px;
-  text-align: center;
-  overflow-wrap: anywhere;
+.close-button:hover{
+  color:var(--gold);
+  border-color:var(--gold);
 }
 
-.detail-info {
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  padding: 15px 0;
-  margin-bottom: 20px;
+.detail-icon{
+  width:82px;
+  height:82px;
+  object-fit:cover;
+  border-radius:18px;
+  margin-bottom:18px;
+  background:#292216;
 }
 
-.detail-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 15px;
-  padding: 7px 0;
-  font-size: 12px;
+.detail-title{
+  font-family:"Playfair Display",Georgia,serif;
+  color:var(--gold);
+  font-size:30px;
+  font-weight:500;
+  overflow-wrap:anywhere;
 }
 
-.detail-row span:first-child {
-  color: var(--muted);
+.detail-description{
+  color:#b2a793;
+  font-size:13px;
+  line-height:1.9;
+  white-space:pre-wrap;
+  margin:15px 0 24px;
+  overflow-wrap:anywhere;
 }
 
-.detail-row span:last-child {
-  text-align: right;
-  overflow-wrap: anywhere;
+.detail-info{
+  border-top:1px solid var(--line);
 }
 
-.download-button {
-  display: block;
-  width: 100%;
-  text-align: center;
-  padding: 14px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #f1d58c, #bd8c37);
-  color: #17120a;
-  font-size: 13px;
-  font-weight: 800;
-  border: 0;
+.detail-row{
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  padding:13px 0;
+  border-bottom:1px solid #ffffff0d;
+  font-size:12px;
 }
 
-/* LOGIN AND ADMIN */
-
-.auth-modal {
-  max-width: 410px;
+.detail-row span:first-child{
+  color:var(--muted);
 }
 
-.auth-modal h2 {
-  color: var(--gold2);
-  margin: 10px 0 8px;
+.detail-row span:last-child{
+  color:var(--gold2);
+  text-align:right;
+  overflow-wrap:anywhere;
 }
 
-.auth-subtitle {
-  color: var(--muted);
-  font-size: 12px;
-  text-align: center;
-  margin-bottom: 24px;
+.download-button{
+  width:100%;
+  margin-top:23px;
 }
 
-.field {
-  margin-bottom: 15px;
+/* FOOTER */
+
+.site-footer{
+  border-top:1px solid #ffffff12;
+  padding:30px 18px;
+  text-align:center;
+  color:#766e60;
+  font-size:11px;
+  letter-spacing:1px;
 }
 
-.field label {
-  display: block;
-  color: #aaa;
-  font-size: 11px;
-  margin-bottom: 7px;
+#creatorTrigger{
+  color:var(--gold);
+  cursor:pointer;
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:manipulation;
+  display:inline-block;
+  padding:5px;
 }
 
-.field input,
-.field textarea,
-.field select {
-  width: 100%;
-  background: #090909;
-  color: white;
-  border: 1px solid #333;
-  padding: 12px;
-  border-radius: 8px;
-  outline: none;
-  font-size: 12px;
+#creatorTrigger:hover{
+  color:var(--gold2);
 }
 
-.field textarea {
-  min-height: 90px;
-  resize: vertical;
+/* FORMS AND ADMIN */
+
+.form-group{
+  margin-bottom:17px;
 }
 
-.field input:focus,
-.field textarea:focus,
-.field select:focus {
-  border-color: var(--gold);
+.form-group label{
+  display:block;
+  color:var(--gold2);
+  font-size:11px;
+  font-weight:700;
+  margin-bottom:8px;
 }
 
-.full-button {
-  width: 100%;
-  padding: 13px;
-  border: 0;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #f1d58c, #bd8c37);
-  color: #17120a;
-  font-weight: 800;
-  font-size: 12px;
+.form-control{
+  width:100%;
+  padding:13px 14px;
+  border:1px solid var(--line);
+  border-radius:4px;
+  background:#0b0b09;
+  color:var(--text);
+  outline:none;
 }
 
-.message {
-  font-size: 12px;
-  text-align: center;
-  margin-top: 13px;
-  min-height: 16px;
-  color: var(--danger);
+.form-control:focus{
+  border-color:var(--gold);
 }
 
-.message.success {
-  color: var(--success);
+textarea.form-control{
+  min-height:95px;
+  resize:vertical;
 }
 
-.admin-modal {
-  max-width: 760px;
-  width: 100%;
+.form-actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:20px;
 }
 
-.admin-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 18px;
-  margin-bottom: 22px;
+.secondary-button{
+  padding:13px 18px;
+  color:var(--gold);
+  border:1px solid var(--line);
+  background:transparent;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1px;
 }
 
-.admin-heading h2 {
-  text-align: left;
-  margin: 0;
+.secondary-button:hover{
+  border-color:var(--gold);
 }
 
-.logout-button {
-  background: transparent;
-  color: var(--danger);
-  border: 1px solid rgba(255,98,98,.3);
-  border-radius: 7px;
-  padding: 8px 13px;
-  font-size: 11px;
+.message{
+  display:none;
+  padding:12px;
+  margin-bottom:15px;
+  border:1px solid var(--line);
+  font-size:12px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
 }
 
-.admin-layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 25px;
+.message.success{
+  display:block;
+  color:var(--success);
+  border-color:#75b88b55;
 }
 
-.admin-list {
-  max-height: 400px;
-  overflow-y: auto;
+.message.error{
+  display:block;
+  color:var(--danger);
+  border-color:#d66b6255;
 }
 
-.admin-app-row {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 10px;
-  border: 1px solid #292929;
-  border-radius: 9px;
-  margin-bottom: 9px;
+.admin-app-list{
+  margin-top:28px;
+  border-top:1px solid var(--line);
 }
 
-.admin-app-row img {
-  width: 38px;
-  height: 38px;
-  object-fit: cover;
-  border-radius: 8px;
+.admin-app-item{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 0;
+  border-bottom:1px solid #ffffff10;
 }
 
-.admin-app-row .app-row-info {
-  flex: 1;
-  min-width: 0;
+.admin-app-icon{
+  width:39px;
+  height:39px;
+  border-radius:9px;
+  object-fit:cover;
 }
 
-.admin-app-row strong {
-  display: block;
-  font-size: 11px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.admin-app-info{
+  flex:1;
+  min-width:0;
 }
 
-.admin-app-row small {
-  display: block;
-  color: var(--muted);
-  font-size: 10px;
-  margin-top: 4px;
+.admin-app-info strong{
+  display:block;
+  font-size:12px;
+  overflow:hidden;
+  text-overflow:ellipsis;
 }
 
-.admin-app-row button {
-  background: transparent;
-  border: 1px solid var(--line);
-  color: var(--gold2);
-  border-radius: 6px;
-  padding: 6px 8px;
-  font-size: 10px;
+.admin-app-info small{
+  display:block;
+  color:var(--muted);
+  font-size:10px;
+  margin-top:4px;
 }
 
-.admin-app-row button.delete {
-  color: var(--danger);
-  border-color: rgba(255,98,98,.3);
+.admin-action{
+  padding:8px 10px;
+  border:1px solid var(--line);
+  color:var(--gold);
+  background:transparent;
+  font-size:10px;
 }
 
-.form-actions {
-  display: flex;
-  gap: 9px;
-}
-
-.form-actions button {
-  flex: 1;
-}
-
-.cancel-button {
-  background: transparent;
-  color: #aaa;
-  border: 1px solid #444;
-  border-radius: 8px;
-  padding: 12px;
-  font-size: 12px;
-}
-
-.file-note {
-  color: #777;
-  font-size: 10px;
-  margin-top: 5px;
-  line-height: 1.5;
+.admin-action.delete{
+  color:var(--danger);
 }
 
 /* MOBILE */
 
-@media (max-width: 700px) {
-  header {
-    height: 65px;
-    padding: 0 5%;
+@media(max-width:650px){
+
+  .navbar{
+    padding:15px 17px;
+    min-height:66px;
   }
 
-  .logo {
-    font-size: 17px;
+  .brand{
+    font-size:12px;
+    letter-spacing:2px;
   }
 
-  .menu-button {
-    display: block;
+  .brand-mark{
+    width:30px;
+    height:30px;
   }
 
-  nav {
-    display: none;
-    position: absolute;
-    top: 65px;
-    left: 0;
-    right: 0;
-    padding: 18px 5%;
-    background: #101010;
-    border-bottom: 1px solid var(--line);
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 18px;
+  .nav-links{
+    gap:19px;
   }
 
-  nav.open {
-    display: flex;
+  .nav-link{
+    font-size:10px;
+    letter-spacing:1px;
   }
 
-  .hero {
-    min-height: 510px;
-    padding: 75px 6%;
+  .hero{
+    min-height:560px;
+    padding:75px 20px;
   }
 
-  .hero h1 {
-    letter-spacing: -2px;
+  .hero h1{
+    font-size:clamp(45px,12vw,65px);
+    letter-spacing:-1.5px;
   }
 
-  .section,
-  .apps-section {
-    padding: 50px 5%;
+  .hero-description{
+    font-size:13px;
   }
 
-  .apps-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 9px;
+  .feature-section{
+    padding:48px 17px 70px;
   }
 
-  .app-card {
-    padding: 13px 7px;
+  .section-top{
+    align-items:flex-start;
+    flex-direction:column;
   }
 
-  .app-icon {
-    width: 53px;
-    height: 53px;
+  .apps-page{
+    padding:43px 16px 75px;
   }
 
-  .app-card h3 {
-    font-size: 10px;
+  .app-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
   }
 
-  .app-card p {
-    font-size: 9px;
+  .app-card{
+    padding:10px;
+    gap:9px;
   }
 
-  .admin-layout {
-    grid-template-columns: 1fr;
+  .app-icon,
+  .app-icon-placeholder{
+    width:39px;
+    height:39px;
+    border-radius:10px;
   }
 
-  .admin-modal {
-    padding: 20px;
+  .app-card-title{
+    font-size:11px;
+  }
+
+  .app-card-category{
+    font-size:9px;
+  }
+
+  .modal{
+    padding:20px;
+  }
+
+  .admin-app-item{
+    flex-wrap:wrap;
   }
 }
 
-@media (max-width: 360px) {
-  .apps-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media(prefers-reduced-motion:reduce){
+  *,
+  *::before,
+  *::after{
+    scroll-behavior:auto!important;
+    transition:none!important;
+    animation:none!important;
   }
 }
 </style>
 </head>
+
 <body>
 
-<header>
-  <a href="#home" class="logo" id="homeLogo">
-    APPS <span>BY NIDHIN</span>
-  </a>
+<!-- NAVIGATION -->
+<header class="site-header">
+  <nav class="navbar">
+    <a href="#home" class="brand" id="logo">
+      <span class="brand-mark">N</span>
+      <span>BY NIDHIN</span>
+    </a>
 
-  <button class="menu-button" id="menuButton" type="button">☰</button>
-
-  <nav id="mainNav">
-    <button class="nav-link active" data-page="home" type="button">HOME</button>
-    <button class="nav-link" data-page="apps" type="button">APPS</button>
+    <div class="nav-links" id="navLinks">
+      <a href="#home" class="nav-link active" data-page="home">Home</a>
+      <a href="#apps" class="nav-link" data-page="apps">Apps</a>
+    </div>
   </nav>
 </header>
 
-<main>
+<!-- HOME PAGE -->
+<main id="page-home" class="page active">
 
-  <!-- HOME PAGE -->
-  <section class="page active" id="homePage">
+  <section class="hero">
+    <div class="hero-inner">
 
-    <div class="hero">
-      <div class="hero-content">
+      <div class="hero-label">THE DIGITAL COLLECTION</div>
 
-        <div class="hero-label">DIGITAL COLLECTION</div>
+      <h1>
+        Discover the Art
+        <span>of Innovation.</span>
+      </h1>
 
-        <h1>
-          Discover the<br>
-          <span>Art of Innovation.</span>
-        </h1>
+      <p class="hero-description">
+        Explore a curated collection of applications,
+        games and digital experiences. Designed to
+        inspire. Created to make a difference.
+      </p>
 
-        <p>
-          Explore a curated collection of applications and games
-          crafted with creativity, passion and innovation.
-        </p>
+      <div class="hero-divider"></div>
 
-        <button class="primary-button" id="exploreButton" type="button">
-          EXPLORE APPS &nbsp; →
-        </button>
+      <a href="#apps" class="primary-button" id="exploreButton">
+        EXPLORE COLLECTION <span>→</span>
+      </a>
 
-      </div>
     </div>
-
-    <section class="section">
-
-      <div class="section-heading">
-        <small>DISCOVER</small>
-        <h2>Explore My Creations</h2>
-        <p>A collection of applications and games built with creativity.</p>
-      </div>
-
-      <div class="featured-card">
-        <h3>Innovation Starts Here.</h3>
-
-        <p>
-          Discover unique applications, explore their features
-          and download the latest releases.
-        </p>
-
-        <button class="secondary-button" id="featuredAppsButton" type="button">
-          VIEW ALL APPS
-        </button>
-      </div>
-
-    </section>
-
   </section>
 
-  <!-- APPS PAGE -->
-  <section class="page" id="appsPage">
+  <section class="feature-section">
 
-    <div class="apps-section">
-
-      <div class="apps-top">
-        <small>APPLICATION LIBRARY</small>
-        <h1>My Applications</h1>
-        <p>Search and discover apps created by Nidhin.</p>
+    <div class="section-top">
+      <div>
+        <div class="section-kicker">SELECTED EXPERIENCES</div>
+        <h2 class="section-title">Innovation Starts Here.</h2>
+        <p class="section-description">
+          Discover applications and experiences made by Nidhin.
+        </p>
       </div>
 
-      <div class="search-wrap">
-        <span class="search-icon">⌕</span>
+      <a href="#apps" class="text-link" id="viewAllApps">
+        VIEW ALL APPS →
+      </a>
+    </div>
 
-        <input
-          type="search"
-          id="appSearch"
-          placeholder="Search applications..."
-          autocomplete="off"
-        >
-      </div>
-
-      <div class="apps-grid" id="appsGrid">
-        <div class="empty-state">Loading applications...</div>
-      </div>
-
+    <div id="featuredApps" class="app-grid">
+      <div class="empty-state">Loading collection...</div>
     </div>
 
   </section>
 
 </main>
 
-<!-- FOOTER -->
-<footer>
-  © <span id="currentYear"></span>
-  <strong id="creatorTrigger">Nidhin</strong>.
-  All rights reserved.
-</footer>
+<!-- APPS PAGE -->
+<main id="page-apps" class="apps-page page">
+
+  <div class="apps-heading">
+    <div class="section-kicker">EXPLORE THE COLLECTION</div>
+    <h1>All Applications.</h1>
+    <p>Select an application to discover more details.</p>
+  </div>
+
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input
+      id="appSearch"
+      class="search"
+      type="search"
+      placeholder="Search applications..."
+      autocomplete="off"
+    >
+  </div>
+
+  <div id="appsStatus" class="apps-status">
+    Loading applications...
+  </div>
+
+  <section id="appsGrid" class="app-grid"></section>
+
+</main>
 
 <!-- APP DETAILS MODAL -->
-<div class="modal-overlay hidden" id="appDetailsOverlay">
+<div class="modal-backdrop" id="appModal">
 
-  <div class="modal">
+  <section class="modal" role="dialog" aria-modal="true"
+    aria-labelledby="detailTitle">
 
-    <button class="close-button" id="closeDetails" type="button">×</button>
+    <div class="modal-header">
+      <span class="modal-label">APPLICATION DETAILS</span>
+      <button class="close-button" id="closeAppModal" type="button">
+        CLOSE ✕
+      </button>
+    </div>
 
-    <img
-      class="detail-icon"
-      id="detailIcon"
-      src=""
-      alt="App icon"
-    >
+    <img id="detailIcon" class="detail-icon" alt="Application icon">
 
-    <h2 id="detailTitle">Application</h2>
+    <h2 id="detailTitle" class="detail-title"></h2>
 
-    <div class="detail-category" id="detailCategory"></div>
-
-    <p class="detail-description" id="detailDescription"></p>
+    <p id="detailDescription" class="detail-description"></p>
 
     <div class="detail-info">
 
       <div class="detail-row">
+        <span>Category</span>
+        <span id="detailCategory">—</span>
+      </div>
+
+      <div class="detail-row">
         <span>Version</span>
-        <span id="detailVersion">—</span>
+        <span id="detailVersion">Not provided</span>
       </div>
 
       <div class="detail-row">
-        <span>APK file</span>
-        <span id="detailFilename">—</span>
+        <span>APK File</span>
+        <span id="detailFilename">Not available</span>
       </div>
 
       <div class="detail-row">
-        <span>File size</span>
-        <span id="detailSize">—</span>
+        <span>File Size</span>
+        <span id="detailSize">Not provided</span>
       </div>
 
     </div>
 
     <a
-      class="download-button"
-      id="detailDownload"
+      id="downloadButton"
+      class="primary-button download-button"
       href="#"
       target="_blank"
       rel="noopener"
-    >DOWNLOAD APK</a>
+      style="display:none"
+    >
+      DOWNLOAD APPLICATION ↓
+    </a>
 
-  </div>
+    <p id="downloadUnavailable"
+       class="section-description"
+       style="text-align:center;display:none;margin-top:18px">
+      Download is not available yet.
+    </p>
+
+  </section>
 
 </div>
 
 <!-- CREATOR LOGIN MODAL -->
-<div class="modal-overlay hidden" id="loginOverlay">
+<div class="modal-backdrop" id="loginModal">
 
-  <div class="modal auth-modal">
+  <section class="modal" role="dialog" aria-modal="true"
+    aria-labelledby="loginHeading">
 
-    <button class="close-button" id="closeLogin" type="button">×</button>
+    <div class="modal-header">
+      <span class="modal-label">PRIVATE ACCESS</span>
+      <button class="close-button" id="closeLoginModal" type="button">
+        CLOSE ✕
+      </button>
+    </div>
 
-    <h2>Creator Login</h2>
+    <div class="section-kicker">CREATOR PORTAL</div>
+    <h2 id="loginHeading" class="detail-title">
+      Welcome Back.
+    </h2>
 
-    <p class="auth-subtitle">Authorized access only.</p>
+    <p class="section-description" style="margin:12px 0 25px">
+      Sign in to manage your digital collection.
+    </p>
+
+    <div id="loginMessage" class="message"></div>
 
     <form id="loginForm">
 
-      <div class="field">
+      <div class="form-group">
         <label for="loginEmail">EMAIL ADDRESS</label>
-
         <input
-          type="email"
           id="loginEmail"
-          placeholder="Enter creator email"
+          class="form-control"
+          type="email"
+          placeholder="Enter your email"
+          autocomplete="username"
           required
         >
       </div>
 
-      <div class="field">
+      <div class="form-group">
         <label for="loginPassword">PASSWORD</label>
-
         <input
-          type="password"
           id="loginPassword"
-          placeholder="Enter password"
+          class="form-control"
+          type="password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
           required
         >
       </div>
 
-      <button class="full-button" id="loginButton" type="submit">
-        SIGN IN
+      <button
+        type="submit"
+        id="loginButton"
+        class="primary-button"
+        style="width:100%"
+      >
+        SIGN IN →
       </button>
-
-      <div class="message" id="loginMessage"></div>
 
     </form>
 
-  </div>
+  </section>
 
 </div>
 
 <!-- ADMIN DASHBOARD MODAL -->
-<div class="modal-overlay hidden" id="adminOverlay">
+<div class="modal-backdrop" id="adminModal">
 
-  <div class="modal admin-modal">
+  <section class="modal" role="dialog" aria-modal="true"
+    aria-labelledby="adminHeading"
+    style="width:min(650px,100%)">
 
-    <div class="admin-heading">
+    <div class="modal-header">
+      <span class="modal-label">CREATOR CONTROL PANEL</span>
 
-      <h2>Creator Dashboard</h2>
-
-      <button class="logout-button" id="logoutButton" type="button">
-        LOG OUT
+      <button class="close-button" id="closeAdminModal" type="button">
+        CLOSE ✕
       </button>
-
     </div>
 
-    <div class="admin-layout">
+    <div class="section-kicker">ADMINISTRATION</div>
+    <h2 id="adminHeading" class="detail-title">
+      Manage Collection.
+    </h2>
 
-      <!-- APPLICATION LIST -->
-      <div>
+    <p class="section-description" style="margin:10px 0 24px">
+      Add, edit and manage your applications.
+    </p>
 
-        <h3 style="font-size:13px;margin-bottom:14px;color:#d6ad55">
-          APPLICATIONS
-        </h3>
+    <div id="adminMessage" class="message"></div>
 
-        <div class="admin-list" id="adminAppsList">
-          <div class="empty-state">Loading...</div>
+    <!-- APPLICATION EDITOR -->
+    <div class="admin-editor">
+
+      <h3 id="editorTitle"
+        style="font-family:'Playfair Display',serif;
+        color:var(--gold);font-size:21px;font-weight:500;
+        margin-bottom:20px">
+        Add New Application
+      </h3>
+
+      <form id="appForm">
+
+        <div class="form-group">
+          <label for="appTitle">APPLICATION NAME *</label>
+          <input
+            id="appTitle"
+            class="form-control"
+            type="text"
+            placeholder="Enter application name"
+            maxlength="100"
+            required
+          >
         </div>
 
+        <div class="form-group">
+          <label for="appCategory">CATEGORY</label>
+          <select id="appCategory" class="form-control">
+            <option value="App">App</option>
+            <option value="Game">Game</option>
+            <option value="Utility">Utility</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="appDescription">DESCRIPTION</label>
+          <textarea
+            id="appDescription"
+            class="form-control"
+            placeholder="Describe your application..."
+            maxlength="3000"
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="appVersion">VERSION</label>
+          <input
+            id="appVersion"
+            class="form-control"
+            type="text"
+            placeholder="1.0.0"
+            value="1.0.0"
+            maxlength="30"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="appIcon">APPLICATION ICON</label>
+          <input
+            id="appIcon"
+            class="form-control"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+          >
+          <p class="section-description">
+            PNG, JPG or WEBP. Maximum 5 MB.
+          </p>
+        </div>
+
+        <div class="form-group">
+          <label for="appApk">APK FILE</label>
+          <input
+            id="appApk"
+            class="form-control"
+            type="file"
+            accept=".apk,application/vnd.android.package-archive"
+          >
+          <p class="section-description">
+            Select an APK file. Required when adding a new app.
+          </p>
+        </div>
+
+        <div class="form-actions">
+
+          <button
+            type="submit"
+            id="saveAppButton"
+            class="primary-button"
+          >
+            SAVE APPLICATION →
+          </button>
+
+          <button
+            type="button"
+            id="cancelEditButton"
+            class="secondary-button"
+            style="display:none"
+          >
+            CANCEL EDIT
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+    <!-- EXISTING APPLICATIONS -->
+    <div class="admin-app-list">
+
+      <div class="section-kicker" style="margin:20px 0 10px">
+        YOUR APPLICATIONS
       </div>
 
-      <!-- ADD / EDIT FORM -->
-      <div>
-
-        <h3 style="font-size:13px;margin-bottom:14px;color:#d6ad55">
-          ADD / EDIT APPLICATION
-        </h3>
-
-        <form id="appForm">
-
-          <input type="hidden" id="editingId">
-
-          <div class="field">
-            <label for="appTitle">APP NAME</label>
-            <input id="appTitle" type="text" maxlength="100" required>
-          </div>
-
-          <div class="field">
-            <label for="appCategory">CATEGORY</label>
-
-            <input
-              id="appCategory"
-              type="text"
-              maxlength="60"
-              placeholder="Game, Tools, Entertainment..."
-              required
-            >
-          </div>
-
-          <div class="field">
-            <label for="appDescription">DESCRIPTION</label>
-
-            <textarea
-              id="appDescription"
-              maxlength="2000"
-              placeholder="Describe your application..."
-            ></textarea>
-          </div>
-
-          <div class="field">
-            <label for="appVersion">VERSION</label>
-
-            <input
-              id="appVersion"
-              type="text"
-              maxlength="30"
-              placeholder="1.0.0"
-              required
-            >
-          </div>
-
-          <div class="field">
-            <label for="appIconFile">APP ICON</label>
-
-            <input
-              id="appIconFile"
-              type="file"
-              accept="image/png,image/jpeg,image/webp,image/svg+xml"
-            >
-
-            <div class="file-note">
-              PNG, JPG, WEBP or SVG. Maximum 5 MB.
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="appApkFile">APK FILE</label>
-
-            <input
-              id="appApkFile"
-              type="file"
-              accept=".apk,application/vnd.android.package-archive"
-            >
-
-            <div class="file-note">
-              APK only. Maximum 300 MB.
-            </div>
-          </div>
-
-          <div class="form-actions">
-
-            <button class="full-button" id="saveAppButton" type="submit">
-              SAVE APPLICATION
-            </button>
-
-            <button
-              class="cancel-button hidden"
-              id="cancelEditButton"
-              type="button"
-            >
-              CANCEL
-            </button>
-
-          </div>
-
-          <div class="message" id="adminMessage"></div>
-
-        </form>
-
+      <div id="adminAppsList">
+        <div class="empty-state">Loading applications...</div>
       </div>
 
     </div>
 
-  </div>
+    <button
+      type="button"
+      id="logoutButton"
+      class="secondary-button"
+      style="width:100%;margin-top:25px"
+    >
+      SIGN OUT
+    </button>
+
+  </section>
 
 </div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <span>
+    © <span id="currentYear"></span>
+    Apps by
+    <strong id="creatorTrigger">Nidhin</strong>
+    · All Rights Reserved.
+  </span>
+</footer>
+
 <script>
 (() => {
-  "use strict";
+"use strict";
 
-  const SUPABASE_URL = "https://cxvwxfbktcirnroqdewz.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_YCDzyGKOw7YTdQNw9Fyt3A_YvX4d5y4";
+/* SUPABASE CONFIGURATION */
 
-  const ALLOWED_EMAILS = [
-    "manojvk35137@gmail.com",
-    "zeriya61@gmail.com"
-  ];
+const SUPABASE_URL =
+  "https://cxvwxfbktcirnroqdewz.supabase.co";
 
-  const APPS_TABLE = "apps";
-  const ICON_BUCKET = "app-icons";
-  const APK_BUCKET = "apk-files";
+const SUPABASE_KEY =
+  "sb_publishable_YCDzyGKOw7YTdQNw9Fyt3A_YvX4d5y4";
 
-  const client = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
+const ALLOWED_EMAILS = [
+  "manojvk35137@gmail.com",
+  "zeriya61@gmail.com"
+];
+
+const APPS_TABLE = "apps";
+const ICON_BUCKET = "app-icons";
+const APK_BUCKET = "apk-files";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+let apps = [];
+let currentUser = null;
+let editingId = null;
+let loadingApps = false;
+
+/* HELPERS */
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function setText(id,value){
+  const element = $(id);
+  if(element) element.textContent = value ?? "";
+}
+
+function showMessage(id,message,type="success"){
+  const box = $(id);
+  if(!box)return;
+
+  box.textContent = message;
+  box.className = "message " + type;
+  box.style.display = "block";
+
+  clearTimeout(box.messageTimer);
+
+  box.messageTimer = setTimeout(()=>{
+    box.style.display = "none";
+  },5000);
+}
+
+function getFileUrl(bucket,path){
+  if(!path)return "";
+
+  const value = String(path).trim();
+
+  if(/^https?:\/\//i.test(value)){
+    try{
+      const url = new URL(value);
+      return ["https:","http:"].includes(url.protocol)
+        ? url.href : "";
+    }catch{
+      return "";
+    }
+  }
+
+  const {data} = client.storage
+    .from(bucket)
+    .getPublicUrl(value);
+
+  return data?.publicUrl || "";
+}
+
+function getIcon(app){
+  return getFileUrl(
+    ICON_BUCKET,
+    app.icon_path || app.image_url
   );
+}
 
-  const $ = (id) => document.getElementById(id);
+function getDownload(app){
+  return getFileUrl(
+    APK_BUCKET,
+    app.apk_path || app.download_url
+  );
+}
 
-  let apps = [];
-  let currentUser = null;
-  let editingId = null;
-  let selectedIcon = null;
-  let selectedApk = null;
-  let loadingApps = false;
+function formatFileSize(bytes){
+  const size = Number(bytes) || 0;
 
-  function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, (char) => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    })[char]);
-  }
+  if(size <= 0)return "Not provided";
+  if(size < 1024)return size+" B";
+  if(size < 1024*1024)
+    return (size/1024).toFixed(1)+" KB";
 
-  function setText(id, value) {
-    const element = $(id);
-    if (element) element.textContent = value ?? "";
-  }
+  return (size/(1024*1024)).toFixed(2)+" MB";
+}
 
-  function showMessage(message, type = "success") {
-    const box = $("adminMessage");
-    if (!box) {
-      alert(message);
-      return;
-    }
+function createFileId(file){
+  const extension = file.name.includes(".")
+    ? file.name.split(".").pop().toLowerCase()
+    : "file";
 
-    box.textContent = message;
-    box.className = "message " + type;
-    box.style.display = "block";
+  return Date.now()+"-"+
+    Math.random().toString(36).slice(2,10)+
+    "."+extension;
+}
 
-    clearTimeout(showMessage.timer);
-    showMessage.timer = setTimeout(() => {
-      box.style.display = "none";
-    }, 4500);
-  }
+/* NAVIGATION */
 
-  function getFileUrl(bucket, path) {
-    if (!path) return "";
+function showPage(page){
+  const valid = ["home","apps"];
+  if(!valid.includes(page))page="home";
 
-    const value = String(path).trim();
+  document.querySelectorAll(".page").forEach(element=>{
+    element.classList.remove("active");
+  });
 
-    if (/^https?:\/\//i.test(value)) {
-      return value;
-    }
+  const target = $("page-"+page);
+  if(target)target.classList.add("active");
 
-    const { data } = client.storage.from(bucket).getPublicUrl(value);
-    return data?.publicUrl || "";
-  }
-
-  function getIcon(app) {
-    const url = getFileUrl(
-      ICON_BUCKET,
-      app.icon_path || app.image_url
+  document.querySelectorAll(".nav-link").forEach(link=>{
+    link.classList.toggle(
+      "active",
+      link.dataset.page===page
     );
+  });
 
-    return url || "data:image/svg+xml," + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">' +
-      '<rect width="100" height="100" rx="20" fill="#202020"/>' +
-      '<text x="50" y="59" text-anchor="middle" font-size="38" fill="#d6ad55">N</text>' +
-      '</svg>'
-    );
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function navigate(page){
+  if(location.hash !== "#"+page){
+    location.hash = page;
+  }else{
+    showPage(page);
   }
+}
 
-  function getDownload(app) {
-    return getFileUrl(
-      APK_BUCKET,
-      app.apk_path || app.download_url
-    );
-  }
+/* APPLICATION CARDS */
 
-  function formatFileSize(bytes) {
-    const size = Number(bytes) || 0;
+function createAppCard(app,index){
+  const icon = getIcon(app);
 
-    if (size <= 0) return "Unknown size";
-    if (size < 1024) return size + " B";
-    if (size < 1024 * 1024) {
-      return (size / 1024).toFixed(1) + " KB";
-    }
+  const visual = icon
+    ? `<img class="app-icon"
+        src="${escapeHTML(icon)}"
+        alt=""
+        loading="lazy">`
+    : `<div class="app-icon-placeholder">N</div>`;
 
-    return (size / (1024 * 1024)).toFixed(2) + " MB";
-  }
+  return `
+    <button
+      type="button"
+      class="app-card"
+      data-app-id="${escapeHTML(app.id)}"
+    >
+      ${visual}
 
-  function createFileId(file) {
-    const extension = file.name.includes(".")
-      ? file.name.split(".").pop().toLowerCase()
-      : "file";
-
-    return Date.now() + "-" +
-      Math.random().toString(36).slice(2, 10) +
-      "." + extension;
-  }
-
-  function showPage(page) {
-    document.querySelectorAll(".page").forEach((element) => {
-      element.classList.remove("active");
-    });
-
-    const target = $("page-" + page);
-    if (target) target.classList.add("active");
-
-    document.querySelectorAll(".nav-link").forEach((link) => {
-      link.classList.toggle(
-        "active",
-        link.dataset.page === page
-      );
-    });
-
-    const menu = $("navLinks");
-    if (menu) menu.classList.remove("open");
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  function navigate(page) {
-    const validPages = ["home", "apps"];
-    if (!validPages.includes(page)) page = "home";
-
-    if (location.hash !== "#" + page) {
-      location.hash = page;
-    } else {
-      showPage(page);
-    }
-  }
-
-  function renderApps(list = apps) {
-    const grid = $("appsGrid");
-    if (!grid) return;
-
-    if (!list.length) {
-      grid.innerHTML = `
-        <div class="empty-state">
-          No applications found.
-        </div>
-      `;
-      return;
-    }
-
-    grid.innerHTML = list.map((app) => `
-      <button
-        class="app-card"
-        type="button"
-        data-app-id="${escapeHTML(app.id)}"
-        aria-label="View ${escapeHTML(app.title)} details"
-      >
-        <img
-          class="app-icon"
-          src="${escapeHTML(getIcon(app))}"
-          alt=""
-          loading="lazy"
-          onerror="this.style.opacity='.3'"
-        >
-
+      <span class="app-card-info">
         <span class="app-card-title">
-          ${escapeHTML(app.title)}
+          ${escapeHTML(app.title || "Untitled App")}
         </span>
 
         <span class="app-card-category">
           ${escapeHTML(app.category || "App")}
         </span>
-      </button>
-    `).join("");
-  }
-
-  function searchApps() {
-    const search = $("appSearch");
-    const query = (search?.value || "").trim().toLowerCase();
-
-    const filtered = apps.filter((app) => {
-      return [
-        app.title,
-        app.category,
-        app.description
-      ].some((value) =>
-        String(value || "").toLowerCase().includes(query)
-      );
-    });
-
-    renderApps(filtered);
-  }
-
-  async function loadApps(force = false) {
-    if (loadingApps && !force) return;
-
-    loadingApps = true;
-
-    const grid = $("appsGrid");
-
-    if (grid && !apps.length) {
-      grid.innerHTML = `
-        <div class="empty-state">Loading applications...</div>
-      `;
-    }
-
-    try {
-      const { data, error } = await client
-        .from(APPS_TABLE)
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-
-      apps = data || [];
-      searchApps();
-
-    } catch (error) {
-      console.error("Apps loading error:", error);
-
-      if (grid) {
-        grid.innerHTML = `
-          <div class="empty-state">
-            Unable to load applications.
-            <br><br>
-            <small>${escapeHTML(
-              error?.message || "Unknown Supabase error"
-            )}</small>
-          </div>
-        `;
-      }
-    } finally {
-      loadingApps = false;
-    }
-  }
-
-  function openAppDetails(id) {
-    const app = apps.find((item) => String(item.id) === String(id));
-    if (!app) return;
-
-    const modal = $("appModal");
-    if (!modal) return;
-
-    const icon = $("detailIcon");
-    if (icon) {
-      icon.src = getIcon(app);
-      icon.onerror = () => {
-        icon.style.opacity = ".3";
-      };
-    }
-
-    setText("detailTitle", app.title || "Application");
-    setText("detailCategory", app.category || "App");
-    setText("detailDescription", app.description || "No description available.");
-    setText("detailVersion", app.version || "1.0.0");
-    setText("detailFilename", app.apk_filename || "APK file");
-    setText("detailSize", formatFileSize(app.apk_size));
-
-    const download = $("downloadButton");
-    const url = getDownload(app);
-
-    if (download) {
-      download.style.display = url ? "inline-flex" : "none";
-      download.href = url || "#";
-      download.setAttribute("download", app.apk_filename || "");
-    }
-
-    modal.classList.add("active");
-    document.body.classList.add("modal-open");
-  }
-
-  function closeAppDetails() {
-    $("appModal")?.classList.remove("active");
-    document.body.classList.remove("modal-open");
-  }
-
-  function isAllowedUser(user) {
-    const email = user?.email?.toLowerCase() || "";
-    return ALLOWED_EMAILS.includes(email);
-  }
-
-  function requireAdmin() {
-    if (!currentUser || !isAllowedUser(currentUser)) {
-      openLogin();
-      return false;
-    }
-
-    return true;
-  }
-
-  function openLogin() {
-    $("loginModal")?.classList.add("active");
-    document.body.classList.add("modal-open");
-  }
-
-  function closeLogin() {
-    $("loginModal")?.classList.remove("active");
-    document.body.classList.remove("modal-open");
-  }
-
-  async function handleLogin(event) {
-    event.preventDefault();
-
-    const email = $("loginEmail")?.value.trim();
-    const password = $("loginPassword")?.value;
-
-    if (!email || !password) {
-      showMessage("Enter email and password.", "error");
-      return;
-    }
-
-    if (!ALLOWED_EMAILS.includes(email.toLowerCase())) {
-      showMessage("This email is not authorized.", "error");
-      return;
-    }
-
-    const button = $("loginButton");
-    if (button) {
-      button.disabled = true;
-      button.textContent = "Signing in...";
-    }
-
-    try {
-      const { data, error } = await client.auth.signInWithPassword({
-        email,
-        password
-      });
-
-      if (error) throw error;
-
-      if (!isAllowedUser(data.user)) {
-        await client.auth.signOut();
-        throw new Error("This account is not authorized.");
-      }
-
-      currentUser = data.user;
-      closeLogin();
-      await openAdmin();
-
-    } catch (error) {
-      showMessage(error.message || "Login failed.", "error");
-    } finally {
-      if (button) {
-        button.disabled = false;
-        button.textContent = "Sign In";
-      }
-    }
-  }
-
-  async function openAdmin() {
-    if (!requireAdmin()) return;
-
-    $("adminModal")?.classList.add("active");
-    document.body.classList.add("modal-open");
-
-    await loadAdminApps();
-    resetEditor();
-  }
-
-  async function loadAdminApps() {
-    const list = $("adminAppsList");
-    if (!list) return;
-
-    list.innerHTML = `<div class="empty-state">Loading...</div>`;
-
-    try {
-      const { data, error } = await client
-        .from(APPS_TABLE)
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-
-      apps = data || [];
-
-      if (!apps.length) {
-        list.innerHTML = `
-          <div class="empty-state">No applications added yet.</div>
-        `;
-        return;
-      }
-
-      list.innerHTML = apps.map((app) => `
-        <div class="admin-app-item">
-          <img
-            src="${escapeHTML(getIcon(app))}"
-            alt=""
-            class="admin-app-icon"
-          >
-
-          <div class="admin-app-info">
-            <strong>${escapeHTML(app.title)}</strong>
-            <small>${escapeHTML(app.category || "App")}</small>
-          </div>
-
-          <button
-            type="button"
-            class="edit-app-btn"
-            data-edit-id="${escapeHTML(app.id)}"
-          >Edit</button>
-
-          <button
-            type="button"
-            class="delete-app-btn"
-            data-delete-id="${escapeHTML(app.id)}"
-          >Delete</button>
-        </div>
-      `).join("");
-
-      renderApps();
-
-    } catch (error) {
-      console.error("Admin apps loading error:", error);
-      list.innerHTML = `
-        <div class="empty-state">
-          ${escapeHTML(error.message || "Unable to load admin applications.")}
-        </div>
-      `;
-    }
-  }
-
-  function resetEditor() {
-    $("appForm")?.reset();
-
-    editingId = null;
-    selectedIcon = null;
-    selectedApk = null;
-
-    setText("editorTitle", "Add New Application");
-
-    const button = $("saveAppButton");
-    if (button) button.textContent = "Save Application";
-
-    const cancel = $("cancelEditButton");
-    if (cancel) cancel.style.display = "none";
-  }
-
-  function editApp(id) {
-    const app = apps.find((item) => String(item.id) === String(id));
-    if (!app) return;
-
-    editingId = app.id;
-    selectedIcon = null;
-    selectedApk = null;
-
-    $("appTitle").value = app.title || "";
-    $("appCategory").value = app.category || "App";
-    $("appDescription").value = app.description || "";
-    $("appVersion").value = app.version || "1.0.0";
-
-    setText("editorTitle", "Edit Application");
-
-    const button = $("saveAppButton");
-    if (button) button.textContent = "Update Application";
-
-    const cancel = $("cancelEditButton");
-    if (cancel) cancel.style.display = "inline-flex";
-
-    $("appForm")?.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-  }
-
-  async function uploadFile(bucket, file) {
-    const path = createFileId(file);
-
-    const { data, error } = await client.storage
-      .from(bucket)
-      .upload(path, file, {
-        cacheControl: "3600",
-        upsert: false,
-        contentType: file.type || "application/octet-stream"
-      });
-
-    if (error) throw error;
-
-    return data.path || path;
-  }
-
-  function validateIcon(file) {
-    if (!file) return true;
-
-    const allowed = ["image/png", "image/jpeg", "image/webp"];
-
-    if (!allowed.includes(file.type)) {
-      showMessage("Icon must be PNG, JPG or WEBP.", "error");
-      return false;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      showMessage("Icon must be smaller than 5 MB.", "error");
-      return false;
-    }
-
-    return true;
-  }
-
-  function validateApk(file) {
-    if (!file) return true;
-
-    if (!file.name.toLowerCase().endsWith(".apk")) {
-      showMessage("Please select a valid APK file.", "error");
-      return false;
-    }
-
-    if (file.size > 500 * 1024 * 1024) {
-      showMessage("APK file is too large.", "error");
-      return false;
-    }
-
-    return true;
-  }
-
-  async function saveApplication(event) {
-    event.preventDefault();
-
-    if (!requireAdmin()) return;
-
-    const title = $("appTitle")?.value.trim();
-    const category = $("appCategory")?.value || "App";
-    const description = $("appDescription")?.value.trim() || "";
-    const version = $("appVersion")?.value.trim() || "1.0.0";
-
-    const iconFile = $("appIcon")?.files?.[0] || null;
-    const apkFile = $("appApk")?.files?.[0] || null;
-
-    if (!title) {
-      showMessage("Application name is required.", "error");
-      return;
-    }
-
-    if (!validateIcon(iconFile) || !validateApk(apkFile)) {
-      return;
-    }
-
-    if (!editingId && !apkFile) {
-      showMessage("Please select an APK file.", "error");
-      return;
-    }
-
-    const isEditing = Boolean(editingId);
-    const existing = isEditing
-      ? apps.find((app) => String(app.id) === String(editingId))
-      : null;
-
-    const button = $("saveAppButton");
-
-    if (button) {
-      button.disabled = true;
-      button.textContent = "Saving...";
-    }
-
-    try {
-      let iconPath = existing?.icon_path || existing?.image_url || "";
-      let apkPath = existing?.apk_path || existing?.download_url || "";
-      let apkFilename = existing?.apk_filename || "";
-      let apkSize = existing?.apk_size || 0;
-
-      if (iconFile) {
-        iconPath = await uploadFile(ICON_BUCKET, iconFile);
-      }
-
-      if (apkFile) {
-        apkPath = await uploadFile(APK_BUCKET, apkFile);
-        apkFilename = apkFile.name;
-        apkSize = apkFile.size;
-      }
-
-      const payload = {
-        title,
-        category,
-        description,
-        version,
-        icon_path: iconPath,
-        apk_path: apkPath,
-        apk_filename: apkFilename,
-        apk_size: apkSize
-      };
-
-      let result;
-
-      if (isEditing) {
-        result = await client
-          .from(APPS_TABLE)
-          .update(payload)
-          .eq("id", editingId);
-      } else {
-        result = await client
-          .from(APPS_TABLE)
-          .insert(payload);
-      }
-
-      if (result.error) throw result.error;
-
-      showMessage(
-        isEditing
-          ? "Application updated successfully."
-          : "Application added successfully."
-      );
-
-      resetEditor();
-      await loadAdminApps();
-
-    } catch (error) {
-      console.error("Save application error:", error);
-      showMessage(error.message || "Unable to save application.", "error");
-    } finally {
-      if (button) {
-        button.disabled = false;
-        button.textContent = isEditing
-          ? "Update Application"
-          : "Save Application";
-      }
-    }
-  }
-    async function deleteApp(id) {
-    if (!requireAdmin()) return;
-
-    const app = apps.find((item) => String(item.id) === String(id));
-    if (!app) return;
-
-    const confirmed = confirm(
-      `Delete "${app.title}" permanently?`
+      </span>
+    </button>
+  `;
+}
+
+function renderApps(){
+  const grid = $("appsGrid");
+  const featured = $("featuredApps");
+
+  const query = (
+    $("appSearch")?.value || ""
+  ).trim().toLowerCase();
+
+  const filtered = apps.filter(app=>{
+    return [
+      app.title,
+      app.category,
+      app.description
+    ].some(value=>
+      String(value || "").toLowerCase().includes(query)
+    );
+  });
+
+  if(grid){
+    setText(
+      "appsStatus",
+      filtered.length+
+      " application"+
+      (filtered.length===1?"":"s")+
+      " found"
     );
 
-    if (!confirmed) return;
+    grid.innerHTML = filtered.length
+      ? filtered.map(createAppCard).join("")
+      : `<div class="empty-state">
+           No applications found.
+         </div>`;
+  }
 
-    try {
-      const { error } = await client
+  if(featured){
+    const featuredApps = apps.slice(0,4);
+
+    featured.innerHTML = featuredApps.length
+      ? featuredApps.map(createAppCard).join("")
+      : `<div class="empty-state">
+           Your collection will appear here.
+         </div>`;
+  }
+}
+
+/* LOAD APPLICATIONS */
+
+async function loadApps(force=false){
+  if(loadingApps && !force)return;
+
+  loadingApps = true;
+
+  setText("appsStatus","Loading applications...");
+
+  try{
+    const {data,error} = await client
+      .from(APPS_TABLE)
+      .select("*")
+      .order("created_at",{ascending:false});
+
+    if(error)throw error;
+
+    apps = data || [];
+    renderApps();
+
+  }catch(error){
+    console.error("Apps loading error:",error);
+
+    setText(
+      "appsStatus",
+      "Unable to load applications."
+    );
+
+    const message = escapeHTML(
+      error?.message || "Unknown Supabase error"
+    );
+
+    if($("appsGrid")){
+      $("appsGrid").innerHTML = `
+        <div class="empty-state">
+          Unable to load applications.
+          <br><br>
+          <small>${message}</small>
+        </div>
+      `;
+    }
+
+    if($("featuredApps")){
+      $("featuredApps").innerHTML = `
+        <div class="empty-state">
+          Collection temporarily unavailable.
+        </div>
+      `;
+    }
+
+  }finally{
+    loadingApps = false;
+  }
+}
+
+/* APP DETAILS */
+
+function openAppDetails(id){
+  const app = apps.find(
+    item=>String(item.id)===String(id)
+  );
+
+  if(!app)return;
+
+  const icon = getIcon(app);
+  const download = getDownload(app);
+
+  const image = $("detailIcon");
+
+  if(icon){
+    image.src = icon;
+    image.style.display = "block";
+  }else{
+    image.removeAttribute("src");
+    image.style.display = "none";
+  }
+
+  setText("detailTitle",app.title || "Application");
+  setText(
+    "detailDescription",
+    app.description || "No description available."
+  );
+  setText("detailCategory",app.category || "App");
+  setText(
+    "detailVersion",
+    app.version || app.app_version || "Not provided"
+  );
+  setText(
+    "detailFilename",
+    app.apk_filename ||
+    (app.apk_path ? String(app.apk_path).split("/").pop() : "Not available")
+  );
+  setText(
+    "detailSize",
+    formatFileSize(app.apk_size || app.file_size)
+  );
+
+  const button = $("downloadButton");
+
+  if(download){
+    button.href = download;
+    button.style.display = "inline-flex";
+    $("downloadUnavailable").style.display = "none";
+  }else{
+    button.removeAttribute("href");
+    button.style.display = "none";
+    $("downloadUnavailable").style.display = "block";
+  }
+
+  $("appModal").classList.add("active");
+  document.body.classList.add("modal-open");
+}
+
+function closeAppDetails(){
+  $("appModal").classList.remove("active");
+  document.body.classList.remove("modal-open");
+}
+
+/* CREATOR AUTHENTICATION */
+
+function isAllowedUser(user){
+  const email = user?.email?.toLowerCase() || "";
+  return ALLOWED_EMAILS.includes(email);
+}
+
+function requireAdmin(){
+  if(!currentUser || !isAllowedUser(currentUser)){
+    openLogin();
+    return false;
+  }
+
+  return true;
+}
+
+function openLogin(){
+  $("loginModal").classList.add("active");
+  document.body.classList.add("modal-open");
+}
+
+function closeLogin(){
+  $("loginModal").classList.remove("active");
+  document.body.classList.remove("modal-open");
+}
+
+async function handleLogin(event){
+  event.preventDefault();
+
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+
+  if(!email || !password){
+    showMessage(
+      "loginMessage",
+      "Enter your email and password.",
+      "error"
+    );
+    return;
+  }
+
+  if(!ALLOWED_EMAILS.includes(email.toLowerCase())){
+    showMessage(
+      "loginMessage",
+      "This email is not authorized.",
+      "error"
+    );
+    return;
+  }
+
+  const button = $("loginButton");
+
+  button.disabled = true;
+  button.textContent = "SIGNING IN...";
+
+  try{
+    const {data,error} = await client.auth
+      .signInWithPassword({email,password});
+
+    if(error)throw error;
+
+    if(!isAllowedUser(data.user)){
+      await client.auth.signOut();
+      throw new Error("This account is not authorized.");
+    }
+
+    currentUser = data.user;
+
+    closeLogin();
+    $("loginForm").reset();
+
+    await openAdmin();
+
+  }catch(error){
+    showMessage(
+      "loginMessage",
+      error.message || "Login failed.",
+      "error"
+    );
+  }finally{
+    button.disabled = false;
+    button.textContent = "SIGN IN →";
+  }
+}
+
+/* ADMIN DASHBOARD */
+
+async function openAdmin(){
+  if(!requireAdmin())return;
+
+  $("adminModal").classList.add("active");
+  document.body.classList.add("modal-open");
+
+  resetEditor();
+  await loadAdminApps();
+}
+
+function closeAdmin(){
+  $("adminModal").classList.remove("active");
+  document.body.classList.remove("modal-open");
+}
+
+async function loadAdminApps(){
+  const list = $("adminAppsList");
+
+  list.innerHTML = `
+    <div class="empty-state">Loading...</div>
+  `;
+
+  try{
+    const {data,error} = await client
+      .from(APPS_TABLE)
+      .select("*")
+      .order("created_at",{ascending:false});
+
+    if(error)throw error;
+
+    apps = data || [];
+    renderApps();
+
+    if(!apps.length){
+      list.innerHTML = `
+        <div class="empty-state">
+          No applications added yet.
+        </div>
+      `;
+      return;
+    }
+
+    list.innerHTML = apps.map(app=>`
+      <div class="admin-app-item">
+
+        <img
+          class="admin-app-icon"
+          src="${escapeHTML(getIcon(app) || "")}"
+          alt=""
+        >
+
+        <div class="admin-app-info">
+          <strong>${escapeHTML(app.title)}</strong>
+          <small>${escapeHTML(app.category || "App")}</small>
+        </div>
+
+        <button
+          type="button"
+          class="admin-action"
+          data-edit-id="${escapeHTML(app.id)}"
+        >EDIT</button>
+
+        <button
+          type="button"
+          class="admin-action delete"
+          data-delete-id="${escapeHTML(app.id)}"
+        >DELETE</button>
+
+      </div>
+    `).join("");
+
+  }catch(error){
+    console.error("Admin loading error:",error);
+
+    list.innerHTML = `
+      <div class="empty-state">
+        ${escapeHTML(error.message || "Unable to load applications.")}
+      </div>
+    `;
+  }
+}
+
+/* RESET AND EDIT */
+
+function resetEditor(){
+  $("appForm").reset();
+
+  editingId = null;
+
+  setText("editorTitle","Add New Application");
+
+  $("saveAppButton").textContent =
+    "SAVE APPLICATION →";
+
+  $("cancelEditButton").style.display = "none";
+}
+
+function editApp(id){
+  const app = apps.find(
+    item=>String(item.id)===String(id)
+  );
+
+  if(!app)return;
+
+  editingId = app.id;
+
+  $("appTitle").value = app.title || "";
+  $("appCategory").value = app.category || "App";
+  $("appDescription").value = app.description || "";
+  $("appVersion").value = app.version || "1.0.0";
+
+  setText("editorTitle","Edit Application");
+
+  $("saveAppButton").textContent =
+    "UPDATE APPLICATION →";
+
+  $("cancelEditButton").style.display = "inline-flex";
+
+  $("appForm").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+}
+
+/* FILE UPLOAD */
+
+async function uploadFile(bucket,file){
+  const path = createFileId(file);
+
+  const {data,error} = await client.storage
+    .from(bucket)
+    .upload(path,file,{
+      cacheControl:"3600",
+      upsert:false,
+      contentType:file.type || "application/octet-stream"
+    });
+
+  if(error)throw error;
+
+  return data.path || path;
+}
+
+function validateIcon(file){
+  if(!file)return true;
+
+  const allowed = [
+    "image/png",
+    "image/jpeg",
+    "image/webp"
+  ];
+
+  if(!allowed.includes(file.type)){
+    showMessage(
+      "adminMessage",
+      "Icon must be PNG, JPG or WEBP.",
+      "error"
+    );
+    return false;
+  }
+
+  if(file.size > 5*1024*1024){
+    showMessage(
+      "adminMessage",
+      "Icon must be smaller than 5 MB.",
+      "error"
+    );
+    return false;
+  }
+
+  return true;
+}
+
+function validateApk(file){
+  if(!file)return true;
+
+  if(!file.name.toLowerCase().endsWith(".apk")){
+    showMessage(
+      "adminMessage",
+      "Please select a valid APK file.",
+      "error"
+    );
+    return false;
+  }
+
+  if(file.size > 500*1024*1024){
+    showMessage(
+      "adminMessage",
+      "APK file is too large.",
+      "error"
+    );
+    return false;
+  }
+
+  return true;
+}
+
+/* SAVE APPLICATION */
+
+async function saveApplication(event){
+  event.preventDefault();
+
+  if(!requireAdmin())return;
+
+  const title = $("appTitle").value.trim();
+  const category = $("appCategory").value;
+  const description = $("appDescription").value.trim();
+  const version = $("appVersion").value.trim() || "1.0.0";
+
+  const iconFile = $("appIcon").files[0] || null;
+  const apkFile = $("appApk").files[0] || null;
+
+  if(!title){
+    showMessage(
+      "adminMessage",
+      "Application name is required.",
+      "error"
+    );
+    return;
+  }
+
+  if(!validateIcon(iconFile) || !validateApk(apkFile)){
+    return;
+  }
+
+  if(!editingId && !apkFile){
+    showMessage(
+      "adminMessage",
+      "Please select an APK file.",
+      "error"
+    );
+    return;
+  }
+
+  const isEditing = Boolean(editingId);
+
+  const existing = isEditing
+    ? apps.find(item=>String(item.id)===String(editingId))
+    : null;
+
+  const button = $("saveAppButton");
+
+  button.disabled = true;
+  button.textContent = "SAVING...";
+
+  try{
+    let iconPath =
+      existing?.icon_path || existing?.image_url || "";
+
+    let apkPath =
+      existing?.apk_path || existing?.download_url || "";
+
+    let apkFilename = existing?.apk_filename || "";
+    let apkSize = existing?.apk_size || 0;
+
+    if(iconFile){
+      iconPath = await uploadFile(ICON_BUCKET,iconFile);
+    }
+
+    if(apkFile){
+      apkPath = await uploadFile(APK_BUCKET,apkFile);
+      apkFilename = apkFile.name;
+      apkSize = apkFile.size;
+    }
+
+    const payload = {
+      title,
+      category,
+      description,
+      version,
+      icon_path:iconPath,
+      apk_path:apkPath,
+      apk_filename:apkFilename,
+      apk_size:apkSize
+    };
+
+    let result;
+
+    if(isEditing){
+      result = await client
         .from(APPS_TABLE)
-        .delete()
-        .eq("id", id);
-
-      if (error) throw error;
-
-      showMessage("Application deleted successfully.");
-      await loadAdminApps();
-
-    } catch (error) {
-      console.error("Delete application error:", error);
-      showMessage(error.message || "Unable to delete application.", "error");
+        .update(payload)
+        .eq("id",editingId);
+    }else{
+      result = await client
+        .from(APPS_TABLE)
+        .insert(payload);
     }
+
+    if(result.error)throw result.error;
+
+    showMessage(
+      "adminMessage",
+      isEditing
+        ? "Application updated successfully."
+        : "Application added successfully."
+    );
+
+    resetEditor();
+
+    await loadAdminApps();
+
+  }catch(error){
+    console.error("Save error:",error);
+
+    showMessage(
+      "adminMessage",
+      error.message || "Unable to save application.",
+      "error"
+    );
+
+  }finally{
+    button.disabled = false;
+    button.textContent = isEditing
+      ? "UPDATE APPLICATION →"
+      : "SAVE APPLICATION →";
   }
+}
 
-  async function logout() {
-    try {
-      const { error } = await client.auth.signOut();
-      if (error) throw error;
+/* DELETE APPLICATION */
 
+async function deleteApp(id){
+  if(!requireAdmin())return;
+
+  const app = apps.find(
+    item=>String(item.id)===String(id)
+  );
+
+  if(!app)return;
+
+  if(!confirm(
+    `Delete "${app.title}" permanently?`
+  ))return;
+
+  try{
+    const {error} = await client
+      .from(APPS_TABLE)
+      .delete()
+      .eq("id",id);
+
+    if(error)throw error;
+
+    showMessage(
+      "adminMessage",
+      "Application deleted successfully."
+    );
+
+    await loadAdminApps();
+
+  }catch(error){
+    console.error("Delete error:",error);
+
+    showMessage(
+      "adminMessage",
+      error.message || "Unable to delete application.",
+      "error"
+    );
+  }
+}
+
+/* LOGOUT */
+
+async function logout(){
+  try{
+    const {error} = await client.auth.signOut();
+
+    if(error)throw error;
+
+    currentUser = null;
+    closeAdmin();
+
+    showMessage(
+      "loginMessage",
+      "Logged out successfully."
+    );
+
+  }catch(error){
+    console.error("Logout error:",error);
+
+    showMessage(
+      "adminMessage",
+      error.message || "Logout failed.",
+      "error"
+    );
+  }
+}
+
+/* AUTH INITIALIZATION */
+
+async function initializeAuth(){
+  try{
+    const {data,error} = await client.auth.getSession();
+
+    if(error)throw error;
+
+    const user = data.session?.user || null;
+
+    if(user && isAllowedUser(user)){
+      currentUser = user;
+    }else{
       currentUser = null;
-      closeAdmin();
-      showMessage("Logged out successfully.");
 
-    } catch (error) {
-      showMessage(error.message || "Logout failed.", "error");
+      if(user){
+        await client.auth.signOut();
+      }
     }
+
+  }catch(error){
+    console.error("Auth initialization error:",error);
+    currentUser = null;
   }
 
-  async function initializeAuth() {
-    try {
-      const { data, error } = await client.auth.getSession();
-      if (error) throw error;
+  client.auth.onAuthStateChange(
+    (_event,session)=>{
+      const user = session?.user || null;
 
-      const user = data.session?.user || null;
-
-      if (user && isAllowedUser(user)) {
+      if(user && isAllowedUser(user)){
         currentUser = user;
-      } else if (user) {
-        await client.auth.signOut();
+      }else{
         currentUser = null;
       }
-
-      client.auth.onAuthStateChange((_event, session) => {
-        const user = session?.user || null;
-
-        if (user && isAllowedUser(user)) {
-          currentUser = user;
-        } else {
-          currentUser = null;
-        }
-      });
-
-    } catch (error) {
-      console.error("Authentication error:", error);
     }
+  );
+}
+
+/* EVENT INITIALIZATION */
+
+function initializeEvents(){
+
+  /* NAVIGATION */
+
+  document.querySelectorAll("[data-page]").forEach(link=>{
+    link.addEventListener("click",event=>{
+      event.preventDefault();
+      navigate(link.dataset.page);
+    });
+  });
+
+  $("logo")?.addEventListener("click",()=>{
+    navigate("home");
+  });
+
+  $("exploreButton")?.addEventListener("click",()=>{
+    navigate("apps");
+  });
+
+  $("viewAllButton")?.addEventListener("click",()=>{
+    navigate("apps");
+  });
+
+  window.addEventListener("hashchange",()=>{
+    const page = location.hash.replace("#","") || "home";
+    showPage(page);
+  });
+
+  /* SEARCH */
+
+  $("appSearch")?.addEventListener("input",renderApps);
+
+  /* APP CARD CLICK */
+
+  function handleCardClick(event){
+    const card = event.target.closest("[data-app-id]");
+
+    if(!card)return;
+
+    event.preventDefault();
+    openAppDetails(card.dataset.appId);
   }
 
-  function closeAdmin() {
-    $("adminModal")?.classList.remove("active");
-    document.body.classList.remove("modal-open");
-  }
+  $("appsGrid")?.addEventListener(
+    "click",
+    handleCardClick
+  );
 
-  function initializeEvents() {
+  $("featuredApps")?.addEventListener(
+    "click",
+    handleCardClick
+  );
 
-    // Navigation
-    document.querySelectorAll(".nav-link").forEach((link) => {
-      link.addEventListener("click", (event) => {
-        event.preventDefault();
-        navigate(link.dataset.page || "home");
-      });
-    });
+  /* APP DETAILS MODAL */
 
-    $("logo")?.addEventListener("click", () => navigate("home"));
-    $("exploreButton")?.addEventListener("click", () => navigate("apps"));
-    $("viewAllApps")?.addEventListener("click", () => navigate("apps"));
+  $("closeAppModal")?.addEventListener(
+    "click",
+    closeAppDetails
+  );
 
-    $("menuToggle")?.addEventListener("click", () => {
-      $("navLinks")?.classList.toggle("open");
-    });
+  $("appModal")?.addEventListener("click",event=>{
+    if(event.target === $("appModal")){
+      closeAppDetails();
+    }
+  });
 
-    window.addEventListener("hashchange", () => {
-      const page = location.hash.replace("#", "") || "home";
-      showPage(page);
-    });
+  /* CREATOR DOUBLE TAP */
 
-    // Search
-    $("appSearch")?.addEventListener("input", searchApps);
+  let creatorTapCount = 0;
+  let creatorTapTimer = null;
 
-    // App cards: single click / tap opens details
-    $("appsGrid")?.addEventListener("click", (event) => {
-      const card = event.target.closest("[data-app-id]");
-      if (!card) return;
-
-      openAppDetails(card.dataset.appId);
-    });
-
-    // App details modal
-    $("closeAppModal")?.addEventListener("click", closeAppDetails);
-
-    $("appModal")?.addEventListener("click", (event) => {
-      if (event.target === $("appModal")) {
-        closeAppDetails();
-      }
-    });
-
-    // Mobile double-tap on creator name opens login
-    let creatorTapCount = 0;
-    let creatorTapTimer = null;
-
-    $("creatorTrigger")?.addEventListener("pointerup", (event) => {
-      if (event.pointerType === "mouse" && event.button !== 0) return;
+  $("creatorTrigger")?.addEventListener(
+    "pointerup",
+    event=>{
+      if(
+        event.pointerType==="mouse" &&
+        event.button!==0
+      )return;
 
       creatorTapCount++;
+
       clearTimeout(creatorTapTimer);
 
-      if (creatorTapCount >= 2) {
-        creatorTapCount = 0;
+      if(creatorTapCount>=2){
+        creatorTapCount=0;
         openLogin();
         return;
       }
 
-      creatorTapTimer = setTimeout(() => {
-        creatorTapCount = 0;
-      }, 650);
-    });
+      creatorTapTimer=setTimeout(()=>{
+        creatorTapCount=0;
+      },650);
+    }
+  );
 
-    // Login
-    $("closeLoginModal")?.addEventListener("click", closeLogin);
+  /* LOGIN */
 
-    $("loginModal")?.addEventListener("click", (event) => {
-      if (event.target === $("loginModal")) {
-        closeLogin();
-      }
-    });
+  $("loginForm")?.addEventListener(
+    "submit",
+    handleLogin
+  );
 
-    $("loginForm")?.addEventListener("submit", handleLogin);
+  $("closeLoginModal")?.addEventListener(
+    "click",
+    closeLogin
+  );
 
-    // Admin application form
-    $("appForm")?.addEventListener("submit", saveApplication);
+  $("loginModal")?.addEventListener("click",event=>{
+    if(event.target === $("loginModal")){
+      closeLogin();
+    }
+  });
 
-    $("cancelEditButton")?.addEventListener("click", resetEditor);
+  /* ADMIN */
 
-    $("logoutButton")?.addEventListener("click", logout);
+  $("appForm")?.addEventListener(
+    "submit",
+    saveApplication
+  );
 
-    // Admin edit / delete
-    $("adminAppsList")?.addEventListener("click", (event) => {
+  $("cancelEditButton")?.addEventListener(
+    "click",
+    resetEditor
+  );
+
+  $("logoutButton")?.addEventListener(
+    "click",
+    logout
+  );
+
+  $("closeAdminModal")?.addEventListener(
+    "click",
+    closeAdmin
+  );
+
+  $("adminModal")?.addEventListener("click",event=>{
+    if(event.target === $("adminModal")){
+      closeAdmin();
+    }
+  });
+
+  /* ADMIN EDIT AND DELETE */
+
+  $("adminAppsList")?.addEventListener(
+    "click",
+    event=>{
       const editButton = event.target.closest("[data-edit-id]");
       const deleteButton = event.target.closest("[data-delete-id]");
 
-      if (editButton) {
+      if(editButton){
         editApp(editButton.dataset.editId);
+        return;
       }
 
-      if (deleteButton) {
+      if(deleteButton){
         deleteApp(deleteButton.dataset.deleteId);
       }
-    });
+    }
+  );
 
-    // Admin modal
-    $("closeAdminModal")?.addEventListener("click", closeAdmin);
+  /* KEYBOARD */
 
-    $("adminModal")?.addEventListener("click", (event) => {
-      if (event.target === $("adminModal")) {
-        closeAdmin();
-      }
-    });
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape"){
+      closeAppDetails();
+      closeLogin();
+      closeAdmin();
+    }
+  });
 
-    // Escape key
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") {
-        closeAppDetails();
-        closeLogin();
-        closeAdmin();
-      }
-    });
-  }
+}
 
-  async function initializeWebsite() {
-    setText("currentYear", new Date().getFullYear());
+/* WEBSITE INITIALIZATION */
 
-    initializeEvents();
+async function initializeWebsite(){
 
-    await initializeAuth();
+  /* PAGE DISPLAY FIX */
 
-    const page = location.hash.replace("#", "") || "home";
-    showPage(page);
+  const pageStyle = document.createElement("style");
 
-    await loadApps();
-  }
+  pageStyle.textContent = `
+    .page{display:none}
+    .page.active{display:block}
+    .apps-page.active{display:block}
+  `;
 
+  document.head.appendChild(pageStyle);
+
+  /* YEAR */
+
+  setText(
+    "currentYear",
+    new Date().getFullYear()
+  );
+
+  /* EVENTS */
+
+  initializeEvents();
+
+  /* AUTH */
+
+  await initializeAuth();
+
+  /* INITIAL PAGE */
+
+  const requestedPage =
+    location.hash.replace("#","") || "home";
+
+  showPage(
+    ["home","apps"].includes(requestedPage)
+      ? requestedPage
+      : "home"
+  );
+
+  /* APPLICATIONS */
+
+  await loadApps();
+}
+
+/* START */
+
+if(document.readyState==="loading"){
+  document.addEventListener(
+    "DOMContentLoaded",
+    initializeWebsite
+  );
+}else{
   initializeWebsite();
+}
 
 })();
 </script>
+
 </body>
 </html>
