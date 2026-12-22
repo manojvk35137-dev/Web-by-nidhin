@@ -644,6 +644,8 @@ if(allowed){
 creatorSession=data.session;
 }
 }
+
+await loadApps();
 })();
 
 // APK UPLOAD USING SUPABASE STORAGE
@@ -672,9 +674,11 @@ if(xhr.status>=200&&xhr.status<300){
 resolve(path);
 }else{
 let message="Upload failed.";
+
 try{
 message=JSON.parse(xhr.responseText).message||message;
 }catch{}
+
 reject(new Error(message));
 }
 };
@@ -776,7 +780,9 @@ return url;
 }
 
 const path=`${Date.now()}-${safeFileName(file.name)}`;
+
 await uploadToSupabase(file,path,progress);
+
 setUploadProgress(100,file.size,file.size,"Upload complete.");
 return path;
 }
@@ -802,6 +808,7 @@ contentType:file.type
 });
 
 if(error) throw error;
+
 return path;
 }
 
@@ -814,7 +821,7 @@ const {error}=await client.storage.from(bucket).remove([path]);
 if(error){
 console.warn("Storage cleanup failed:",error.message);
 }
-}
+                }
   // ADMIN LIST
 function renderAdminList(){
 const list=$("adminList");
@@ -865,6 +872,7 @@ const {error}=await client.from("apps")
 if(error) throw error;
 
 await deleteStorageFile(ICON_BUCKET,app.icon_path);
+
 await loadApps();
 
 $("appMessage").textContent="App deleted successfully.";
@@ -1136,14 +1144,16 @@ alert("Please allow popups for this website.");
 }
 }
 
-// REFRESH WHEN RETURNING FROM EDITOR 2
-let refreshTimer=null;
+// REFRESH AFTER RETURNING FROM EDIT PAGE
+let lastRefresh=0;
 
-function refreshAppsFromEditor(){
-clearTimeout(refreshTimer);
-refreshTimer=setTimeout(()=>{
-loadApps();
-},500);
+async function refreshAppsFromEditor(){
+const now=Date.now();
+
+if(now-lastRefresh<1000) return;
+
+lastRefresh=now;
+await loadApps();
 }
 
 window.addEventListener("focus",refreshAppsFromEditor);
@@ -1154,8 +1164,9 @@ refreshAppsFromEditor();
 }
 });
 
-// SUPABASE REALTIME APP REFRESH
-const appsRealtime=client.channel("public-apps-live")
+// SUPABASE REALTIME
+const appsChannel=client
+.channel("public-apps-live-updates")
 .on(
 "postgres_changes",
 {
@@ -1164,7 +1175,7 @@ schema:"public",
 table:"apps"
 },
 ()=>{
-refreshAppsFromEditor();
+loadApps();
 }
 )
 .subscribe();
