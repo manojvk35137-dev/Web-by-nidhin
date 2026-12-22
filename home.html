@@ -298,6 +298,8 @@ nav{
   text-align:right;
   overflow-wrap:anywhere;
 }
+
+/* DOWNLOAD BUTTON - MOBILE TOUCH FIX */
 .download{
   display:block;
   width:100%;
@@ -337,6 +339,9 @@ nav{
   font-size:12px;
   letter-spacing:1px;
 }
+#copyright{cursor:pointer;user-select:none}
+#copyright:hover{color:var(--gold)}
+
 @media(max-width:600px){
   nav{padding:19px 15px}
   .nav-links{gap:17px}
@@ -364,7 +369,7 @@ nav{
 <body>
 
 <nav>
-  <div class="brand" id="brand" title="Double-click to open Admin Panel">
+  <div class="brand" id="brand">
     <span class="brand-dot"></span>
     <span>BY NIDHIN</span>
   </div>
@@ -457,7 +462,7 @@ let allApps = [];
 
 $("year").textContent = new Date().getFullYear();
 
-// DOUBLE-CLICK BY NIDHIN TO OPEN ADMIN PANEL
+// Double-click BY NIDHIN to open Admin Panel
 $("brand").addEventListener("dblclick",()=>{
   window.location.href="./admin.html?openCreator=1";
 });
@@ -643,6 +648,7 @@ function openDetails(app){
   const btn = $("downloadButton");
 
   if(download){
+    // Direct link: no JavaScript click interception.
     btn.href = download;
     btn.style.display = "block";
     $("downloadUnavailable").style.display = "none";
