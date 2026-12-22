@@ -515,7 +515,6 @@ Loading apps…
 © <span id="year"></span> Apps by Nidhin · All rights reserved.
 </span>
 </footer>
-
 <!-- LOGIN MODAL -->
 <div class="modal-backdrop" id="loginModal">
 <section class="modal" role="dialog" aria-modal="true">
@@ -555,6 +554,7 @@ type="password" autocomplete="current-password" required>
 </form>
 </section>
 </div>
+
 <!-- ADMIN MODAL -->
 <div class="modal-backdrop" id="adminModal">
 <section class="modal" role="dialog" aria-modal="true">
@@ -691,7 +691,6 @@ data-close="adminModal">Close panel</button>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
 (() => {
 "use strict";
@@ -951,8 +950,7 @@ grid.innerHTML=
 '<div class="empty">No apps found. Try another search or category.</div>';
 return;
 }
-
-grid.innerHTML=filtered.map(app=>{
+  grid.innerHTML=filtered.map(app=>{
 const image=safeUrl(app.image_url);
 const icon=getIconUrl(app.icon_path);
 const apkUrl=getApkUrl(app.apk_path);
@@ -1071,13 +1069,13 @@ loadingApps=false;
 $("search").addEventListener("input",renderApps);
 $("categoryFilter").addEventListener("change",renderApps);
 
-// CREATOR ACCESS CHECK — FIXED FOR USER_ID RLS
+// CREATOR ACCESS CHECK
 async function checkCreatorAccess(session){
-if(!session?.user?.id||!session?.user?.email){
+if(!session?.user?.id || !session?.user?.email){
 return false;
 }
 
-const email=session.user.email.trim().toLowerCase();
+const email=session.user.email.toLowerCase();
 
 if(!CREATOR_EMAILS.includes(email)){
 return false;
@@ -1096,7 +1094,8 @@ return false;
 
 return !!data;
 }
-  // LOGIN
+
+// LOGIN
 $("loginForm").addEventListener("submit",async e=>{
 e.preventDefault();
 
@@ -1128,7 +1127,9 @@ const allowed=await checkCreatorAccess(data.session);
 
 if(!allowed){
 await client.auth.signOut();
-throw new Error("Creator access not found. Check creator_access user_id and SELECT permission.");
+throw new Error(
+"Creator access not found. Check creator_access user_id and SELECT permission."
+);
 }
 
 creatorSession=data.session;
@@ -1187,8 +1188,6 @@ const allowed=await checkCreatorAccess(data.session);
 
 if(allowed){
 creatorSession=data.session;
-}else{
-await client.auth.signOut();
 }
 }
 }catch(error){
@@ -1450,7 +1449,8 @@ if(error){
 console.warn("Storage cleanup failed:",error.message);
 }
 }
-  // ADMIN APP LIST
+
+// ADMIN APP LIST
 function renderAdminList(){
 const list=$("adminList");
 
@@ -1537,8 +1537,7 @@ button.disabled=false;
 });
 });
 }
-
-// CLEAR FORM
+  // CLEAR FORM
 function clearAppForm(){
 $("appForm").reset();
 
