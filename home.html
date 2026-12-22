@@ -1,371 +1,648 @@
 
-<style>
-.home-page {
-  background:#090909;
-  color:#f5efdf;
-  min-height:100vh;
-  font-family:inherit;
-}
-.home-page *{box-sizing:border-box}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>Apps by Nidhin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-.home-nav {
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#090909;
+  --gold:#d4b36b;
+  --gold2:#f0d99e;
+  --muted:#a59b87;
+  --line:#403522;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:#f5efdf;
+  font-family:system-ui,Arial,sans-serif;
+}
+button,input{font:inherit}
+nav{
   max-width:1200px;
   margin:auto;
-  padding:25px 24px;
+  padding:22px 24px;
   display:flex;
   justify-content:space-between;
   align-items:center;
-  border-bottom:1px solid #352b1b;
+  border-bottom:1px solid var(--line);
 }
-
-.home-brand {
+.brand{
   display:flex;
   align-items:center;
   gap:12px;
-  color:#d8b96f;
-  font-size:17px;
+  color:var(--gold);
   font-weight:900;
   letter-spacing:3px;
 }
-
-.home-brand img {
-  display:none;
-  width:40px;
-  height:40px;
-  object-fit:contain;
+.brand-dot{
+  width:9px;height:9px;
   border-radius:50%;
+  background:var(--gold);
+  box-shadow:0 0 15px var(--gold);
 }
-
-.home-brand-mark {
-  width:9px;
-  height:9px;
-  border-radius:50%;
-  background:#d8b96f;
-  box-shadow:0 0 14px #d8b96f;
-}
-
-.home-nav-links {
-  display:flex;
-  align-items:center;
-  gap:28px;
-}
-
-.home-nav-links a {
-  color:#aaa18f;
+.nav-links{display:flex;gap:25px}
+.nav-links a{
+  color:var(--muted);
   text-decoration:none;
   font-size:13px;
   letter-spacing:1px;
-  transition:.2s;
 }
+.nav-links a.active,.nav-links a:hover{color:var(--gold2)}
 
-.home-nav-links a:hover,
-.home-nav-links a.active {
-  color:#e2c37d;
-}
-
-.home-hero {
-  min-height:610px;
+.hero{
+  min-height:570px;
   display:flex;
   justify-content:center;
   align-items:center;
   text-align:center;
-  padding:60px 22px;
-  position:relative;
-  overflow:hidden;
+  padding:60px 20px;
   background:
-    radial-gradient(ellipse at 50% 55%,#72532630,transparent 55%),
+    radial-gradient(ellipse at 50% 50%,#72532635,transparent 60%),
     linear-gradient(145deg,#17130c,#090909 70%);
 }
-
-.home-hero-content {
-  max-width:900px;
-  position:relative;
-}
-
-.home-eyebrow {
+.hero-inner{max-width:850px}
+.eyebrow{
+  color:var(--gold);
   font-size:11px;
   letter-spacing:6px;
-  color:#c9a95e;
-  text-transform:uppercase;
-  margin-bottom:30px;
+  margin-bottom:27px;
 }
-
-.home-hero h1 {
+.hero h1{
   font-family:Georgia,serif;
+  font-size:clamp(48px,8vw,88px);
   font-weight:400;
-  font-size:clamp(48px,8vw,92px);
   line-height:1.08;
   letter-spacing:-3px;
   margin:0;
 }
-
-.home-hero h1 span {
+.hero h1 span{
   display:block;
-  color:#d7b66b;
+  color:var(--gold);
   font-style:italic;
-  margin-top:8px;
 }
-
-.home-subtitle {
-  max-width:540px;
-  margin:30px auto;
-  color:#aaa18f;
+.hero p{
+  max-width:520px;
+  margin:27px auto;
+  color:var(--muted);
   line-height:2;
   font-size:15px;
 }
-
-.home-line {
-  width:75px;
-  height:1px;
-  background:#c9a95e;
-  margin:35px auto;
+.gold-line{
+  width:75px;height:1px;
+  background:var(--gold);
+  margin:32px auto;
 }
-
-.home-explore {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:15px;
-  padding:16px 30px;
-  background:#c7a75f;
+.explore{
+  display:inline-block;
+  padding:15px 29px;
+  background:var(--gold);
   color:#15110a;
   text-decoration:none;
   font-size:12px;
   font-weight:900;
   letter-spacing:2px;
-  transition:.25s;
+  transition:.2s;
 }
-
-.home-explore:hover {
-  background:#f0d38e;
+.explore:hover{
+  background:var(--gold2);
   transform:translateY(-3px);
 }
 
-.home-footer {
-  padding:28px 15px;
+.apps-page{
+  display:none;
+  max-width:1050px;
+  min-height:65vh;
+  margin:auto;
+  padding:55px 22px 90px;
+}
+.apps-title{
+  font-family:Georgia,serif;
+  font-size:39px;
+  font-weight:400;
+  color:var(--gold);
+  margin:0;
+}
+.apps-subtitle{
+  color:var(--muted);
+  font-size:13px;
+  margin:8px 0 25px;
+}
+.search{
+  width:100%;
+  max-width:550px;
+  padding:15px 17px;
+  background:#15130f;
+  border:1px solid var(--line);
+  color:white;
+  outline:none;
+  border-radius:3px;
+  margin:14px 0 25px;
+}
+.search:focus{border-color:var(--gold)}
+.status{
+  color:var(--muted);
+  font-size:13px;
+  margin:0 0 15px;
+}
+.app-list{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:10px;
+}
+.app-item{
+  width:100%;
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:11px;
+  text-align:left;
+  background:#13120f;
+  border:1px solid #332c20;
+  color:#f5efdf;
+  border-radius:5px;
+  cursor:pointer;
+  transition:.2s;
+}
+.app-item:hover{
+  border-color:var(--gold);
+  background:#201b12;
+  transform:translateY(-2px);
+}
+.app-icon{
+  width:47px;
+  height:47px;
+  flex-shrink:0;
+  object-fit:cover;
+  border-radius:11px;
+  background:#292216;
+  border:1px solid #54452b;
+}
+.app-icon-placeholder{
+  width:47px;height:47px;
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+  border-radius:11px;
+  background:#292216;
+  color:var(--gold);
+  font-size:22px;
+}
+.app-name{
+  font-size:14px;
+  font-weight:700;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.app-category{
+  color:#a99a7b;
+  font-size:11px;
+  margin-top:4px;
+}
+.empty{
+  grid-column:1/-1;
+  padding:50px 15px;
   text-align:center;
-  border-top:1px solid #352b1b;
+  color:var(--muted);
+  border:1px dashed var(--line);
+}
+
+/* DETAILS */
+.backdrop{
+  position:fixed;
+  inset:0;
+  z-index:20;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+  background:#000d;
+}
+.backdrop.show{display:flex}
+.modal{
+  width:min(480px,100%);
+  max-height:90vh;
+  overflow:auto;
+  padding:24px;
+  background:#15130f;
+  border:1px solid #68542e;
+  border-radius:8px;
+  box-shadow:0 20px 80px #000b;
+}
+.modal-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.modal-top small{
+  color:var(--gold);
+  letter-spacing:2px;
+  font-size:10px;
+}
+.close{
+  background:transparent;
+  color:#d8c9a7;
+  border:1px solid var(--line);
+  padding:7px 12px;
+  cursor:pointer;
+}
+.detail-icon{
+  width:82px;height:82px;
+  object-fit:cover;
+  border-radius:18px;
+  margin:25px 0 12px;
+  background:#292216;
+}
+.modal h2{
+  font-family:Georgia,serif;
+  font-size:29px;
+  font-weight:400;
+  color:var(--gold);
+  margin:5px 0;
+  overflow-wrap:anywhere;
+}
+.description{
+  color:#b6aa94;
+  font-size:14px;
+  line-height:1.8;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  margin:15px 0 22px;
+}
+.info{
+  border-top:1px solid var(--line);
+}
+.info-row{
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  padding:12px 0;
+  border-bottom:1px solid #30291e;
+  font-size:13px;
+}
+.info-row span:first-child{color:#998d77}
+.info-row span:last-child{
+  color:#e8d8b3;
+  text-align:right;
+  overflow-wrap:anywhere;
+}
+.download{
+  display:block;
+  width:100%;
+  text-align:center;
+  padding:15px;
+  margin-top:22px;
+  background:var(--gold);
+  color:#15110a;
+  font-weight:900;
+  letter-spacing:1px;
+  text-decoration:none;
+}
+.download:hover{background:var(--gold2)}
+.unavailable{
+  color:#a99a7b;
+  font-size:12px;
+  text-align:center;
+  margin-top:17px;
+}
+.footer{
+  text-align:center;
+  padding:28px 15px;
+  border-top:1px solid var(--line);
   color:#827762;
   font-size:12px;
   letter-spacing:1px;
 }
+#copyright{cursor:pointer}
+#copyright:hover{color:var(--gold)}
 
-.home-footer #copyright {
-  cursor:pointer;
-}
-
-.apps-page {
-  display:none;
-  max-width:1200px;
-  margin:auto;
-  padding:65px 24px 90px;
-}
-
-.apps-heading {
-  margin-bottom:30px;
-}
-
-.apps-heading h2 {
-  font-family:Georgia,serif;
-  font-size:42px;
-  font-weight:400;
-  color:#dfc17d;
-  margin:0;
-}
-
-.apps-heading p {
-  color:#938975;
-  font-size:14px;
-}
-
-.apps-search {
-  width:100%;
-  max-width:550px;
-  padding:17px 18px;
-  background:#15130f;
-  border:1px solid #4a3c25;
-  color:#fff;
-  border-radius:3px;
-  outline:none;
-  margin:15px 0 28px;
-}
-
-.apps-search:focus {
-  border-color:#d1ad62;
-}
-
-.apps-status {
-  color:#a99a7b;
-  font-size:13px;
-  margin-bottom:20px;
-}
-
-.apps-grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
-  gap:22px;
-}
-
-.apps-grid .app-card {
-  background:linear-gradient(145deg,#1b1914,#100f0c);
-  border:1px solid #3b3323;
-  border-radius:5px;
-  overflow:hidden;
-  transition:.25s;
-}
-
-.apps-grid .app-card:hover {
-  transform:translateY(-5px);
-  border-color:#b99a5b;
-}
-
-.apps-grid .app-content {
-  padding:20px;
-}
-
-.apps-grid .download {
-  background:#c5a45e;
-  color:#15110a;
-  border-radius:3px;
-  font-weight:800;
-}
-
-.apps-grid .empty {
-  grid-column:1/-1;
-  padding:60px 20px;
-  text-align:center;
-  color:#a99a7b;
-  border:1px solid #413722;
-  background:#14120e;
-}
-
-@media(max-width:600px) {
-  .home-nav {
-    padding:20px 16px;
-  }
-
-  .home-nav-links {
-    gap:17px;
-  }
-
-  .home-nav-links a {
-    font-size:12px;
-  }
-
-  .home-hero {
-    min-height:550px;
-  }
-
-  .home-hero h1 {
-    font-size:49px;
-  }
-
-  .apps-page {
-    padding:45px 16px 65px;
-  }
-
-  .apps-heading h2 {
-    font-size:34px;
-  }
+@media(max-width:600px){
+  nav{padding:19px 15px}
+  .nav-links{gap:17px}
+  .nav-links a{font-size:12px}
+  .hero{min-height:500px}
+  .hero h1{font-size:49px}
+  .apps-page{padding:40px 15px 65px}
+  .apps-title{font-size:33px}
+  .app-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .app-item{padding:9px;gap:9px}
+  .app-icon,.app-icon-placeholder{width:40px;height:40px}
+  .app-name{font-size:12px}
+  .app-category{font-size:10px}
+  .modal{padding:19px}
 }
 </style>
+</head>
 
-<div class="home-page">
+<body>
 
-  <nav class="home-nav">
-    <div class="home-brand">
-      <img id="siteLogo" alt="Logo">
-      <span class="home-brand-mark" id="brandMark"></span>
-      <span>BY NIDHIN</span>
+<nav>
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <span>BY NIDHIN</span>
+  </div>
+  <div class="nav-links">
+    <a href="#home" id="homeTab" class="active">Home</a>
+    <a href="#apps" id="appsTab">Apps</a>
+  </div>
+</nav>
+
+<section class="hero" id="heroSection">
+  <div class="hero-inner">
+    <div class="eyebrow">DIGITAL COLLECTION</div>
+    <h1>Discover the Art<span>of Innovation.</span></h1>
+    <p>
+      Explore a collection of applications, games
+      and digital experiences. Discover something
+      exceptional.
+    </p>
+    <div class="gold-line"></div>
+    <a href="#apps" class="explore">EXPLORE APPS →</a>
+  </div>
+</section>
+
+<main class="apps-page" id="appsSection">
+  <h1 class="apps-title">All Applications</h1>
+  <p class="apps-subtitle">Select an app to explore its details.</p>
+
+  <input
+    id="search"
+    class="search"
+    type="search"
+    placeholder="Search apps..."
+    autocomplete="off"
+  >
+
+  <div id="status" class="status">Loading apps…</div>
+  <section id="appGrid" class="app-list"></section>
+</main>
+
+<div class="backdrop" id="backdrop">
+  <section class="modal" role="dialog" aria-modal="true">
+    <div class="modal-top">
+      <small>APPLICATION DETAILS</small>
+      <button class="close" id="closeDetails">Close ✕</button>
     </div>
 
-    <div class="home-nav-links">
-      <a href="#home" class="active" id="homeTab">Home</a>
-      <a href="#apps" id="appsTab">Apps</a>
-    </div>
-  </nav>
+    <img class="detail-icon" id="detailIcon" alt="App icon">
+    <h2 id="detailTitle"></h2>
+    <div class="description" id="detailDescription"></div>
 
-  <section class="home-hero" id="heroSection">
-    <div class="home-hero-content">
-      <div class="home-eyebrow">
-        DIGITAL COLLECTION
+    <div class="info">
+      <div class="info-row">
+        <span>Category</span><span id="detailCategory">—</span>
       </div>
+      <div class="info-row">
+        <span>Version</span><span id="detailVersion">Not provided</span>
+      </div>
+      <div class="info-row">
+        <span>APK file</span><span id="detailFilename">Not available</span>
+      </div>
+      <div class="info-row">
+        <span>APK size</span><span id="detailSize">Not provided</span>
+      </div>
+    </div>
 
-      <h1>
-        Discover the Art
-        <span>of Innovation.</span>
-      </h1>
+    <a id="downloadButton" class="download"
+       href="#" target="_blank" rel="noopener"
+       style="display:none">DOWNLOAD APPLICATION ↓</a>
 
-      <p class="home-subtitle">
-        Explore a collection of applications, games
-        and digital experiences. Discover something
-        exceptional.
-      </p>
-
-      <div class="home-line"></div>
-
-      <a href="#apps" class="home-explore" id="exploreApps">
-        EXPLORE APPS <span>→</span>
-      </a>
+    <div id="downloadUnavailable" class="unavailable">
+      Download is not available yet.
     </div>
   </section>
-
-  <main class="apps-page" id="appsSection">
-    <div class="apps-heading">
-      <h2>All Apps</h2>
-      <p>Explore the complete collection.</p>
-    </div>
-
-    <input
-      id="search"
-      class="apps-search"
-      type="search"
-      placeholder="Search apps..."
-      aria-label="Search apps"
-    >
-
-    <div id="status" class="apps-status" aria-live="polite">
-      Loading apps…
-    </div>
-
-    <section id="appGrid" class="apps-grid">
-      <div class="empty">Loading apps…</div>
-    </section>
-  </main>
-
-  <footer class="home-footer">
-    <span id="copyright">
-      © <span id="year"></span> Apps by Nidhin · All Rights Reserved.
-    </span>
-  </footer>
-
 </div>
+
+<footer class="footer">
+  <span id="copyright">
+    © <span id="year"></span> Apps by Nidhin · All Rights Reserved.
+  </span>
+</footer>
 
 <script>
 (() => {
-  const hero = document.getElementById("heroSection");
-  const apps = document.getElementById("appsSection");
-  const homeTab = document.getElementById("homeTab");
-  const appsTab = document.getElementById("appsTab");
+"use strict";
 
-  function showPage() {
-    const showApps = location.hash === "#apps";
+const SUPABASE_URL =
+  "https://cxvwxfbktcirnroqdewz.supabase.co";
 
-    hero.style.display = showApps ? "none" : "flex";
-    apps.style.display = showApps ? "block" : "none";
+const SUPABASE_KEY =
+  "sb_publishable_YCDzyGKOw7YTdQNw9Fyt3A_YvX4d5y4";
 
-    homeTab.classList.toggle("active", !showApps);
-    appsTab.classList.toggle("active", showApps);
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-    if (showApps) {
-      window.scrollTo(0, 0);
-    }
+const $ = id => document.getElementById(id);
+let allApps = [];
+
+$("year").textContent = new Date().getFullYear();
+
+/* COPYRIGHT DOUBLE CLICK */
+$("copyright").addEventListener("dblclick", () => {
+  window.location.href = "./index.html";
+});
+
+function safeText(value){
+  return String(value ?? "");
+}
+
+function escapeHTML(value){
+  return safeText(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function safeUrl(value){
+  try{
+    const u = new URL(String(value || ""));
+    return ["https:","http:"].includes(u.protocol) ? u.href : "";
+  }catch{
+    return "";
+  }
+}
+
+function publicUrl(bucket,path){
+  if(!path)return "";
+  if(/^https?:\/\//i.test(path))return safeUrl(path);
+  const {data} = client.storage.from(bucket).getPublicUrl(path);
+  return safeUrl(data?.publicUrl);
+}
+
+function getIcon(app){
+  return publicUrl("app-icons",app.icon_path) ||
+         safeUrl(app.image_url);
+}
+
+function getDownload(app){
+  return publicUrl("apk-files",app.apk_path) ||
+         safeUrl(app.download_url);
+}
+
+function getVersion(app){
+  return app.version || app.app_version ||
+         app.apk_version || "Not provided";
+}
+
+function getFilename(app){
+  if(app.apk_filename)return app.apk_filename;
+  if(!app.apk_path)return "Not available";
+  return String(app.apk_path).split("/").pop();
+}
+
+function formatSize(value){
+  const n = Number(value);
+  if(!Number.isFinite(n) || n<=0)return "Not provided";
+  if(n>=1024*1024)return (n/1024/1024).toFixed(2)+" MB";
+  if(n>=1024)return (n/1024).toFixed(1)+" KB";
+  return n+" bytes";
+}
+
+function renderApps(){
+  const query = $("search").value.trim().toLowerCase();
+
+  const filtered = allApps.filter(app =>
+    [
+      app.title,
+      app.description,
+      app.category
+    ].join(" ").toLowerCase().includes(query)
+  );
+
+  $("status").textContent =
+    filtered.length+" application"+(filtered.length===1?"":"s")+" found";
+
+  if(!filtered.length){
+    $("appGrid").innerHTML =
+      '<div class="empty">No apps found.</div>';
+    return;
   }
 
-  window.addEventListener("hashchange", showPage);
-  showPage();
+  $("appGrid").innerHTML = filtered.map((app,index)=>{
+    const icon = getIcon(app);
+    const visual = icon
+      ? `<img class="app-icon" src="${escapeHTML(icon)}" alt="" loading="lazy">`
+      : `<div class="app-icon-placeholder">✦</div>`;
 
-  document.getElementById("year").textContent =
-    new Date().getFullYear();
+    return `
+      <button class="app-item" type="button" data-index="${index}">
+        ${visual}
+        <span style="min-width:0">
+          <span class="app-name">${escapeHTML(app.title || "Untitled App")}</span>
+          <span class="app-category">${escapeHTML(app.category || "App")}</span>
+        </span>
+      </button>
+    `;
+  }).join("");
+
+  $("appGrid").querySelectorAll("[data-index]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      const app = filtered[Number(button.dataset.index)];
+      if(app)openDetails(app);
+    });
+  });
+}
+
+function openDetails(app){
+  const icon = getIcon(app);
+  const download = getDownload(app);
+
+  $("detailTitle").textContent = app.title || "Untitled App";
+  $("detailDescription").textContent =
+    app.description || "No description added yet.";
+  $("detailCategory").textContent = app.category || "App";
+  $("detailVersion").textContent = getVersion(app);
+  $("detailFilename").textContent = getFilename(app);
+  $("detailSize").textContent = formatSize(
+    app.apk_size || app.file_size || app.apk_file_size
+  );
+
+  const img = $("detailIcon");
+  if(icon){
+    img.src = icon;
+    img.style.display = "block";
+  }else{
+    img.removeAttribute("src");
+    img.style.display = "none";
+  }
+
+  const btn = $("downloadButton");
+  if(download){
+    btn.href = download;
+    btn.style.display = "block";
+    $("downloadUnavailable").style.display = "none";
+  }else{
+    btn.style.display = "none";
+    $("downloadUnavailable").style.display = "block";
+  }
+
+  $("backdrop").classList.add("show");
+}
+
+function closeDetails(){
+  $("backdrop").classList.remove("show");
+}
+
+$("closeDetails").addEventListener("click",closeDetails);
+$("backdrop").addEventListener("click",event=>{
+  if(event.target === $("backdrop"))closeDetails();
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape")closeDetails();
+});
+
+async function loadApps(){
+  $("status").textContent = "Loading apps…";
+
+  try{
+    const {data,error} = await client
+      .from("apps")
+      .select("*")
+      .order("created_at",{ascending:false});
+
+    if(error)throw error;
+
+    allApps = data || [];
+    renderApps();
+  }catch(error){
+    console.error("Apps loading error:",error);
+    $("status").textContent =
+      "Could not load apps. Check Supabase permissions.";
+    $("appGrid").innerHTML =
+      '<div class="empty">Apps are temporarily unavailable.</div>';
+  }
+}
+
+function showPage(){
+  const isApps = location.hash === "#apps";
+
+  $("heroSection").style.display = isApps ? "none" : "flex";
+  $("appsSection").style.display = isApps ? "block" : "none";
+
+  $("homeTab").classList.toggle("active",!isApps);
+  $("appsTab").classList.toggle("active",isApps);
+
+  window.scrollTo(0,0);
+}
+
+$("search").addEventListener("input",renderApps);
+window.addEventListener("hashchange",showPage);
+
+showPage();
+loadApps();
+
 })();
 </script>
+</body>
+</html>
