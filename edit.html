@@ -8,611 +8,592 @@
 <title>Edit App | Apps by Nidhin</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
 
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-:root {
-  color-scheme: dark;
-  --bg: #080d19;
-  --panel: rgba(17, 27, 46, .88);
-  --panel2: #101b2e;
-  --line: rgba(145, 170, 210, .15);
-  --text: #f1f5ff;
-  --muted: #8798b5;
-  --blue: #438cff;
-  --cyan: #40d9ff;
-  --green: #26d9a0;
-  --red: #ff647c;
-}
-
-body {
-  min-height: 100vh;
-  font-family: Inter, system-ui, Arial, sans-serif;
-  background:
-    radial-gradient(ellipse at 10% 0%, rgba(39, 106, 214, .18), transparent 35%),
-    radial-gradient(ellipse at 90% 10%, rgba(0, 210, 255, .10), transparent 30%),
-    var(--bg);
-  color: var(--text);
-  padding: 28px 20px 55px;
-  overflow-x: hidden;
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  opacity: .18;
-  background-image:
-    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
-  background-size: 45px 45px;
-}
-
-.page {
-  position: relative;
-  z-index: 1;
-  max-width: 1120px;
-  margin: auto;
-}
-
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  margin-bottom: 32px;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.brand-logo {
-  width: 43px;
-  height: 43px;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #347dff, #19c9e9);
-  box-shadow: 0 8px 25px rgba(48, 126, 255, .28);
-  font-size: 20px;
-}
-
-.brand-name {
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: -.4px;
-}
-
-.brand-sub {
-  color: var(--muted);
-  font-size: 11px;
-  margin-top: 3px;
-}
-
-.top-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.top-btn {
-  border: 1px solid var(--line);
-  background: rgba(255,255,255,.035);
-  color: #dbe7ff;
-  padding: 11px 15px;
-  border-radius: 11px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: .2s;
-}
-
-.top-btn:hover {
-  background: rgba(67,140,255,.13);
-  border-color: rgba(67,140,255,.4);
-  transform: translateY(-2px);
-}
-
-.heading {
-  margin-bottom: 25px;
-}
-
-.heading-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: #72b5ff;
-  background: rgba(67,140,255,.10);
-  border: 1px solid rgba(67,140,255,.2);
-  padding: 7px 11px;
-  border-radius: 30px;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  margin-bottom: 13px;
-}
-
-.heading h1 {
-  font-size: clamp(27px, 5vw, 40px);
-  letter-spacing: -1.5px;
-  font-weight: 850;
-}
-
-.heading p {
-  color: var(--muted);
-  font-size: 13px;
-  margin-top: 9px;
-  line-height: 1.6;
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: 310px minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-
-.panel {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  box-shadow: 0 18px 55px rgba(0,0,0,.22);
-  backdrop-filter: blur(18px);
-  overflow: hidden;
-}
-
-.panel-head {
-  padding: 19px 21px;
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.panel-head h2 {
-  font-size: 14px;
-  font-weight: 800;
-}
-
-.panel-head span {
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.preview-panel {
-  padding: 20px;
-}
-
-.preview-stage {
-  min-height: 245px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  border-radius: 16px;
-  background:
-    radial-gradient(circle at center, rgba(67,140,255,.19), transparent 65%),
-    linear-gradient(145deg, #14243d, #0a1425);
-  border: 1px solid rgba(95,153,255,.16);
-  position: relative;
-  overflow: hidden;
-}
-
-.preview-stage::before,
-.preview-stage::after {
-  content: "";
-  position: absolute;
-  border: 1px solid rgba(105,165,255,.10);
-  border-radius: 50%;
-  width: 210px;
-  height: 210px;
-}
-
-.preview-stage::after {
-  width: 155px;
-  height: 155px;
-}
-
-.preview-icon {
-  position: relative;
-  z-index: 2;
-  width: 112px;
-  height: 112px;
-  object-fit: cover;
-  border-radius: 26px;
-  background: #1b2b45;
-  border: 1px solid rgba(255,255,255,.15);
-  box-shadow: 0 16px 45px rgba(0,0,0,.35);
-  transition: .25s;
-}
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+ color-scheme:dark;
+ --bg:#080d19;
+ --panel:rgba(17,27,46,.9);
+ --line:rgba(145,170,210,.15);
+ --text:#f1f5ff;
+ --muted:#8798b5;
+ --blue:#438cff;
+ --cyan:#40d9ff;
+ --green:#26d9a0;
+ --red:#ff647c;
+}
+
+body{
+ min-height:100vh;
+ font-family:Inter,system-ui,Arial,sans-serif;
+ background:
+ radial-gradient(ellipse at 10% 0%,rgba(39,106,214,.18),transparent 35%),
+ radial-gradient(ellipse at 90% 10%,rgba(0,210,255,.10),transparent 30%),
+ var(--bg);
+ color:var(--text);
+ padding:28px 20px 55px;
+ overflow-x:hidden;
+}
+
+body:before{
+ content:"";
+ position:fixed;
+ inset:0;
+ pointer-events:none;
+ opacity:.18;
+ background-image:
+ linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+ background-size:45px 45px;
+}
+
+.page{
+ position:relative;
+ z-index:1;
+ max-width:1120px;
+ margin:auto;
+}
+
+.topbar{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:15px;
+ margin-bottom:32px;
+}
+
+.brand{
+ display:flex;
+ align-items:center;
+ gap:12px;
+}
+
+.brand-logo{
+ width:43px;
+ height:43px;
+ display:grid;
+ place-items:center;
+ border-radius:14px;
+ background:linear-gradient(135deg,#347dff,#19c9e9);
+ box-shadow:0 8px 25px rgba(48,126,255,.28);
+ font-size:20px;
+}
+
+.brand-name{
+ font-size:16px;
+ font-weight:800;
+}
+
+.brand-sub{
+ color:var(--muted);
+ font-size:11px;
+ margin-top:3px;
+}
+
+.top-btn{
+ border:1px solid var(--line);
+ background:rgba(255,255,255,.035);
+ color:#dbe7ff;
+ padding:11px 15px;
+ border-radius:11px;
+ font-size:12px;
+ font-weight:700;
+ cursor:pointer;
+ transition:.2s;
+}
+
+.top-btn:hover{
+ background:rgba(67,140,255,.13);
+ border-color:rgba(67,140,255,.4);
+ transform:translateY(-2px);
+}
+
+.heading{margin-bottom:25px}
+
+.heading-tag{
+ display:inline-flex;
+ align-items:center;
+ gap:7px;
+ color:#72b5ff;
+ background:rgba(67,140,255,.10);
+ border:1px solid rgba(67,140,255,.2);
+ padding:7px 11px;
+ border-radius:30px;
+ font-size:10px;
+ font-weight:800;
+ letter-spacing:1px;
+ margin-bottom:13px;
+}
+
+.heading h1{
+ font-size:clamp(27px,5vw,40px);
+ letter-spacing:-1.5px;
+ font-weight:850;
+}
+
+.heading p{
+ color:var(--muted);
+ font-size:13px;
+ margin-top:9px;
+ line-height:1.6;
+}
+
+.layout{
+ display:grid;
+ grid-template-columns:310px minmax(0,1fr);
+ gap:20px;
+ align-items:start;
+}
+
+.panel{
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:20px;
+ box-shadow:0 18px 55px rgba(0,0,0,.22);
+ backdrop-filter:blur(18px);
+ overflow:hidden;
+}
+
+.panel-head{
+ padding:19px 21px;
+ border-bottom:1px solid var(--line);
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+}
+
+.panel-head h2{
+ font-size:14px;
+ font-weight:800;
+}
+
+.panel-head span{
+ color:var(--muted);
+ font-size:11px;
+}
+
+.preview-panel{padding:20px}
+
+.preview-stage{
+ min-height:245px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ flex-direction:column;
+ border-radius:16px;
+ background:
+ radial-gradient(circle at center,rgba(67,140,255,.19),transparent 65%),
+ linear-gradient(145deg,#14243d,#0a1425);
+ border:1px solid rgba(95,153,255,.16);
+ position:relative;
+ overflow:hidden;
+}
+
+.preview-stage:before,
+.preview-stage:after{
+ content:"";
+ position:absolute;
+ border:1px solid rgba(105,165,255,.10);
+ border-radius:50%;
+ width:210px;
+ height:210px;
+}
+
+.preview-stage:after{
+ width:155px;
+ height:155px;
+}
+
+.preview-icon{
+ position:relative;
+ z-index:2;
+ width:112px;
+ height:112px;
+ object-fit:cover;
+ border-radius:26px;
+ background:#1b2b45;
+ border:1px solid rgba(255,255,255,.15);
+ box-shadow:0 16px 45px rgba(0,0,0,.35);
+ transition:.25s;
+}
+
+.preview-caption{
+ position:relative;
+ z-index:2;
+ margin-top:17px;
+ color:#9bb0d0;
+ font-size:10px;
+ letter-spacing:1.5px;
+ font-weight:800;
+}
+
+.app-preview-info{padding:20px 2px 4px}
+
+.app-preview-info h3{
+ font-size:19px;
+ font-weight:800;
+ overflow-wrap:anywhere;
+}
+
+.category-preview{
+ display:inline-flex;
+ margin-top:9px;
+ padding:6px 10px;
+ border-radius:20px;
+ color:#82baff;
+ background:rgba(67,140,255,.12);
+ border:1px solid rgba(67,140,255,.2);
+ font-size:10px;
+ font-weight:800;
+}
+
+.preview-description{
+ color:var(--muted);
+ font-size:12px;
+ line-height:1.7;
+ margin-top:13px;
+ overflow-wrap:anywhere;
+ white-space:pre-wrap;
+}
+
+.preview-note{
+ margin-top:20px;
+ padding:13px;
+ border-radius:12px;
+ background:rgba(38,217,160,.07);
+ border:1px solid rgba(38,217,160,.16);
+ color:#a4e9d1;
+ font-size:11px;
+ line-height:1.7;
+}
+
+.form-panel{padding-bottom:22px}
 
-.preview-caption {
-  position: relative;
-  z-index: 2;
-  margin-top: 17px;
-  color: #9bb0d0;
-  font-size: 10px;
-  letter-spacing: 1.5px;
-  font-weight: 800;
-}
-
-.app-preview-info {
-  padding: 20px 2px 4px;
-}
+.form-body{padding:23px}
 
-.app-preview-info h3 {
-  font-size: 19px;
-  font-weight: 800;
-  overflow-wrap: anywhere;
+.section-title{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ font-size:12px;
+ font-weight:850;
+ letter-spacing:.7px;
+ margin-bottom:19px;
+ color:#d8e7ff;
 }
 
-.category-preview {
-  display: inline-flex;
-  margin-top: 9px;
-  padding: 6px 10px;
-  border-radius: 20px;
-  color: #82baff;
-  background: rgba(67,140,255,.12);
-  border: 1px solid rgba(67,140,255,.2);
-  font-size: 10px;
-  font-weight: 800;
+.section-title .number{
+ display:grid;
+ place-items:center;
+ width:25px;
+ height:25px;
+ border-radius:8px;
+ background:rgba(67,140,255,.15);
+ color:#79b6ff;
+ font-size:11px;
+}
+
+.field{margin-bottom:19px}
+
+label{
+ display:block;
+ color:#bdcce2;
+ font-size:11px;
+ font-weight:800;
+ margin-bottom:9px;
 }
 
-.preview-description {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.7;
-  margin-top: 13px;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
+.required{color:var(--cyan)}
 
-.preview-note {
-  margin-top: 20px;
-  padding: 13px;
-  border-radius: 12px;
-  background: rgba(38,217,160,.07);
-  border: 1px solid rgba(38,217,160,.16);
-  color: #a4e9d1;
-  font-size: 11px;
-  line-height: 1.7;
+input,select,textarea{
+ width:100%;
+ border:1px solid var(--line);
+ outline:none;
+ background:rgba(5,13,27,.7);
+ color:var(--text);
+ padding:14px 15px;
+ border-radius:11px;
+ font-size:13px;
+ font-family:inherit;
+ transition:.2s;
 }
 
-.form-panel {
-  padding-bottom: 22px;
-}
+input::placeholder,textarea::placeholder{color:#60718c}
 
-.form-body {
-  padding: 23px;
+input:focus,select:focus,textarea:focus{
+ border-color:rgba(67,140,255,.8);
+ box-shadow:0 0 0 3px rgba(67,140,255,.10);
+ background:#0b172a;
 }
 
-.section-title {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 12px;
-  font-weight: 850;
-  letter-spacing: .7px;
-  margin-bottom: 19px;
-  color: #d8e7ff;
+textarea{
+ min-height:115px;
+ resize:vertical;
+ line-height:1.6;
 }
 
-.section-title .number {
-  display: grid;
-  place-items: center;
-  width: 25px;
-  height: 25px;
-  border-radius: 8px;
-  background: rgba(67,140,255,.15);
-  color: #79b6ff;
-  font-size: 11px;
-}
+select{cursor:pointer}
 
-.field {
-  margin-bottom: 19px;
+.divider{
+ height:1px;
+ background:var(--line);
+ margin:26px 0;
 }
 
-label {
-  display: block;
-  color: #bdcce2;
-  font-size: 11px;
-  font-weight: 800;
-  margin-bottom: 9px;
+.helper{
+ color:#7285a2;
+ font-size:10px;
+ margin-top:8px;
+ line-height:1.6;
 }
 
-.required {
-  color: var(--cyan);
+.file-box{
+ border:1px dashed rgba(112,157,218,.32);
+ border-radius:13px;
+ padding:17px;
+ background:rgba(255,255,255,.018);
+ transition:.2s;
 }
 
-input,
-select,
-textarea {
-  width: 100%;
-  border: 1px solid var(--line);
-  outline: none;
-  background: rgba(5,13,27,.7);
-  color: var(--text);
-  padding: 14px 15px;
-  border-radius: 11px;
-  font-size: 13px;
-  font-family: inherit;
-  transition: .2s;
+.file-box:hover{
+ border-color:rgba(67,140,255,.7);
+ background:rgba(67,140,255,.04);
 }
 
-input::placeholder,
-textarea::placeholder {
-  color: #60718c;
-}
+.file-icon{font-size:21px;margin-bottom:8px}
 
-input:focus,
-select:focus,
-textarea:focus {
-  border-color: rgba(67,140,255,.8);
-  box-shadow: 0 0 0 3px rgba(67,140,255,.10);
-  background: #0b172a;
+.file-title{
+ font-size:12px;
+ font-weight:800;
+ margin-bottom:4px;
 }
 
-textarea {
-  min-height: 115px;
-  resize: vertical;
-  line-height: 1.6;
+.file-sub{
+ color:var(--muted);
+ font-size:10px;
+ margin-bottom:10px;
 }
 
-select {
-  cursor: pointer;
+.file-box input[type=file]{
+ padding:8px 0;
+ background:transparent;
+ border:0;
+ box-shadow:none;
 }
 
-.divider {
-  height: 1px;
-  background: var(--line);
-  margin: 26px 0;
+.upload-btn{
+ width:100%;
+ min-height:44px;
+ margin-top:12px;
+ border:0;
+ border-radius:11px;
+ color:white;
+ background:linear-gradient(110deg,#347dff,#16a9d5);
+ font-size:12px;
+ font-weight:850;
+ cursor:pointer;
+ transition:.2s;
 }
 
-.helper {
-  color: #7285a2;
-  font-size: 10px;
-  margin-top: 8px;
-  line-height: 1.6;
+.upload-btn:hover:not(:disabled){
+ transform:translateY(-2px);
+ filter:brightness(1.1);
 }
 
-.file-box {
-  border: 1px dashed rgba(112,157,218,.32);
-  border-radius: 13px;
-  padding: 17px;
-  background: rgba(255,255,255,.018);
-  transition: .2s;
+.upload-btn:disabled{
+ opacity:.45;
+ cursor:not-allowed;
 }
 
-.file-box:hover {
-  border-color: rgba(67,140,255,.7);
-  background: rgba(67,140,255,.04);
+.progress-area{
+ display:none;
+ margin-top:18px;
 }
 
-.file-box input {
-  padding: 8px 0;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
+.progress-info{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ font-size:11px;
+ margin-bottom:9px;
 }
 
-.file-icon {
-  font-size: 21px;
-  margin-bottom: 8px;
-}
+.progress-info span{color:#a5b8d5}
 
-.file-title {
-  font-size: 12px;
-  font-weight: 800;
-  margin-bottom: 4px;
-}
+.progress-info strong{color:#7fc3ff}
 
-.file-sub {
-  color: var(--muted);
-  font-size: 10px;
-  margin-bottom: 10px;
+.progress-track{
+ height:10px;
+ background:#263651;
+ border-radius:20px;
+ overflow:hidden;
 }
 
-.security-box {
-  display: flex;
-  gap: 11px;
-  padding: 14px;
-  border: 1px solid rgba(38,217,160,.16);
-  background: rgba(38,217,160,.055);
-  border-radius: 12px;
-  margin-top: 20px;
+.progress-bar{
+ width:0%;
+ height:100%;
+ background:linear-gradient(90deg,#347dff,#40d9ff);
+ border-radius:20px;
+ transition:width .2s;
 }
 
-.security-icon {
-  font-size: 19px;
+.upload-result{
+ color:#8295b1;
+ font-size:10px;
+ line-height:1.6;
+ margin-top:12px;
+ overflow-wrap:anywhere;
 }
 
-.security-text strong {
-  display: block;
-  font-size: 11px;
-  color: #a8f2d8;
-  margin-bottom: 5px;
+.security-box{
+ display:flex;
+ gap:11px;
+ padding:14px;
+ border:1px solid rgba(38,217,160,.16);
+ background:rgba(38,217,160,.055);
+ border-radius:12px;
+ margin-top:20px;
 }
 
-.security-text p {
-  color: #85bda9;
-  font-size: 10px;
-  line-height: 1.6;
-}
+.security-icon{font-size:19px}
 
-.status {
-  display: none;
-  margin: 20px 23px 0;
-  padding: 14px 15px;
-  border-radius: 11px;
-  font-size: 12px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
+.security-text strong{
+ display:block;
+ font-size:11px;
+ color:#a8f2d8;
+ margin-bottom:5px;
 }
 
-.status.success {
-  display: block;
-  color: #9bf0ce;
-  border: 1px solid rgba(38,217,160,.25);
-  background: rgba(38,217,160,.09);
+.security-text p{
+ color:#85bda9;
+ font-size:10px;
+ line-height:1.6;
 }
 
-.status.error {
-  display: block;
-  color: #ffabb7;
-  border: 1px solid rgba(255,100,124,.25);
-  background: rgba(255,100,124,.09);
+.status{
+ display:none;
+ margin:20px 23px 0;
+ padding:14px 15px;
+ border-radius:11px;
+ font-size:12px;
+ line-height:1.6;
+ overflow-wrap:anywhere;
 }
 
-.status.info {
-  display: block;
-  color: #a8ceff;
-  border: 1px solid rgba(67,140,255,.25);
-  background: rgba(67,140,255,.09);
+.status.success{
+ display:block;
+ color:#9bf0ce;
+ border:1px solid rgba(38,217,160,.25);
+ background:rgba(38,217,160,.09);
 }
 
-.form-footer {
-  display: flex;
-  gap: 11px;
-  padding: 19px 23px 0;
-  border-top: 1px solid var(--line);
+.status.error{
+ display:block;
+ color:#ffabb7;
+ border:1px solid rgba(255,100,124,.25);
+ background:rgba(255,100,124,.09);
 }
 
-.save-btn {
-  flex: 1;
-  min-height: 48px;
-  border: 0;
-  border-radius: 12px;
-  color: white;
-  background: linear-gradient(110deg, #347dff, #2870e8 55%, #16a9d5);
-  box-shadow: 0 9px 25px rgba(47,120,255,.22);
-  font-size: 12px;
-  font-weight: 850;
-  cursor: pointer;
-  transition: .2s;
+.status.info{
+ display:block;
+ color:#a8ceff;
+ border:1px solid rgba(67,140,255,.25);
+ background:rgba(67,140,255,.09);
 }
 
-.save-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 30px rgba(47,120,255,.35);
-  filter: brightness(1.1);
+.form-footer{
+ display:flex;
+ gap:11px;
+ padding:19px 23px 0;
+ border-top:1px solid var(--line);
 }
 
-.save-btn:disabled {
-  opacity: .55;
-  cursor: not-allowed;
-  transform: none;
+.save-btn{
+ flex:1;
+ min-height:48px;
+ border:0;
+ border-radius:12px;
+ color:white;
+ background:linear-gradient(110deg,#347dff,#2870e8 55%,#16a9d5);
+ box-shadow:0 9px 25px rgba(47,120,255,.22);
+ font-size:12px;
+ font-weight:850;
+ cursor:pointer;
+ transition:.2s;
 }
 
-.cancel-btn {
-  min-height: 48px;
-  padding: 0 19px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: rgba(255,255,255,.04);
-  color: #c9d8ee;
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: .2s;
+.save-btn:hover:not(:disabled){
+ transform:translateY(-2px);
+ box-shadow:0 12px 30px rgba(47,120,255,.35);
+ filter:brightness(1.1);
 }
 
-.cancel-btn:hover {
-  background: rgba(255,255,255,.09);
+.save-btn:disabled{
+ opacity:.55;
+ cursor:not-allowed;
+ transform:none;
 }
 
-.footer {
-  text-align: center;
-  color: #586984;
-  font-size: 10px;
-  margin-top: 30px;
+.cancel-btn{
+ min-height:48px;
+ padding:0 19px;
+ border-radius:12px;
+ border:1px solid var(--line);
+ background:rgba(255,255,255,.04);
+ color:#c9d8ee;
+ font-size:12px;
+ font-weight:800;
+ cursor:pointer;
 }
 
-.loading-screen {
-  min-height: 250px;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 2;
+.footer{
+ text-align:center;
+ color:#586984;
+ font-size:10px;
+ margin-top:30px;
 }
 
-.loader {
-  width: 33px;
-  height: 33px;
-  border: 3px solid rgba(255,255,255,.10);
-  border-top-color: #4d9aff;
-  border-radius: 50%;
-  animation: spin .8s linear infinite;
-  margin: 0 auto 14px;
+.loading-screen{
+ min-height:250px;
+ display:grid;
+ place-items:center;
+ text-align:center;
+ color:var(--muted);
+ font-size:13px;
+ line-height:2;
 }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
+.loader{
+ width:33px;
+ height:33px;
+ border:3px solid rgba(255,255,255,.10);
+ border-top-color:#4d9aff;
+ border-radius:50%;
+ animation:spin .8s linear infinite;
+ margin:0 auto 14px;
 }
-
-@media(max-width:800px) {
-  .layout {
-    grid-template-columns: 1fr;
-  }
 
-  .preview-stage {
-    min-height: 215px;
-  }
+@keyframes spin{to{transform:rotate(360deg)}}
 
-  .preview-panel {
-    padding: 16px;
-  }
+@media(max-width:800px){
+ .layout{grid-template-columns:1fr}
+ .preview-stage{min-height:215px}
+ .preview-panel{padding:16px}
 }
-
-@media(max-width:480px) {
-  body {
-    padding: 18px 12px 35px;
-  }
-
-  .topbar {
-    margin-bottom: 26px;
-  }
-
-  .brand-sub {
-    font-size: 9px;
-  }
-
-  .top-btn {
-    padding: 10px;
-    font-size: 10px;
-  }
-
-  .heading h1 {
-    font-size: 29px;
-  }
-
-  .form-body {
-    padding: 17px;
-  }
-
-  .panel-head {
-    padding: 16px;
-  }
-
-  .status {
-    margin-left: 17px;
-    margin-right: 17px;
-  }
 
-  .form-footer {
-    padding-left: 17px;
-    padding-right: 17px;
-  }
+@media(max-width:480px){
+ body{padding:18px 12px 35px}
+ .topbar{margin-bottom:26px}
+ .brand-sub{font-size:9px}
+ .top-btn{padding:10px;font-size:10px}
+ .heading h1{font-size:29px}
+ .form-body{padding:17px}
+ .panel-head{padding:16px}
+ .status{margin-left:17px;margin-right:17px}
+ .form-footer{padding-left:17px;padding-right:17px}
 }
 </style>
 </head>
@@ -621,728 +602,860 @@ select {
 
 <div class="page">
 
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-logo">✦</div>
-      <div>
-        <div class="brand-name">APPS BY NIDHIN</div>
-        <div class="brand-sub">CREATOR DASHBOARD</div>
-      </div>
-    </div>
+<header class="topbar">
+ <div class="brand">
+  <div class="brand-logo">✦</div>
+  <div>
+   <div class="brand-name">APPS BY NIDHIN</div>
+   <div class="brand-sub">CREATOR DASHBOARD</div>
+  </div>
+ </div>
 
-    <div class="top-actions">
-      <button class="top-btn" type="button" id="topBack">
-        ← Back to Apps
-      </button>
-    </div>
-  </header>
+ <button class="top-btn" type="button" id="topBack">
+  ← Back to Apps
+ </button>
+</header>
 
-  <section class="heading">
-    <div class="heading-tag">
-      <span>✎</span> APP MANAGEMENT
-    </div>
+<section class="heading">
+ <div class="heading-tag">✎ APP MANAGEMENT</div>
+ <h1>Edit Application</h1>
+ <p>Update your app details, customize its appearance and manage its information.</p>
+</section>
 
-    <h1>Edit Application</h1>
+<div id="loadingArea" class="panel loading-screen">
+ <div>
+  <div class="loader"></div>
+  Loading your app details...
+ </div>
+</div>
 
-    <p>
-      Update your app details, customize its appearance
-      and manage its information.
-    </p>
-  </section>
+<div class="layout" id="mainLayout" style="display:none;">
 
-  <div id="loadingArea" class="panel loading-screen">
-    <div>
-      <div class="loader"></div>
-      Loading your app details...
-    </div>
+<aside class="panel">
+
+ <div class="panel-head">
+  <h2>Live Preview</h2>
+  <span>APP CARD</span>
+ </div>
+
+ <div class="preview-panel">
+
+  <div class="preview-stage">
+   <img id="iconPreview" class="preview-icon" src="" alt="App icon">
+   <div class="preview-caption">APPLICATION ICON</div>
   </div>
 
-  <div class="layout" id="mainLayout" style="display:none;">
+  <div class="app-preview-info">
+   <h3 id="previewTitle">App Name</h3>
+   <span class="category-preview" id="previewCategory">Category</span>
+   <p class="preview-description" id="previewDescription">
+    Your app description will appear here.
+   </p>
+  </div>
 
-    <!-- LEFT PREVIEW -->
+  <div class="preview-note">
+   <strong>✓ Protected APK</strong>
+   <br>
+   Your existing APK remains unchanged when you update app information.
+  </div>
 
-    <aside class="panel">
+ </div>
+</aside>
 
-      <div class="panel-head">
-        <h2>Live Preview</h2>
-        <span>APP CARD</span>
-      </div>
+<main class="panel form-panel">
 
-      <div class="preview-panel">
+ <div class="panel-head">
+  <h2>Application Details</h2>
+  <span>EDIT MODE</span>
+ </div>
 
-        <div class="preview-stage">
-          <img
-            id="iconPreview"
-            class="preview-icon"
-            src=""
-            alt="App icon">
+ <form id="editForm">
 
-          <div class="preview-caption">
-            APPLICATION ICON
-          </div>
-        </div>
+  <div class="form-body">
 
-        <div class="app-preview-info">
-          <h3 id="previewTitle">App Name</h3>
+   <div class="section-title">
+    <span class="number">01</span>
+    BASIC INFORMATION
+   </div>
 
-          <span class="category-preview" id="previewCategory">
-            Category
-          </span>
+   <div class="field">
+    <label for="title">Application Name <span class="required">*</span></label>
+    <input id="title" type="text" maxlength="150"
+     placeholder="Enter application name" required>
+   </div>
 
-          <p class="preview-description" id="previewDescription">
-            Your app description will appear here.
-          </p>
-        </div>
+   <div class="field">
+    <label for="category">Application Category <span class="required">*</span></label>
+    <select id="category" required>
+     <option value="">Select category</option>
+     <option value="Games">Games</option>
+     <option value="Apps">Apps</option>
+     <option value="Tools">Tools</option>
+     <option value="Entertainment">Entertainment</option>
+     <option value="Education">Education</option>
+     <option value="Other">Other</option>
+    </select>
+   </div>
 
-        <div class="preview-note">
-          <strong>✓ Protected APK</strong>
-          <br>
-          Your existing APK remains unchanged when
-          you update app information.
-        </div>
+   <div class="field">
+    <label for="description">Description</label>
+    <textarea id="description"
+     placeholder="Write something about your application..."></textarea>
+   </div>
 
-      </div>
-    </aside>
+   <div class="divider"></div>
 
-    <!-- RIGHT EDIT FORM -->
+   <div class="section-title">
+    <span class="number">02</span>
+    APPLICATION LINKS
+   </div>
 
-    <main class="panel form-panel">
+   <div class="field">
+    <label for="image_url">App Image URL</label>
+    <input id="image_url" type="url"
+     placeholder="https://example.com/image.png">
+    <div class="helper">Enter the URL of your app banner or preview image.</div>
+   </div>
 
-      <div class="panel-head">
-        <h2>Application Details</h2>
-        <span>EDIT MODE</span>
-      </div>
+   <div class="field">
+    <label for="download_url">Download URL</label>
+    <input id="download_url" type="url"
+     placeholder="https://example.com/download.apk">
+    <div class="helper">This updates the download link only.</div>
+   </div>
 
-      <form id="editForm">
+   <div class="divider"></div>
 
-        <div class="form-body">
+   <div class="section-title">
+    <span class="number">03</span>
+    APP ICON UPLOAD
+   </div>
 
-          <div class="section-title">
-            <span class="number">01</span>
-            BASIC INFORMATION
-          </div>
+   <div class="file-box">
 
-          <div class="field">
-            <label for="title">
-              Application Name <span class="required">*</span>
-            </label>
+    <div class="file-icon">🖼️</div>
+    <div class="file-title">Choose Application Icon</div>
+    <div class="file-sub">PNG, JPG, WEBP · Maximum 5 MB</div>
 
-            <input
-              id="title"
-              type="text"
-              maxlength="150"
-              placeholder="Enter application name"
-              required>
-          </div>
+    <input type="file" id="iconFile"
+     accept="image/png,image/jpeg,image/webp">
 
-          <div class="field">
-            <label for="category">
-              Application Category <span class="required">*</span>
-            </label>
+    <button type="button" id="uploadIconBtn"
+     class="upload-btn" disabled>
+     ⬆ Upload Icon
+    </button>
 
-            <select id="category" required>
-              <option value="">Select category</option>
-              <option value="Games">Games</option>
-              <option value="Apps">Apps</option>
-              <option value="Tools">Tools</option>
-              <option value="Entertainment">Entertainment</option>
-              <option value="Education">Education</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
+    <div id="uploadProgressArea" class="progress-area">
 
-          <div class="field">
-            <label for="description">Description</label>
+     <div class="progress-info">
+      <span id="uploadStatus">Preparing upload...</span>
+      <strong id="uploadPercent">0%</strong>
+     </div>
 
-            <textarea
-              id="description"
-              placeholder="Write something about your application..."></textarea>
-          </div>
+     <div class="progress-track">
+      <div id="uploadProgressBar" class="progress-bar"></div>
+     </div>
 
-          <div class="divider"></div>
+    </div>
 
-          <div class="section-title">
-            <span class="number">02</span>
-            APPLICATION LINKS
-          </div>
+    <div id="iconUploadResult" class="upload-result">
+     Select an icon and press Upload Icon.
+    </div>
 
-          <div class="field">
-            <label for="image_url">App Image URL</label>
+   </div>
 
-            <input
-              id="image_url"
-              type="url"
-              placeholder="https://example.com/image.png">
-
-            <div class="helper">
-              Enter the URL of your app banner or preview image.
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="download_url">Download URL</label>
-
-            <input
-              id="download_url"
-              type="url"
-              placeholder="https://example.com/download.apk">
-
-            <div class="helper">
-              This updates the download link only.
-            </div>
-          </div>
-
-          <div class="divider"></div>
-
-          <div class="section-title">
-            <span class="number">03</span>
-            APP ICON
-          </div>
-
-          <div class="file-box">
-            <div class="file-icon">🖼️</div>
-
-            <div class="file-title">
-              Upload New Application Icon
-            </div>
-
-            <div class="file-sub">
-              PNG, JPG, JPEG or WEBP · Maximum 5 MB
-            </div>
-
-            <input
-              type="file"
-              id="iconFile"
-              accept="image/png,image/jpeg,image/webp">
-
-            <div class="helper">
-              Leave this empty to keep your existing icon.
-            </div>
-          </div>
-
-          <div class="security-box">
-            <div class="security-icon">🔒</div>
-
-            <div class="security-text">
-              <strong>APK File Protection Enabled</strong>
-
-              <p>
-                Your current APK file will not be replaced,
-                deleted or modified by this edit operation.
-              </p>
-            </div>
-          </div>
-
-        </div>
-
-        <div id="status" class="status"></div>
-
-        <div class="form-footer">
-
-          <button
-            type="submit"
-            class="save-btn"
-            id="saveBtn">
-            ✓ Save Changes
-          </button>
-
-          <button
-            type="button"
-            class="cancel-btn"
-            id="cancelBtn">
-            Cancel
-          </button>
-
-        </div>
-
-      </form>
-    </main>
+   <div class="security-box">
+    <div class="security-icon">🔒</div>
+    <div class="security-text">
+     <strong>APK File Protection Enabled</strong>
+     <p>Your current APK file will not be replaced, deleted or modified by this edit operation.</p>
+    </div>
+   </div>
 
   </div>
 
-  <footer class="footer">
-    APPS BY NIDHIN · CREATOR PANEL
-  </footer>
+  <div id="status" class="status"></div>
+
+  <div class="form-footer">
+   <button type="submit" class="save-btn" id="saveBtn">
+    ✓ Save Changes
+   </button>
+
+   <button type="button" class="cancel-btn" id="cancelBtn">
+    Cancel
+   </button>
+  </div>
+
+ </form>
+</main>
+</div>
+
+<footer class="footer">
+ APPS BY NIDHIN · CREATOR PANEL
+</footer>
 
 </div>
 
-
 <script>
 
-/* =========================================
+/* =====================================
    SUPABASE CONFIG
-========================================= */
+===================================== */
 
 const SUPABASE_URL =
-  "https://cxvwxfbktcirnroqdewz.supabase.co";
+ "https://cxvwxfbktcirnroqdewz.supabase.co";
 
 const SUPABASE_KEY =
-  "sb_publishable_YCDzyGKOw7YTdQNw9Fyt3A_YvX4d5y4";
+ "sb_publishable_YCDzyGKOw7YTdQNw9Fyt3A_YvX4d5y4";
 
 const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
+ SUPABASE_URL,
+ SUPABASE_KEY
 );
 
 
-/* =========================================
+/* =====================================
    VARIABLES
-========================================= */
+===================================== */
 
 const appId =
-  new URLSearchParams(window.location.search).get("id");
+ new URLSearchParams(window.location.search).get("id");
 
 let currentUser = null;
 let currentApp = null;
 
+let uploadedIconPath = null;
+let iconUploadComplete = false;
+let activeUpload = null;
+
 const loadingArea =
-  document.getElementById("loadingArea");
+ document.getElementById("loadingArea");
 
 const mainLayout =
-  document.getElementById("mainLayout");
+ document.getElementById("mainLayout");
 
 const editForm =
-  document.getElementById("editForm");
+ document.getElementById("editForm");
 
 const statusBox =
-  document.getElementById("status");
+ document.getElementById("status");
 
 const saveBtn =
-  document.getElementById("saveBtn");
+ document.getElementById("saveBtn");
+
+const iconInput =
+ document.getElementById("iconFile");
+
+const uploadIconBtn =
+ document.getElementById("uploadIconBtn");
+
+const progressArea =
+ document.getElementById("uploadProgressArea");
+
+const progressBar =
+ document.getElementById("uploadProgressBar");
+
+const progressPercent =
+ document.getElementById("uploadPercent");
+
+const uploadStatus =
+ document.getElementById("uploadStatus");
+
+const uploadResult =
+ document.getElementById("iconUploadResult");
 
 
-/* =========================================
+/* =====================================
    NAVIGATION
-========================================= */
+===================================== */
 
-function goBack() {
-  window.location.href = "./index.html";
+function goBack(){
+ window.location.href="./index.html";
 }
 
 document.getElementById("topBack")
-  .addEventListener("click", goBack);
+ .addEventListener("click",goBack);
 
 document.getElementById("cancelBtn")
-  .addEventListener("click", goBack);
+ .addEventListener("click",goBack);
 
 
-/* =========================================
+/* =====================================
    STATUS
-========================================= */
+===================================== */
 
-function showStatus(message, type = "info") {
-  statusBox.textContent = message;
-  statusBox.className = "status " + type;
+function showStatus(message,type="info"){
+ statusBox.textContent=message;
+ statusBox.className="status "+type;
 }
 
-function showLoadingError(message) {
-  loadingArea.style.display = "grid";
-  loadingArea.innerHTML = `
-    <div style="padding:25px;color:#ff9ba9;">
-      <div style="font-size:28px;margin-bottom:12px;">⚠️</div>
-      <strong>Unable to open editor</strong>
-      <div style="font-size:12px;color:#a8b6ca;margin-top:9px;">
-        ${escapeHTML(message)}
-      </div>
-      <button
-        type="button"
-        onclick="goBack()"
-        style="margin-top:18px;background:#263b5a;color:white;padding:11px 17px;border:0;border-radius:9px;">
-        Back to Apps
-      </button>
-    </div>
-  `;
-}
+function showLoadingError(message){
 
-function escapeHTML(value) {
-  return String(value || "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
+ loadingArea.style.display="grid";
+
+ const box=document.createElement("div");
+ const title=document.createElement("strong");
+ const detail=document.createElement("div");
+ const button=document.createElement("button");
+
+ title.textContent="Unable to open editor";
+ detail.textContent=message;
+ button.textContent="Back to Apps";
+
+ detail.style.cssText=
+  "font-size:12px;color:#a8b6ca;margin-top:9px;";
+
+ button.style.cssText=
+  "margin-top:18px;background:#263b5a;color:white;padding:11px 17px;border:0;border-radius:9px;";
+
+ button.addEventListener("click",goBack);
+
+ box.append(title,detail,button);
+ loadingArea.replaceChildren(box);
 }
 
 
-/* =========================================
+/* =====================================
    CREATOR ACCESS
-========================================= */
+===================================== */
 
-async function checkCreatorAccess() {
+async function checkCreatorAccess(){
 
-  const {
-    data: { session },
-    error
-  } = await supabaseClient.auth.getSession();
+ const {
+  data:{session},
+  error
+ }=await supabaseClient.auth.getSession();
 
-  if (error) throw error;
+ if(error) throw error;
 
-  if (!session || !session.user) {
-    throw new Error(
-      "Please sign in again from the main website."
-    );
-  }
-
-  currentUser = session.user;
-
-  const allowedEmails = [
-    "manojvk35137@gmail.com",
-    "zeriya61@gmail.com"
-  ];
-
-  const email =
-    (currentUser.email || "").toLowerCase();
-
-  if (!allowedEmails.includes(email)) {
-    throw new Error("This account is not authorized.");
-  }
-
-  const { data: access, error: accessError } =
-    await supabaseClient
-      .from("creator_access")
-      .select("user_id,email")
-      .eq("user_id", currentUser.id)
-      .maybeSingle();
-
-  if (accessError) throw accessError;
-
-  if (!access) {
-    throw new Error(
-      "Creator access not found. Check creator_access table."
-    );
-  }
-
-  return true;
-}
-
-
-/* =========================================
-   ICON URL
-========================================= */
-
-function getIconURL(app) {
-
-  if (app.icon_path) {
-    const { data } = supabaseClient
-      .storage
-      .from("app-icons")
-      .getPublicUrl(app.icon_path);
-
-    return data.publicUrl;
-  }
-
-  return app.image_url || "";
-}
-
-
-/* =========================================
-   LIVE PREVIEW
-========================================= */
-
-function updatePreview() {
-
-  const title =
-    document.getElementById("title").value.trim();
-
-  const category =
-    document.getElementById("category").value;
-
-  const description =
-    document.getElementById("description").value.trim();
-
-  document.getElementById("previewTitle").textContent =
-    title || "App Name";
-
-  document.getElementById("previewCategory").textContent =
-    category || "Category";
-
-  document.getElementById("previewDescription").textContent =
-    description || "Your app description will appear here.";
-}
-
-["title", "category", "description"].forEach(id => {
-  document.getElementById(id).addEventListener(
-    "input",
-    updatePreview
+ if(!session||!session.user){
+  throw new Error(
+   "Please sign in again from the main website."
   );
+ }
+
+ currentUser=session.user;
+
+ const allowedEmails=[
+  "manojvk35137@gmail.com",
+  "zeriya61@gmail.com"
+ ];
+
+ const email=(currentUser.email||"").toLowerCase();
+
+ if(!allowedEmails.includes(email)){
+  throw new Error("This account is not authorized.");
+ }
+
+ const {data:access,error:accessError}=
+  await supabaseClient
+   .from("creator_access")
+   .select("user_id,email")
+   .eq("user_id",currentUser.id)
+   .maybeSingle();
+
+ if(accessError) throw accessError;
+
+ if(!access){
+  throw new Error(
+   "Creator access not found. Check creator_access table."
+  );
+ }
+
+ return true;
+}
+
+
+/* =====================================
+   ICON URL
+===================================== */
+
+function getIconURL(app){
+
+ if(app.icon_path){
+  const {data}=supabaseClient
+   .storage
+   .from("app-icons")
+   .getPublicUrl(app.icon_path);
+
+  return data.publicUrl;
+ }
+
+ return app.image_url||"";
+}
+
+
+/* =====================================
+   LIVE PREVIEW
+===================================== */
+
+function updatePreview(){
+
+ const title=
+  document.getElementById("title").value.trim();
+
+ const category=
+  document.getElementById("category").value;
+
+ const description=
+  document.getElementById("description").value.trim();
+
+ document.getElementById("previewTitle").textContent=
+  title||"App Name";
+
+ document.getElementById("previewCategory").textContent=
+  category||"Category";
+
+ document.getElementById("previewDescription").textContent=
+  description||"Your app description will appear here.";
+}
+
+["title","category","description"].forEach(id=>{
+ document.getElementById(id).addEventListener(
+  "input",updatePreview
+ );
 });
 
 
-/* =========================================
+/* =====================================
    LOAD APP
-========================================= */
+===================================== */
 
-async function loadApp() {
+async function loadApp(){
 
-  if (!appId) {
-    throw new Error(
-      "App ID missing. Open Edit from the main website."
+ if(!appId){
+  throw new Error(
+   "App ID missing. Open Edit from the main website."
+  );
+ }
+
+ const {data,error}=await supabaseClient
+  .from("apps")
+  .select("*")
+  .eq("id",appId)
+  .maybeSingle();
+
+ if(error) throw error;
+
+ if(!data){
+  throw new Error("Selected app was not found.");
+ }
+
+ currentApp=data;
+
+ document.getElementById("title").value=
+  data.title||"";
+
+ document.getElementById("category").value=
+  data.category||"";
+
+ document.getElementById("description").value=
+  data.description||"";
+
+ document.getElementById("image_url").value=
+  data.image_url||"";
+
+ document.getElementById("download_url").value=
+  data.download_url||"";
+
+ document.getElementById("iconPreview").src=
+  getIconURL(data)||
+  "https://placehold.co/200x200/17243b/ffffff?text=APP";
+
+ document.getElementById("iconPreview").onerror=function(){
+  this.src=
+   "https://placehold.co/200x200/17243b/ffffff?text=APP";
+ };
+
+ updatePreview();
+
+ loadingArea.style.display="none";
+ mainLayout.style.display="grid";
+}
+
+
+/* =====================================
+   SELECT ICON
+===================================== */
+
+iconInput.addEventListener("change",event=>{
+
+ const file=event.target.files[0];
+
+ uploadedIconPath=null;
+ iconUploadComplete=false;
+
+ uploadIconBtn.disabled=!file;
+ uploadIconBtn.textContent="⬆ Upload Icon";
+
+ progressArea.style.display="none";
+ progressBar.style.width="0%";
+ progressPercent.textContent="0%";
+
+ if(!file){
+  uploadResult.textContent=
+   "Select an icon and press Upload Icon.";
+  return;
+ }
+
+ if(file.size>5*1024*1024){
+  showStatus("Icon must be smaller than 5 MB.","error");
+  iconInput.value="";
+  uploadIconBtn.disabled=true;
+  return;
+ }
+
+ const allowedTypes=[
+  "image/png",
+  "image/jpeg",
+  "image/webp"
+ ];
+
+ if(!allowedTypes.includes(file.type)){
+  showStatus("Select PNG, JPG or WEBP.","error");
+  iconInput.value="";
+  uploadIconBtn.disabled=true;
+  return;
+ }
+
+ const localURL=URL.createObjectURL(file);
+
+ document.getElementById("iconPreview").src=localURL;
+
+ uploadResult.textContent=
+  "Icon selected. Press Upload Icon to upload it.";
+
+ uploadResult.style.color="#8295b1";
+});
+
+
+/* =====================================
+   UPLOAD ICON WITH LIVE PROGRESS
+===================================== */
+
+uploadIconBtn.addEventListener("click",async()=>{
+
+ const file=iconInput.files[0];
+
+ if(!file||!currentUser){
+  showStatus("Select an icon first.","error");
+  return;
+ }
+
+ if(!window.tus){
+  showStatus(
+   "Upload library failed to load. Refresh the page and try again.",
+   "error"
+  );
+  return;
+ }
+
+ uploadIconBtn.disabled=true;
+ uploadIconBtn.textContent="Uploading...";
+
+ progressArea.style.display="block";
+ progressBar.style.width="0%";
+ progressPercent.textContent="0%";
+ uploadStatus.textContent="Preparing upload...";
+ uploadResult.textContent="Uploading icon...";
+ uploadResult.style.color="#8295b1";
+
+ try{
+
+  const {
+   data:{session},
+   error:sessionError
+  }=await supabaseClient.auth.getSession();
+
+  if(sessionError) throw sessionError;
+
+  if(!session){
+   throw new Error("Please sign in again.");
+  }
+
+  const extension=file.name.split(".").pop().toLowerCase();
+
+  const safeExtension=
+   ["png","jpg","jpeg","webp"].includes(extension)
+    ?extension:"png";
+
+  const filePath=
+   currentUser.id+"/"+
+   Date.now()+"."+safeExtension;
+
+  const upload=new tus.Upload(file,{
+
+   endpoint:
+    SUPABASE_URL+"/storage/v1/upload/resumable",
+
+   retryDelays:[0,1000,3000,5000],
+
+   headers:{
+    authorization:"Bearer "+session.access_token,
+    apikey:SUPABASE_KEY
+   },
+
+   metadata:{
+    bucketName:"app-icons",
+    objectName:filePath,
+    contentType:file.type,
+    cacheControl:"3600"
+   },
+
+   uploadDataDuringCreation:true,
+   removeFingerprintOnSuccess:true,
+
+   onError:error=>{
+
+    console.error("Icon upload error:",error);
+
+    activeUpload=null;
+    uploadedIconPath=null;
+    iconUploadComplete=false;
+
+    uploadStatus.textContent="Upload failed";
+    uploadResult.textContent=error.message;
+    uploadResult.style.color="#ff8795";
+
+    showStatus(
+     "Icon upload failed: "+error.message,
+     "error"
     );
+
+    uploadIconBtn.disabled=false;
+    uploadIconBtn.textContent="↻ Try Upload Again";
+   },
+
+   onProgress:(bytesUploaded,bytesTotal)=>{
+
+    const percentage=Math.round(
+     (bytesUploaded/bytesTotal)*100
+    );
+
+    progressBar.style.width=percentage+"%";
+    progressPercent.textContent=percentage+"%";
+
+    uploadStatus.textContent=
+     "Uploading "+percentage+"%";
+   },
+
+   onSuccess:()=>{
+
+    activeUpload=null;
+
+    uploadedIconPath=filePath;
+    iconUploadComplete=true;
+
+    progressBar.style.width="100%";
+    progressPercent.textContent="100%";
+
+    uploadStatus.textContent="Upload completed!";
+
+    uploadResult.textContent=
+     "✓ Icon uploaded successfully. Press Save Changes to apply it.";
+
+    uploadResult.style.color="#26d9a0";
+
+    uploadIconBtn.disabled=true;
+    uploadIconBtn.textContent="✓ Icon Uploaded";
+
+    showStatus(
+     "✓ Icon uploaded successfully! Now press Save Changes.",
+     "success"
+    );
+
+   }
+
+  });
+
+  activeUpload=upload;
+  upload.start();
+
+ }catch(error){
+
+  console.error(error);
+
+  activeUpload=null;
+
+  uploadStatus.textContent="Upload failed";
+  uploadResult.textContent=error.message;
+  uploadResult.style.color="#ff8795";
+
+  showStatus(error.message,"error");
+
+  uploadIconBtn.disabled=false;
+  uploadIconBtn.textContent="↻ Try Upload Again";
+ }
+
+});
+
+
+/* =====================================
+   SAVE CHANGES
+===================================== */
+
+editForm.addEventListener("submit",async event=>{
+
+ event.preventDefault();
+
+ if(!currentApp||!currentUser){
+  showStatus("App is not ready.","error");
+  return;
+ }
+
+ if(activeUpload){
+  showStatus(
+   "Please wait until icon upload finishes.",
+   "error"
+  );
+  return;
+ }
+
+ saveBtn.disabled=true;
+ saveBtn.textContent="Saving Changes...";
+
+ try{
+
+  const title=
+   document.getElementById("title").value.trim();
+
+  const category=
+   document.getElementById("category").value;
+
+  const description=
+   document.getElementById("description").value.trim();
+
+  const imageUrl=
+   document.getElementById("image_url").value.trim();
+
+  const downloadUrl=
+   document.getElementById("download_url").value.trim();
+
+  const iconFile=iconInput.files[0];
+
+  if(!title){
+   throw new Error("Application name is required.");
   }
 
-  const { data, error } = await supabaseClient
-    .from("apps")
-    .select("*")
-    .eq("id", appId)
-    .maybeSingle();
-
-  if (error) throw error;
-
-  if (!data) {
-    throw new Error("Selected app was not found.");
+  if(!category){
+   throw new Error("Please select a category.");
   }
 
-  currentApp = data;
+  let iconPath=currentApp.icon_path||null;
 
-  document.getElementById("title").value =
-    data.title || "";
+  if(iconFile){
 
-  document.getElementById("category").value =
-    data.category || "";
+   if(!iconUploadComplete||!uploadedIconPath){
+    throw new Error(
+     "Please upload the selected icon first."
+    );
+   }
 
-  document.getElementById("description").value =
-    data.description || "";
+   iconPath=uploadedIconPath;
+  }
 
-  document.getElementById("image_url").value =
-    data.image_url || "";
+  showStatus("Updating your application...","info");
 
-  document.getElementById("download_url").value =
-    data.download_url || "";
+  /*
+   APK PROTECTION:
+   apk_path is intentionally not included.
+   Existing APK is never replaced or deleted.
+  */
 
-  document.getElementById("iconPreview").src =
-    getIconURL(data) ||
-    "https://placehold.co/200x200/17243b/ffffff?text=APP";
+  const updateData={
+   title:title,
+   category:category,
+   description:description,
+   image_url:imageUrl,
+   download_url:downloadUrl,
+   icon_path:iconPath
+  };
+
+  const {data,error}=await supabaseClient
+   .from("apps")
+   .update(updateData)
+   .eq("id",currentApp.id)
+   .select("id")
+   .maybeSingle();
+
+  if(error) throw error;
+
+  if(!data){
+   throw new Error(
+    "Save was not confirmed. Check your Supabase permissions."
+   );
+  }
+
+  currentApp.title=title;
+  currentApp.category=category;
+  currentApp.description=description;
+  currentApp.image_url=imageUrl;
+  currentApp.download_url=downloadUrl;
+  currentApp.icon_path=iconPath;
 
   updatePreview();
 
-  document.getElementById("iconPreview").onerror = function() {
-    this.src =
-      "https://placehold.co/200x200/17243b/ffffff?text=APP";
-  };
+  document.getElementById("iconPreview").src=
+   getIconURL(currentApp)||
+   "https://placehold.co/200x200/17243b/ffffff?text=APP";
 
-  loadingArea.style.display = "none";
-  mainLayout.style.display = "grid";
-}
+  iconInput.value="";
 
+  uploadedIconPath=null;
+  iconUploadComplete=false;
 
-/* =========================================
-   UPLOAD ICON
-========================================= */
+  uploadIconBtn.disabled=true;
+  uploadIconBtn.textContent="⬆ Upload Icon";
 
-async function uploadNewIcon(file) {
+  uploadResult.textContent=
+   "Select an icon and press Upload Icon.";
 
-  if (!file) {
-    return currentApp.icon_path || null;
-  }
+  progressArea.style.display="none";
 
-  if (file.size > 5 * 1024 * 1024) {
-    throw new Error("Icon size must be below 5 MB.");
-  }
+  showStatus(
+   "✓ Your application has been updated successfully!",
+   "success"
+  );
 
-  const allowedTypes = [
-    "image/png",
-    "image/jpeg",
-    "image/webp"
-  ];
+ }catch(error){
 
-  if (!allowedTypes.includes(file.type)) {
-    throw new Error("Please select PNG, JPG or WEBP.");
-  }
+  console.error("Update error:",error);
 
-  const extension = file.name
-    .split(".")
-    .pop()
-    .toLowerCase();
+  showStatus(
+   error.message||"Unable to save changes.",
+   "error"
+  );
 
-  const safeExtension =
-    ["png", "jpg", "jpeg", "webp"].includes(extension)
-      ? extension
-      : "png";
+ }finally{
 
-  const filePath =
-    currentUser.id + "/" +
-    Date.now() + "." + safeExtension;
+  saveBtn.disabled=false;
+  saveBtn.textContent="✓ Save Changes";
 
-  const { error } = await supabaseClient
-    .storage
-    .from("app-icons")
-    .upload(filePath, file, {
-      cacheControl: "3600",
-      upsert: false,
-      contentType: file.type
-    });
-
-  if (error) throw error;
-
-  return filePath;
-}
-
-
-/* =========================================
-   LOCAL ICON PREVIEW
-========================================= */
-
-document.getElementById("iconFile")
-  .addEventListener("change", event => {
-
-    const file = event.target.files[0];
-
-    if (!file) return;
-
-    if (file.size > 5 * 1024 * 1024) {
-      showStatus("Icon must be smaller than 5 MB.", "error");
-      event.target.value = "";
-      return;
-    }
-
-    const localURL = URL.createObjectURL(file);
-
-    document.getElementById("iconPreview").src = localURL;
-  });
-
-
-/* =========================================
-   SAVE CHANGES
-========================================= */
-
-editForm.addEventListener("submit", async event => {
-
-  event.preventDefault();
-
-  if (!currentApp || !currentUser) {
-    showStatus("App is not ready.", "error");
-    return;
-  }
-
-  saveBtn.disabled = true;
-  saveBtn.textContent = "Saving Changes...";
-
-  try {
-
-    const title =
-      document.getElementById("title").value.trim();
-
-    const category =
-      document.getElementById("category").value;
-
-    const description =
-      document.getElementById("description").value.trim();
-
-    const imageUrl =
-      document.getElementById("image_url").value.trim();
-
-    const downloadUrl =
-      document.getElementById("download_url").value.trim();
-
-    const iconFile =
-      document.getElementById("iconFile").files[0];
-
-    if (!title) {
-      throw new Error("Application name is required.");
-    }
-
-    if (!category) {
-      throw new Error("Please select a category.");
-    }
-
-    showStatus("Updating your application...", "info");
-
-    let iconPath = currentApp.icon_path || null;
-
-    if (iconFile) {
-      iconPath = await uploadNewIcon(iconFile);
-    }
-
-    /*
-      APK PROTECTION:
-      Do not update apk_path.
-      Do not delete existing APK.
-    */
-
-    const updateData = {
-      title: title,
-      category: category,
-      description: description,
-      image_url: imageUrl,
-      download_url: downloadUrl,
-      icon_path: iconPath
-    };
-
-    const { data, error } = await supabaseClient
-      .from("apps")
-      .update(updateData)
-      .eq("id", currentApp.id)
-      .select("id")
-      .maybeSingle();
-
-    if (error) throw error;
-
-    if (!data) {
-      throw new Error(
-        "Save was not confirmed. Check your Supabase permissions."
-      );
-    }
-
-    currentApp.title = title;
-    currentApp.category = category;
-    currentApp.description = description;
-    currentApp.image_url = imageUrl;
-    currentApp.download_url = downloadUrl;
-    currentApp.icon_path = iconPath;
-
-    updatePreview();
-
-    document.getElementById("iconPreview").src =
-      getIconURL(currentApp) ||
-      "https://placehold.co/200x200/17243b/ffffff?text=APP";
-
-    document.getElementById("iconFile").value = "";
-
-    showStatus(
-      "✓ Your application has been updated successfully!",
-      "success"
-    );
-
-  } catch (error) {
-
-    console.error("Update error:", error);
-
-    showStatus(
-      error.message || "Unable to save changes.",
-      "error"
-    );
-
-  } finally {
-
-    saveBtn.disabled = false;
-    saveBtn.textContent = "✓ Save Changes";
-
-  }
+ }
 
 });
 
 
-/* =========================================
-   INITIALIZE
-========================================= */
+/* =====================================
+   INITIALIZE PAGE
+===================================== */
 
-async function initializePage() {
+async function initializePage(){
 
-  try {
+ try{
 
-    await checkCreatorAccess();
-    await loadApp();
+  await checkCreatorAccess();
+  await loadApp();
 
-  } catch (error) {
+ }catch(error){
 
-    console.error("Page initialization error:", error);
+  console.error("Page initialization error:",error);
 
-    showLoadingError(
-      error.message || "Something went wrong."
-    );
+  showLoadingError(
+   error.message||"Something went wrong."
+  );
 
-  }
+ }
 
 }
 
