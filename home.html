@@ -41,6 +41,9 @@ nav{
   color:var(--gold);
   font-weight:900;
   letter-spacing:3px;
+  cursor:pointer;
+  user-select:none;
+  -webkit-user-select:none;
 }
 .brand-dot{
   width:9px;
@@ -295,8 +298,6 @@ nav{
   text-align:right;
   overflow-wrap:anywhere;
 }
-
-/* DOWNLOAD BUTTON TOUCH FIX */
 .download{
   display:block;
   width:100%;
@@ -336,9 +337,6 @@ nav{
   font-size:12px;
   letter-spacing:1px;
 }
-#copyright{cursor:pointer;user-select:none}
-#copyright:hover{color:var(--gold)}
-
 @media(max-width:600px){
   nav{padding:19px 15px}
   .nav-links{gap:17px}
@@ -366,7 +364,7 @@ nav{
 <body>
 
 <nav>
-  <div class="brand">
+  <div class="brand" id="brand" title="Double-click to open Admin Panel">
     <span class="brand-dot"></span>
     <span>BY NIDHIN</span>
   </div>
@@ -456,11 +454,11 @@ const client = window.supabase.createClient(
 
 const $ = id => document.getElementById(id);
 let allApps = [];
-let filteredApps = [];
 
 $("year").textContent = new Date().getFullYear();
 
-$("copyright").addEventListener("dblclick",()=>{
+// DOUBLE-CLICK BY NIDHIN TO OPEN ADMIN PANEL
+$("brand").addEventListener("dblclick",()=>{
   window.location.href="./admin.html?openCreator=1";
 });
 
@@ -563,7 +561,7 @@ function formatSize(value){
 function renderApps(){
   const query = $("search").value.trim().toLowerCase();
 
-  filteredApps = allApps.filter(app=>
+  const filtered = allApps.filter(app=>
     [
       app.title,
       app.description,
@@ -572,16 +570,16 @@ function renderApps(){
   );
 
   $("status").textContent =
-    filteredApps.length+" application"+
-    (filteredApps.length===1?"":"s")+" found";
+    filtered.length+" application"+
+    (filtered.length===1?"":"s")+" found";
 
-  if(!filteredApps.length){
+  if(!filtered.length){
     $("appGrid").innerHTML =
       '<div class="empty">No apps found.</div>';
     return;
   }
 
-  $("appGrid").innerHTML = filteredApps.map((app,index)=>{
+  $("appGrid").innerHTML = filtered.map((app,index)=>{
     const icon = getIcon(app);
 
     const visual = icon
@@ -601,7 +599,7 @@ function renderApps(){
 
   $("appGrid").querySelectorAll("[data-index]").forEach(button=>{
     button.addEventListener("click",()=>{
-      const app = filteredApps[Number(button.dataset.index)];
+      const app = filtered[Number(button.dataset.index)];
       if(app)openDetails(app);
     });
   });
@@ -659,7 +657,6 @@ function openDetails(app){
 
 function closeDetails(){
   $("backdrop").classList.remove("show");
-  $("downloadButton").removeAttribute("href");
 }
 
 $("closeDetails").addEventListener("click",closeDetails);
