@@ -80,6 +80,7 @@ body.modal-open{overflow:hidden}
 .form-group{margin:15px 0}
 .form-group label{display:block;color:var(--gold2);font-size:11px;font-weight:700;margin-bottom:8px}
 .form-group input,.form-group textarea,.form-group select{width:100%;padding:13px;border:1px solid var(--line);border-radius:8px;background:#080808;color:white;outline:none;font-size:13px}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--gold)}
 .form-group textarea{min-height:100px;resize:vertical}
 .form-group input[type=file]{padding:10px}
 .admin-modal{max-width:700px}
@@ -204,15 +205,36 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <form id="appForm">
    <input type="hidden" id="editingAppId" value="">
    <div class="form-group"><label>App name *</label><input type="text" id="appTitle" placeholder="Enter app name" required></div>
+
+   <!-- CATEGORY: SELECT OR TYPE YOUR OWN NAME -->
    <div class="form-group">
-    <label>Category *</label>
-    <select id="appCategory" required>
-     <option value="">Select category</option><option value="Games">Games</option>
-     <option value="Tools">Tools</option><option value="Entertainment">Entertainment</option>
-     <option value="Education">Education</option><option value="Productivity">Productivity</option>
-     <option value="Other">Other</option>
-    </select>
+    <label for="appCategory">Category *</label>
+    <input
+      type="text"
+      id="appCategory"
+      list="categoryOptions"
+      placeholder="Select or type a category"
+      autocomplete="off"
+      required
+    >
+    <datalist id="categoryOptions">
+     <option value="Games">
+     <option value="Tools">
+     <option value="Entertainment">
+     <option value="Education">
+     <option value="Productivity">
+     <option value="Social">
+     <option value="Music">
+     <option value="Photography">
+     <option value="Business">
+     <option value="Lifestyle">
+     <option value="Other">
+    </datalist>
+    <small style="display:block;color:#777;font-size:10px;margin-top:6px">
+     Choose a category or type your own category name.
+    </small>
    </div>
+
    <div class="form-group"><label>Version *</label><input type="text" id="appVersion" placeholder="Example: 1.0.0" required></div>
    <div class="form-group"><label>Description</label><textarea id="appDescription" placeholder="Describe your application"></textarea></div>
    <div class="form-group"><label>App icon</label><input type="file" id="appIcon" accept="image/*"></div>
@@ -879,7 +901,10 @@ async function saveNewApp(event) {
     return;
   }
   const title = $("appTitle").value.trim();
-  const category = $("appCategory").value;
+
+  /* trim() removes accidental spaces around custom category names */
+  const category = $("appCategory").value.trim();
+
   const version = $("appVersion").value.trim();
   const description = $("appDescription").value.trim();
   const apkFile = $("appApk").files[0];
@@ -1069,7 +1094,7 @@ async function renderAdminApps() {
       editButton.className = "admin-action";
       editButton.textContent = "EDIT";
 
-      /* FIXED EDIT BUTTON - SEND APP ID */
+      /* EDIT BUTTON - SEND APP ID */
       editButton.addEventListener("click", () => {
         const appId = app.id;
 
@@ -1115,7 +1140,10 @@ function editApp(id) {
 
   $("editingAppId").value = app.id;
   $("appTitle").value = app.title || "";
+
+  /* Works with custom category names too */
   $("appCategory").value = app.category || "";
+
   $("appVersion").value = app.version || "";
   $("appDescription").value = app.description || "";
 
