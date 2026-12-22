@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -133,7 +132,6 @@ Independent app creator
 <footer>
 <span id="copyright">© <span id="year"></span> Apps by Nidhin · All rights reserved.</span>
 </footer>
-
 <!-- LOGIN -->
 <div class="modal-backdrop" id="loginModal">
 <section class="modal" role="dialog" aria-modal="true">
@@ -427,7 +425,6 @@ $("iconPreview").src=iconPreviewUrl;
 $("iconPreview").style.display="block";
 $("appMessage").textContent="";
 });
-</script>
 
 // UPLOAD PROGRESS
 function setUploadProgress(percent,loaded,total,status){
@@ -461,8 +458,7 @@ $("cancelUploadButton").disabled=true;
 $("uploadStatus").textContent="Cancelling upload…";
 activeUploadXhr.abort();
 });
-
-// PUBLIC APP LIST
+  // PUBLIC APP LIST
 function renderApps(){
 const q=$("search").value.trim().toLowerCase();
 const category=$("categoryFilter").value;
@@ -547,33 +543,6 @@ if(creatorSession) renderAdminList();
 
 $("search").addEventListener("input",renderApps);
 $("categoryFilter").addEventListener("change",renderApps);
-
-// AUTO REFRESH AFTER EDITOR 2 SAVES
-// Also refresh when the main page becomes active again.
-let refreshTimer=null;
-
-function refreshAppsFromEditor(){
-clearTimeout(refreshTimer);
-refreshTimer=setTimeout(()=>{
-loadApps();
-},400);
-}
-
-window.addEventListener("focus",refreshAppsFromEditor);
-document.addEventListener("visibilitychange",()=>{
-if(!document.hidden) refreshAppsFromEditor();
-});
-
-// Supabase live updates
-const appsRealtime=client.channel("public-apps-live")
-.on("postgres_changes",{
-event:"*",
-schema:"public",
-table:"apps"
-},()=>{
-refreshAppsFromEditor();
-})
-.subscribe();
 
 // AUTHENTICATION
 async function checkCreatorAccess(session){
@@ -675,8 +644,6 @@ if(allowed){
 creatorSession=data.session;
 }
 }
-
-await loadApps();
 })();
 
 // APK UPLOAD USING SUPABASE STORAGE
@@ -750,7 +717,9 @@ if(xhr.status>=200&&xhr.status<300){
 try{
 const result=JSON.parse(xhr.responseText);
 const url=result.url||result.download_url||result.apk_url;
+
 if(!url) throw new Error("Worker did not return a download URL.");
+
 resolve(url);
 }catch(error){
 reject(error);
@@ -846,8 +815,7 @@ if(error){
 console.warn("Storage cleanup failed:",error.message);
 }
 }
-
-// ADMIN LIST
+  // ADMIN LIST
 function renderAdminList(){
 const list=$("adminList");
 
@@ -898,8 +866,8 @@ if(error) throw error;
 
 await deleteStorageFile(ICON_BUCKET,app.icon_path);
 await loadApps();
-$("appMessage").textContent="App deleted successfully.";
 
+$("appMessage").textContent="App deleted successfully.";
 }catch(error){
 alert(error.message||"Delete failed.");
 button.disabled=false;
@@ -945,6 +913,7 @@ let uploadedIcon=null;
 
 try{
 const title=$("appTitle").value.trim();
+
 if(!title) throw new Error("App title is required.");
 
 const apkFile=$("apkFile").files[0];
@@ -980,6 +949,7 @@ icon_path:iconPath
 };
 
 const {error}=await client.from("apps").insert(record);
+
 if(error) throw error;
 
 $("appMessage").textContent="App published successfully!";
@@ -996,7 +966,6 @@ await deleteStorageFile(ICON_BUCKET,uploadedIcon);
 }
 
 $("appMessage").textContent=error.message||"Could not publish app.";
-
 }finally{
 saveButton.disabled=false;
 hideUploadProgress();
@@ -1079,6 +1048,7 @@ logo_path:newPath
 if(updateError) throw updateError;
 
 const oldPath=siteLogoPath;
+
 siteLogoPath=newPath;
 await displaySiteLogo(newPath);
 
@@ -1099,7 +1069,6 @@ await deleteStorageFile(ICON_BUCKET,newPath);
 
 $("logoMessage").textContent=error.message||"Logo upload failed.";
 $("logoStatus").textContent="Upload failed.";
-
 }finally{
 button.disabled=false;
 }
@@ -1166,6 +1135,39 @@ if(!popup){
 alert("Please allow popups for this website.");
 }
 }
+
+// REFRESH WHEN RETURNING FROM EDITOR 2
+let refreshTimer=null;
+
+function refreshAppsFromEditor(){
+clearTimeout(refreshTimer);
+refreshTimer=setTimeout(()=>{
+loadApps();
+},500);
+}
+
+window.addEventListener("focus",refreshAppsFromEditor);
+
+document.addEventListener("visibilitychange",()=>{
+if(!document.hidden){
+refreshAppsFromEditor();
+}
+});
+
+// SUPABASE REALTIME APP REFRESH
+const appsRealtime=client.channel("public-apps-live")
+.on(
+"postgres_changes",
+{
+event:"*",
+schema:"public",
+table:"apps"
+},
+()=>{
+refreshAppsFromEditor();
+}
+)
+.subscribe();
 
 // INITIAL LOAD
 loadSiteLogo();
