@@ -132,6 +132,7 @@ Independent app creator
 <footer>
 <span id="copyright">© <span id="year"></span> Apps by Nidhin · All rights reserved.</span>
 </footer>
+
 <!-- LOGIN -->
 <div class="modal-backdrop" id="loginModal">
 <section class="modal" role="dialog" aria-modal="true">
@@ -268,7 +269,6 @@ Independent app creator
 <div class="admin-list" id="adminList"></div>
 </section>
 </div>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {
@@ -282,6 +282,7 @@ const BUCKET = "apk-files";
 const ICON_BUCKET = "app-icons";
 const CREATOR_ID = "Nidhin";
 const SUPABASE_LIMIT = 50 * 1024 * 1024;
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
 const CREATOR_EMAILS = [
 "manojvk35137@gmail.com",
@@ -289,7 +290,13 @@ const CREATOR_EMAILS = [
 ];
 
 const $ = id => document.getElementById(id);
+
 $("year").textContent = new Date().getFullYear();
+
+if(!window.supabase){
+$("status").textContent="Supabase library failed to load. Please refresh the page.";
+return;
+}
 
 const client = window.supabase.createClient(
 SUPABASE_URL,
@@ -311,6 +318,8 @@ let activeUploadXhr = null;
 let iconPreviewUrl = null;
 let siteLogoPath = "";
 let logoPreviewUrl = null;
+let loadingApps = false;
+let refreshQueued = false;
 
 function showModal(id){
 $(id).classList.add("show");
@@ -335,7 +344,10 @@ if(e.target===bg) bg.classList.remove("show");
 $("copyright").addEventListener("click",()=>{
 footerClicks++;
 clearTimeout(footerTimer);
-footerTimer=setTimeout(()=>footerClicks=0,800);
+
+footerTimer=setTimeout(()=>{
+footerClicks=0;
+},800);
 
 if(footerClicks>=2){
 footerClicks=0;
@@ -346,8 +358,13 @@ showModal("loginModal");
 
 function safeUrl(value){
 try{
-const url=new URL(value);
-return url.protocol==="https:"||url.protocol==="http:"?url.href:"";
+const url=new URL(String(value||"").trim());
+
+if(url.protocol==="https:"||url.protocol==="http:"){
+return url.href;
+}
+
+return "";
 }catch{
 return "";
 }
@@ -364,13 +381,18 @@ return String(value??"").replace(/[&<>"']/g,c=>({
 }
 
 function isExternalApk(value){
-return /^https?:\/\//i.test(String(value||""));
+return /^https?:\/\//i.test(String(value||"").trim());
 }
 
 function getPublicUrl(bucket,path){
 if(!path) return "";
-if(isExternalApk(path)) return safeUrl(path);
+
+if(isExternalApk(path)){
+return safeUrl(path);
+}
+
 const {data}=client.storage.from(bucket).getPublicUrl(path);
+
 return safeUrl(data?.publicUrl||"");
 }
 
@@ -391,7 +413,12 @@ return String(name||"file")
 }
 
 function formatMB(bytes){
-return (bytes/1024/1024).toFixed(2)+" MB";
+return (Number(bytes||0)/1024/1024).toFixed(2)+" MB";
+}
+
+function setMessage(id,message){
+const element=$(id);
+if(element) element.textContent=message||"";
 }
 
 // ICON PREVIEW
@@ -409,30 +436,34 @@ return;
 }
 
 if(!["image/png","image/jpeg","image/webp"].includes(file.type)){
-$("appMessage").textContent="Please select PNG, JPG or WEBP.";
+setMessage("appMessage","Please select PNG, JPG or WEBP.");
 $("appIcon").value="";
+$("iconPreview").style.display="none";
 return;
 }
 
-if(file.size>5*1024*1024){
-$("appMessage").textContent="App icon must be under 5 MB.";
+if(file.size>MAX_IMAGE_SIZE){
+setMessage("appMessage","App icon must be under 5 MB.");
 $("appIcon").value="";
+$("iconPreview").style.display="none";
 return;
 }
 
 iconPreviewUrl=URL.createObjectURL(file);
 $("iconPreview").src=iconPreviewUrl;
 $("iconPreview").style.display="block";
-$("appMessage").textContent="";
+setMessage("appMessage","");
 });
 
 // UPLOAD PROGRESS
 function setUploadProgress(percent,loaded,total,status){
+const safePercent=Math.max(0,Math.min(100,Number(percent)||0));
+
 $("uploadBox").style.display="block";
-$("uploadFill").style.width=percent+"%";
-$("uploadPercent").textContent=percent+"%";
+$("uploadFill").style.width=safePercent+"%";
+$("uploadPercent").textContent=safePercent+"%";
 $("uploadSize").textContent=formatMB(loaded)+" / "+formatMB(total);
-$("uploadStatus").textContent=status;
+$("uploadStatus").textContent=status||"Uploading…";
 }
 
 function hideUploadProgress(){
@@ -454,21 +485,31 @@ symbol.className="provider-symbol "+(provider==="G"?"github":"supabase");
 
 $("cancelUploadButton").addEventListener("click",()=>{
 if(!activeUploadXhr) return;
+
 $("cancelUploadButton").disabled=true;
 $("uploadStatus").textContent="Cancelling upload…";
+
 activeUploadXhr.abort();
 });
-  // PUBLIC APP LIST
+
+// PUBLIC APP LIST
 function renderApps(){
 const q=$("search").value.trim().toLowerCase();
 const category=$("categoryFilter").value;
 
 const filtered=currentApps.filter(app=>{
-const haystack=[app.title,app.description,app.category].join(" ").toLowerCase();
-return (!q||haystack.includes(q))&&(!category||app.category===category);
+const haystack=[
+app.title,
+app.description,
+app.category
+].join(" ").toLowerCase();
+
+return (!q||haystack.includes(q))&&
+(!category||app.category===category);
 });
 
-$("status").textContent=`${filtered.length} app${filtered.length===1?"":"s"} found`;
+$("status").textContent=
+`${filtered.length} app${filtered.length===1?"":"s"} found`;
 
 const grid=$("appGrid");
 
@@ -487,9 +528,18 @@ const download=apkUrl||externalUrl;
 let visual;
 
 if(image){
-visual=`<img class="app-image" src="${escapeHtml(image)}" alt="${escapeHtml(app.title)}" loading="lazy" onerror="this.style.display='none'">`;
+visual=`<img class="app-image"
+src="${escapeHtml(image)}"
+alt="${escapeHtml(app.title)}"
+loading="lazy"
+onerror="this.style.display='none'">`;
 }else if(icon){
-visual=`<div class="app-icon-placeholder"><img src="${escapeHtml(icon)}" alt="${escapeHtml(app.title)} icon" loading="lazy"></div>`;
+visual=`<div class="app-icon-placeholder">
+<img src="${escapeHtml(icon)}"
+alt="${escapeHtml(app.title)} icon"
+loading="lazy"
+onerror="this.parentElement.style.display='none'">
+</div>`;
 }else{
 visual='<div class="app-placeholder" aria-hidden="true">✦</div>';
 }
@@ -500,7 +550,11 @@ ${visual}
 <div class="category">${escapeHtml(app.category||"App")}</div>
 <h2>${escapeHtml(app.title)}</h2>
 <div class="description">${escapeHtml(app.description||"No description added yet.")}</div>
-${download?`<a class="download ${apkUrl?"apk":""}" href="${escapeHtml(download)}" target="_blank" rel="noopener noreferrer" ${apkUrl?'download':''}>${apkUrl?"Download APK ↓":"Open / Download ↗"}</a>`:""}
+${download?`<a class="download ${apkUrl?"apk":""}"
+href="${escapeHtml(download)}"
+target="_blank"
+rel="noopener noreferrer"
+${apkUrl?'download':''}>${apkUrl?"Download APK ↓":"Open / Download ↗"}</a>`:""}
 </div>
 </article>`;
 }).join("");
@@ -515,30 +569,57 @@ const categories=[
 ].sort((a,b)=>a.localeCompare(b));
 
 select.innerHTML='<option value="">All categories</option>'+
-categories.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+categories.map(c=>
+`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`
+).join("");
 
-if(categories.includes(selected)) select.value=selected;
+if(categories.includes(selected)){
+select.value=selected;
+}
 }
 
 async function loadApps(){
+if(loadingApps){
+refreshQueued=true;
+return;
+}
+
+loadingApps=true;
 $("status").textContent="Loading apps…";
 
+try{
 const {data,error}=await client.from("apps")
 .select("id,title,description,category,image_url,download_url,apk_path,icon_path,created_at")
 .order("created_at",{ascending:false});
 
-if(error){
-$("status").textContent="Could not load apps. Check the apps table and API permissions.";
-$("appGrid").innerHTML='<div class="empty">Apps are temporarily unavailable. Please try again later.</div>';
-console.error(error);
-return;
-}
+if(error) throw error;
 
-currentApps=data||[];
+currentApps=Array.isArray(data)?data:[];
+
 refreshCategories();
 renderApps();
 
-if(creatorSession) renderAdminList();
+if(creatorSession){
+renderAdminList();
+}
+
+}catch(error){
+console.error("Load apps error:",error);
+
+$("status").textContent=
+"Could not load apps. Check the apps table and API permissions.";
+
+$("appGrid").innerHTML=
+'<div class="empty">Apps are temporarily unavailable. Please try again later.</div>';
+
+}finally{
+loadingApps=false;
+
+if(refreshQueued){
+refreshQueued=false;
+loadApps();
+}
+}
 }
 
 $("search").addEventListener("input",renderApps);
@@ -600,12 +681,15 @@ throw new Error("Creator access not found. Check creator_access table.");
 }
 
 creatorSession=data.session;
+
 closeModal("loginModal");
 $("loginMessage").textContent="";
 showModal("adminModal");
+
 await loadApps();
 
 }catch(error){
+console.error("Sign in error:",error);
 $("loginMessage").textContent=error.message||"Sign in failed.";
 }finally{
 button.disabled=false;
@@ -613,29 +697,40 @@ button.disabled=false;
 });
 
 $("signOutButton").addEventListener("click",async()=>{
-await client.auth.signOut();
+const button=$("signOutButton");
+button.disabled=true;
+
+try{
+const {error}=await client.auth.signOut();
+
+if(error) throw error;
+
 creatorSession=null;
+$("adminList").innerHTML="";
 closeModal("adminModal");
+
+}catch(error){
+alert(error.message||"Sign out failed.");
+}finally{
+button.disabled=false;
+}
 });
 
-client.auth.onAuthStateChange(async(event,session)=>{
+// Keep local UI in sync without querying Supabase inside auth callback.
+client.auth.onAuthStateChange((event,session)=>{
 if(event==="SIGNED_OUT"){
 creatorSession=null;
-return;
-}
-
-if(session?.user){
-const allowed=await checkCreatorAccess(session);
-
-if(allowed){
-creatorSession=session;
-}
+$("adminList").innerHTML="";
+closeModal("adminModal");
 }
 });
 
 // RESTORE SESSION
-(async()=>{
-const {data}=await client.auth.getSession();
+async function restoreSession(){
+try{
+const {data,error}=await client.auth.getSession();
+
+if(error) throw error;
 
 if(data.session){
 const allowed=await checkCreatorAccess(data.session);
@@ -645,20 +740,34 @@ creatorSession=data.session;
 }
 }
 
-await loadApps();
-})();
+}catch(error){
+console.error("Session restore error:",error);
+creatorSession=null;
+}
 
-// APK UPLOAD USING SUPABASE STORAGE
+await loadApps();
+}
+  // APK UPLOAD USING SUPABASE STORAGE
 function uploadToSupabase(file,path,onProgress){
 return new Promise((resolve,reject)=>{
 const xhr=new XMLHttpRequest();
 activeUploadXhr=xhr;
 
-xhr.open("POST",`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`);
+xhr.open(
+"POST",
+`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`
+);
+
 xhr.setRequestHeader("apikey",SUPABASE_PUBLISHABLE_KEY);
-xhr.setRequestHeader("Authorization","Bearer "+(creatorSession?.access_token||""));
-xhr.setRequestHeader("Content-Type",file.type||"application/octet-stream");
-xhr.setRequestHeader("x-upsert","true");
+xhr.setRequestHeader(
+"Authorization",
+"Bearer "+(creatorSession?.access_token||"")
+);
+xhr.setRequestHeader(
+"Content-Type",
+file.type||"application/vnd.android.package-archive"
+);
+xhr.setRequestHeader("x-upsert","false");
 
 xhr.upload.onprogress=e=>{
 if(e.lengthComputable){
@@ -672,20 +781,22 @@ activeUploadXhr=null;
 
 if(xhr.status>=200&&xhr.status<300){
 resolve(path);
-}else{
-let message="Upload failed.";
+return;
+}
+
+let message="Supabase APK upload failed.";
 
 try{
-message=JSON.parse(xhr.responseText).message||message;
+const result=JSON.parse(xhr.responseText);
+message=result.message||result.error||message;
 }catch{}
 
 reject(new Error(message));
-}
 };
 
 xhr.onerror=()=>{
 activeUploadXhr=null;
-reject(new Error("Network error during upload."));
+reject(new Error("Network error during APK upload."));
 };
 
 xhr.onabort=()=>{
@@ -699,13 +810,16 @@ xhr.send(file);
 
 // LARGE APK UPLOAD THROUGH CLOUDFLARE WORKER
 async function uploadLargeApk(file,onProgress){
+return new Promise((resolve,reject)=>{
 const xhr=new XMLHttpRequest();
 activeUploadXhr=xhr;
 
-return new Promise((resolve,reject)=>{
 xhr.open("POST",WORKER_URL);
 xhr.setRequestHeader("Content-Type","application/octet-stream");
-xhr.setRequestHeader("X-File-Name",encodeURIComponent(safeFileName(file.name)));
+xhr.setRequestHeader(
+"X-File-Name",
+encodeURIComponent(safeFileName(file.name))
+);
 
 xhr.upload.onprogress=e=>{
 if(e.lengthComputable){
@@ -722,15 +836,30 @@ try{
 const result=JSON.parse(xhr.responseText);
 const url=result.url||result.download_url||result.apk_url;
 
-if(!url) throw new Error("Worker did not return a download URL.");
+if(!url){
+throw new Error("Worker did not return a download URL.");
+}
 
-resolve(url);
+const validUrl=safeUrl(url);
+
+if(!validUrl){
+throw new Error("Worker returned an invalid download URL.");
+}
+
+resolve(validUrl);
+
 }catch(error){
 reject(error);
 }
-}else{
-reject(new Error("Large APK upload failed: "+xhr.status+" "+xhr.responseText.slice(0,250)));
+
+return;
 }
+
+reject(new Error(
+"Large APK upload failed: "+
+xhr.status+" "+
+String(xhr.responseText||"").slice(0,250)
+));
 };
 
 xhr.onerror=()=>{
@@ -749,13 +878,22 @@ xhr.send(file);
 
 // UPLOAD APK
 async function uploadApk(file){
-if(!creatorSession) throw new Error("Please sign in again.");
+if(!creatorSession){
+throw new Error("Please sign in again.");
+}
+
+if(!file||!file.name.toLowerCase().endsWith(".apk")){
+throw new Error("Please select a valid APK file.");
+}
 
 const isLarge=file.size>SUPABASE_LIMIT;
 const provider=isLarge?"G":"S";
 
 setProvider(provider);
-$("uploadTitle").textContent=isLarge?"Uploading large APK":"Uploading APK";
+
+$("uploadTitle").textContent=
+isLarge?"Uploading large APK":"Uploading APK";
+
 $("cancelUploadButton").style.display="inline-block";
 $("cancelUploadButton").disabled=false;
 $("uploadRemaining").textContent="Starting…";
@@ -770,28 +908,39 @@ const speed=seconds>0?loaded/seconds:0;
 const remaining=speed>0?(total-loaded)/speed:0;
 
 $("uploadRemaining").textContent=
-remaining>0?`About ${Math.ceil(remaining)} sec left`:"Finishing…";
+remaining>0
+?`About ${Math.ceil(remaining)} sec left`
+:"Finishing…";
 };
 
+let result;
+
 if(isLarge){
-const url=await uploadLargeApk(file,progress);
+result=await uploadLargeApk(file,progress);
 setUploadProgress(100,file.size,file.size,"Upload complete.");
-return url;
+return result;
 }
 
 const path=`${Date.now()}-${safeFileName(file.name)}`;
 
-await uploadToSupabase(file,path,progress);
+result=await uploadToSupabase(file,path,progress);
 
 setUploadProgress(100,file.size,file.size,"Upload complete.");
-return path;
+
+return result;
 }
 
 // UPLOAD IMAGE
 async function uploadImageWithProgress(file){
-if(!creatorSession) throw new Error("Please sign in again.");
+if(!creatorSession){
+throw new Error("Please sign in again.");
+}
 
-if(file.size>5*1024*1024){
+if(!file){
+throw new Error("Please select an image.");
+}
+
+if(file.size>MAX_IMAGE_SIZE){
 throw new Error("Image must be under 5 MB.");
 }
 
@@ -801,7 +950,9 @@ throw new Error("Only PNG, JPG and WEBP images are supported.");
 
 const path=`${Date.now()}-${safeFileName(file.name)}`;
 
-const {error}=await client.storage.from(ICON_BUCKET).upload(path,file,{
+const {error}=await client.storage
+.from(ICON_BUCKET)
+.upload(path,file,{
 cacheControl:"3600",
 upsert:false,
 contentType:file.type
@@ -816,13 +967,16 @@ return path;
 async function deleteStorageFile(bucket,path){
 if(!path||isExternalApk(path)) return;
 
-const {error}=await client.storage.from(bucket).remove([path]);
+const {error}=await client.storage
+.from(bucket)
+.remove([path]);
 
 if(error){
 console.warn("Storage cleanup failed:",error.message);
 }
-                }
-  // ADMIN LIST
+}
+
+// ADMIN LIST
 function renderAdminList(){
 const list=$("adminList");
 
@@ -843,24 +997,47 @@ list.innerHTML=currentApps.map(app=>`
 <small>${escapeHtml(app.category||"App")}</small>
 </div>
 <div class="admin-actions">
-<button class="secondary" type="button" data-edit="${escapeHtml(app.id)}">Edit</button>
-<button class="danger" type="button" data-delete="${escapeHtml(app.id)}">Delete</button>
+<button
+class="secondary"
+type="button"
+data-edit="${escapeHtml(app.id)}">
+Edit
+</button>
+<button
+class="danger"
+type="button"
+data-delete="${escapeHtml(app.id)}">
+Delete
+</button>
 </div>
 </div>
 `).join("");
 
 list.querySelectorAll("[data-edit]").forEach(button=>{
 button.addEventListener("click",()=>{
-const app=currentApps.find(a=>String(a.id)===button.dataset.edit);
-if(app) openEditWindow(app);
+const app=currentApps.find(
+a=>String(a.id)===button.dataset.edit
+);
+
+if(app){
+openEditWindow(app);
+}
 });
 });
 
 list.querySelectorAll("[data-delete]").forEach(button=>{
 button.addEventListener("click",async()=>{
-const app=currentApps.find(a=>String(a.id)===button.dataset.delete);
+const app=currentApps.find(
+a=>String(a.id)===button.dataset.delete
+);
 
-if(!app||!confirm(`Delete "${app.title}"? This cannot be undone.`)) return;
+if(!app) return;
+
+if(!confirm(
+`Delete "${app.title}"? This cannot be undone.`
+)){
+return;
+}
 
 button.disabled=true;
 
@@ -875,9 +1052,13 @@ await deleteStorageFile(ICON_BUCKET,app.icon_path);
 
 await loadApps();
 
-$("appMessage").textContent="App deleted successfully.";
+setMessage("appMessage","App deleted successfully.");
+
 }catch(error){
+console.error("Delete app error:",error);
+
 alert(error.message||"Delete failed.");
+
 button.disabled=false;
 }
 });
@@ -887,12 +1068,16 @@ button.disabled=false;
 // CLEAR FORM
 function clearAppForm(){
 $("appForm").reset();
+
 $("appId").value="";
 $("currentApk").textContent="";
 $("currentIcon").textContent="";
+
 $("iconPreview").style.display="none";
+
 $("saveButton").textContent="Publish app";
 $("appMessage").textContent="";
+
 hideUploadProgress();
 
 if(iconPreviewUrl){
@@ -908,21 +1093,27 @@ $("appForm").addEventListener("submit",async e=>{
 e.preventDefault();
 
 if(!creatorSession){
-$("appMessage").textContent="Please sign in again.";
+setMessage("appMessage","Please sign in again.");
 return;
 }
 
 const saveButton=$("saveButton");
+
+if(saveButton.disabled) return;
+
 saveButton.disabled=true;
-$("appMessage").textContent="Saving app…";
+setMessage("appMessage","Saving app…");
 
 let uploadedApk=null;
 let uploadedIcon=null;
+let recordSaved=false;
 
 try{
 const title=$("appTitle").value.trim();
 
-if(!title) throw new Error("App title is required.");
+if(!title){
+throw new Error("App title is required.");
+}
 
 const apkFile=$("apkFile").files[0];
 const iconFile=$("appIcon").files[0];
@@ -930,18 +1121,27 @@ const iconFile=$("appIcon").files[0];
 let apkPath="";
 let iconPath="";
 
-if(apkFile){
-if(!apkFile.name.toLowerCase().endsWith(".apk")){
-throw new Error("Please select a valid APK file.");
+const imageValue=$("appImage").value.trim();
+const downloadValue=$("appDownload").value.trim();
+
+if(imageValue&&!safeUrl(imageValue)){
+throw new Error("Please enter a valid HTTP or HTTPS banner URL.");
 }
 
-$("appMessage").textContent="Uploading APK…";
+if(downloadValue&&!safeUrl(downloadValue)){
+throw new Error("Please enter a valid HTTP or HTTPS download URL.");
+}
+
+if(apkFile){
+setMessage("appMessage","Uploading APK…");
+
 apkPath=await uploadApk(apkFile);
 uploadedApk=apkPath;
 }
 
 if(iconFile){
-$("appMessage").textContent="Uploading app icon…";
+setMessage("appMessage","Uploading app icon…");
+
 iconPath=await uploadImageWithProgress(iconFile);
 uploadedIcon=iconPath;
 }
@@ -950,21 +1150,30 @@ const record={
 title,
 category:$("appCategory").value.trim()||"App",
 description:$("appDescription").value.trim(),
-image_url:safeUrl($("appImage").value.trim()),
-download_url:safeUrl($("appDownload").value.trim()),
+image_url:safeUrl(imageValue),
+download_url:safeUrl(downloadValue),
 apk_path:apkPath,
 icon_path:iconPath
 };
+
+setMessage("appMessage","Publishing app…");
 
 const {error}=await client.from("apps").insert(record);
 
 if(error) throw error;
 
-$("appMessage").textContent="App published successfully!";
+recordSaved=true;
+
+setMessage("appMessage","App published successfully!");
+
 clearAppForm();
+
 await loadApps();
 
 }catch(error){
+console.error("Publish app error:",error);
+
+if(!recordSaved){
 if(uploadedApk&&!isExternalApk(uploadedApk)){
 await deleteStorageFile(BUCKET,uploadedApk);
 }
@@ -972,15 +1181,19 @@ await deleteStorageFile(BUCKET,uploadedApk);
 if(uploadedIcon){
 await deleteStorageFile(ICON_BUCKET,uploadedIcon);
 }
+}
 
-$("appMessage").textContent=error.message||"Could not publish app.";
+setMessage(
+"appMessage",
+error.message||"Could not publish app."
+);
+
 }finally{
 saveButton.disabled=false;
 hideUploadProgress();
 }
 });
-
-// WEBSITE LOGO PREVIEW
+  // WEBSITE LOGO PREVIEW
 $("siteLogoFile").addEventListener("change",()=>{
 const file=$("siteLogoFile").files[0];
 
@@ -995,34 +1208,46 @@ return;
 }
 
 if(!["image/png","image/jpeg","image/webp"].includes(file.type)){
-$("logoMessage").textContent="Select PNG, JPG or WEBP.";
+setMessage("logoMessage","Select PNG, JPG or WEBP.");
 $("siteLogoFile").value="";
+$("siteLogoPreview").style.display="none";
 return;
 }
 
-if(file.size>5*1024*1024){
-$("logoMessage").textContent="Logo must be under 5 MB.";
+if(file.size>MAX_IMAGE_SIZE){
+setMessage("logoMessage","Logo must be under 5 MB.");
 $("siteLogoFile").value="";
+$("siteLogoPreview").style.display="none";
 return;
 }
 
 logoPreviewUrl=URL.createObjectURL(file);
 $("siteLogoPreview").src=logoPreviewUrl;
 $("siteLogoPreview").style.display="block";
-$("logoMessage").textContent="";
+
+setMessage("logoMessage","");
 });
 
 // WEBSITE LOGO UPLOAD
 $("uploadLogoButton").addEventListener("click",async()=>{
 const file=$("siteLogoFile").files[0];
 
+if(!creatorSession){
+setMessage("logoMessage","Please sign in again.");
+return;
+}
+
 if(!file){
-$("logoMessage").textContent="Choose a logo image first.";
+setMessage("logoMessage","Choose a logo image first.");
 return;
 }
 
 const button=$("uploadLogoButton");
+
+if(button.disabled) return;
+
 button.disabled=true;
+
 $("logoProgress").style.display="block";
 $("logoProgressText").textContent="Uploading logo…";
 $("logoPercent").textContent="0%";
@@ -1033,6 +1258,14 @@ $("logoStatus").textContent="Preparing…";
 let newPath=null;
 
 try{
+if(file.size>MAX_IMAGE_SIZE){
+throw new Error("Logo must be under 5 MB.");
+}
+
+if(!["image/png","image/jpeg","image/webp"].includes(file.type)){
+throw new Error("Only PNG, JPG and WEBP logos are supported.");
+}
+
 const path=`site-logo-${Date.now()}-${safeFileName(file.name)}`;
 
 const {data:uploadData,error:uploadError}=await client.storage
@@ -1058,6 +1291,7 @@ if(updateError) throw updateError;
 const oldPath=siteLogoPath;
 
 siteLogoPath=newPath;
+
 await displaySiteLogo(newPath);
 
 if(oldPath&&oldPath!==newPath){
@@ -1066,17 +1300,27 @@ await deleteStorageFile(ICON_BUCKET,oldPath);
 
 $("logoPercent").textContent="100%";
 $("logoFill").style.width="100%";
-$("logoSize").textContent=formatMB(file.size)+" / "+formatMB(file.size);
+$("logoSize").textContent=
+formatMB(file.size)+" / "+formatMB(file.size);
+
 $("logoStatus").textContent="Upload complete.";
-$("logoMessage").textContent="Website logo updated successfully!";
+
+setMessage("logoMessage","Website logo updated successfully!");
 
 }catch(error){
+console.error("Logo upload error:",error);
+
 if(newPath){
 await deleteStorageFile(ICON_BUCKET,newPath);
 }
 
-$("logoMessage").textContent=error.message||"Logo upload failed.";
+setMessage(
+"logoMessage",
+error.message||"Logo upload failed."
+);
+
 $("logoStatus").textContent="Upload failed.";
+
 }finally{
 button.disabled=false;
 }
@@ -1088,6 +1332,7 @@ const img=$("siteLogo");
 const mark=$("brandMark");
 
 if(!path){
+img.removeAttribute("src");
 img.style.display="none";
 mark.style.display="inline-block";
 return;
@@ -1096,10 +1341,16 @@ return;
 const url=getIconUrl(path);
 
 if(!url){
+img.removeAttribute("src");
 img.style.display="none";
 mark.style.display="inline-block";
 return;
 }
+
+img.onerror=()=>{
+img.style.display="none";
+mark.style.display="inline-block";
+};
 
 img.src=url;
 img.style.display="inline-block";
@@ -1108,18 +1359,21 @@ mark.style.display="none";
 
 // LOAD WEBSITE LOGO
 async function loadSiteLogo(){
+try{
 const {data,error}=await client.from("site_settings")
 .select("logo_path")
 .eq("id",1)
 .maybeSingle();
 
-if(error){
-console.warn("Logo settings:",error.message);
-return;
-}
+if(error) throw error;
 
 siteLogoPath=data?.logo_path||"";
+
 await displaySiteLogo(siteLogoPath);
+
+}catch(error){
+console.warn("Logo settings:",error.message);
+}
 }
 
 // OPEN EDIT PAGE IN A NEW WINDOW
@@ -1135,6 +1389,7 @@ return;
 }
 
 const editUrl=new URL("./edit.html",window.location.href);
+
 editUrl.searchParams.set("id",app.id);
 
 const popup=window.open(editUrl.href,"_blank");
@@ -1153,6 +1408,7 @@ const now=Date.now();
 if(now-lastRefresh<1000) return;
 
 lastRefresh=now;
+
 await loadApps();
 }
 
@@ -1181,8 +1437,8 @@ loadApps();
 .subscribe();
 
 // INITIAL LOAD
+restoreSession();
 loadSiteLogo();
-loadApps();
 
 })();
 </script>
