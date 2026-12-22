@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080808">
 <meta name="description" content="Discover apps and games by Nidhin.">
-<title>Apps by Nidhin</title>
+<title>Apps by Nidhin - Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
+
 <style>
 :root{
   color-scheme:dark;
@@ -27,23 +28,10 @@ header{
 .logo{color:var(--gold2);font-size:20px;font-weight:800;letter-spacing:1.5px;cursor:pointer;user-select:none;text-decoration:none}
 .logo span{color:white}
 nav{display:flex;gap:25px}
-.nav-link{border:0;background:transparent;color:#aaa;font-size:13px}
+.nav-link{border:0;background:transparent;color:#aaa;font-size:13px;text-decoration:none}
 .nav-link:hover,.nav-link.active{color:var(--gold2)}
 .page{display:none}
 .page.active{display:block}
-.hero{min-height:570px;padding:90px 8%;display:flex;align-items:center;justify-content:center;text-align:center}
-.hero-content{max-width:760px}
-.hero h1{font-size:clamp(42px,8vw,82px);line-height:1.05;margin-bottom:24px}
-.hero h1 span{color:var(--gold2)}
-.hero p{color:var(--muted);font-size:15px;line-height:1.9;max-width:550px;margin:0 auto 35px}
-.primary-button{border:0;background:linear-gradient(135deg,#f1d58c,#bd8c37);color:#17120a;padding:14px 27px;border-radius:8px;font-weight:800;font-size:13px}
-.primary-button:hover{filter:brightness(1.1)}
-.secondary-button{border:1px solid var(--line);background:transparent;color:var(--gold2);padding:13px 24px;border-radius:8px}
-.section{padding:65px 7%}
-.section-heading{text-align:center;margin-bottom:35px}
-.section-heading small{display:block;color:var(--gold);letter-spacing:4px;font-size:10px;font-weight:800;margin-bottom:12px}
-.section-heading h2{font-size:clamp(27px,4vw,40px)}
-.section-heading p{color:var(--muted);font-size:13px;margin-top:12px}
 .apps-section{max-width:1200px;margin:auto;padding:65px 6%}
 .apps-top{text-align:center;margin-bottom:35px}
 .apps-top small{color:var(--gold);font-size:10px;letter-spacing:4px}
@@ -109,7 +97,7 @@ body.modal-open{overflow:hidden}
 button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:700px){
  header{height:66px;padding:0 5%}.logo{font-size:17px}nav{gap:15px}.nav-link{font-size:11px}
- .hero{min-height:500px;padding:70px 6%}.apps-section{padding:45px 5%}
+ .apps-section{padding:45px 5%}
  .apps-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .app-card{padding:15px 8px}.modal{padding:25px 18px}
 }
@@ -117,48 +105,37 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </head>
 <body>
 <header>
- <a href="#home" class="logo" id="logo">BY <span>NIDHIN</span></a>
+ <a href="./home.html" class="logo" id="logo">BY <span>NIDHIN</span></a>
  <nav>
-  <button class="nav-link active" data-page="home">HOME</button>
-  <button class="nav-link" data-page="apps">APPS</button>
+  <a class="nav-link" href="./home.html">HOME</a>
+  <button class="nav-link active" data-page="apps">APPS</button>
  </nav>
 </header>
+
 <main>
-<section class="page active" id="page-home">
- <div class="hero">
-  <div class="hero-content">
-   <h1>APPS BY <span>NIDHIN</span></h1>
-   <p>Discover apps and games created by Nidhin. Explore useful applications and enjoy your digital experience.</p>
-   <button class="primary-button" id="exploreButton">EXPLORE APPS</button>
-  </div>
- </div>
- <section class="section">
-  <div class="section-heading">
-   <small>OUR COLLECTION</small><h2>Featured Apps</h2>
-   <p>Explore the latest applications and games.</p>
-  </div>
-  <div class="apps-grid" id="featuredApps"><div class="empty-state">Loading apps...</div></div>
-  <div style="text-align:center;margin-top:30px">
-   <button class="secondary-button" id="viewAllApps">VIEW ALL APPS</button>
-  </div>
- </section>
-</section>
-<section class="page" id="page-apps">
+<section class="page active" id="page-apps">
  <div class="apps-section">
   <div class="apps-top">
-   <small>BY NIDHIN COLLECTION</small><h1>All Applications</h1>
+   <small>BY NIDHIN COLLECTION</small>
+   <h1>All Applications</h1>
    <p>Find and download your favourite apps.</p>
   </div>
   <div class="search-wrap">
    <span class="search-icon">⌕</span>
    <input type="search" id="appSearch" placeholder="Search apps..." autocomplete="off">
   </div>
-  <div class="apps-grid" id="appsGrid"><div class="empty-state">Loading applications...</div></div>
+  <div class="apps-grid" id="appsGrid">
+   <div class="empty-state">Loading applications...</div>
+  </div>
   <p id="appsStatus" class="message" style="text-align:center"></p>
  </div>
 </section>
 </main>
-<footer>© <span id="currentYear"></span> <strong>APPS BY NIDHIN</strong>. All rights reserved.</footer>
+
+<footer>
+ © <span id="currentYear"></span>
+ <strong>APPS BY NIDHIN</strong>. All rights reserved.
+</footer>
 
 <div class="modal-overlay" id="appModal">
  <div class="modal">
@@ -168,11 +145,20 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <p id="detailCategory" class="detail-category"></p>
   <p id="detailDescription" class="detail-description"></p>
   <div class="detail-info">
-   <div class="detail-row"><span>Version</span><span id="detailVersion">—</span></div>
-   <div class="detail-row"><span>File size</span><span id="detailSize">—</span></div>
-   <div class="detail-row"><span>Uploaded</span><span id="detailDate">—</span></div>
+   <div class="detail-row">
+    <span>Version</span><span id="detailVersion">—</span>
+   </div>
+   <div class="detail-row">
+    <span>File size</span><span id="detailSize">—</span>
+   </div>
+   <div class="detail-row">
+    <span>Uploaded</span><span id="detailDate">—</span>
+   </div>
   </div>
-  <a id="downloadButton" class="download-button" href="#" target="_blank" rel="noopener">DOWNLOAD APP</a>
+  <a id="downloadButton" class="download-button"
+     href="#" target="_blank" rel="noopener">
+     DOWNLOAD APP
+  </a>
  </div>
 </div>
 
@@ -180,11 +166,21 @@ button:disabled{opacity:.55;cursor:not-allowed}
  <div class="modal">
   <button class="close-button" id="closeLoginModal">&times;</button>
   <h2 style="color:var(--gold2);margin:12px 0 8px">ADMIN LOGIN</h2>
-  <p style="text-align:center;color:#888;font-size:12px;margin-bottom:25px">Sign in to manage your applications.</p>
+  <p style="text-align:center;color:#888;font-size:12px;margin-bottom:25px">
+   Sign in to manage your applications.
+  </p>
   <form id="loginForm">
-   <div class="form-group"><label>Email address</label><input type="email" id="loginEmail" placeholder="Enter admin email" required></div>
-   <div class="form-group"><label>Password</label><input type="password" id="loginPassword" placeholder="Enter password" required></div>
-   <button type="submit" class="primary-button" id="loginButton" style="width:100%">LOGIN</button>
+   <div class="form-group">
+    <label>Email address</label>
+    <input type="email" id="loginEmail" placeholder="Enter admin email" required>
+   </div>
+   <div class="form-group">
+    <label>Password</label>
+    <input type="password" id="loginPassword" placeholder="Enter password" required>
+   </div>
+   <button type="submit" class="primary-button" id="loginButton" style="width:100%">
+    LOGIN
+   </button>
    <p id="loginMessage" class="message"></p>
   </form>
  </div>
@@ -194,17 +190,29 @@ button:disabled{opacity:.55;cursor:not-allowed}
  <div class="modal admin-modal">
   <button class="close-button" id="closeAdminModal">&times;</button>
   <h2 class="admin-title">ADMIN PANEL</h2>
+
   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px">
-   <div><small style="color:#888;font-size:10px">SIGNED IN AS</small><p id="adminEmail" style="font-size:12px;color:var(--gold2);margin-top:5px"></p></div>
+   <div>
+    <small style="color:#888;font-size:10px">SIGNED IN AS</small>
+    <p id="adminEmail" style="font-size:12px;color:var(--gold2);margin-top:5px"></p>
+   </div>
    <button type="button" id="logoutButton" class="admin-action delete">LOGOUT</button>
   </div>
+
   <h3 class="admin-section-title" id="appFormHeading">UPLOAD NEW APP</h3>
+
   <form id="appForm">
    <input type="hidden" id="editingAppId" value="">
-   <div class="form-group"><label>App name *</label><input type="text" id="appTitle" placeholder="Enter app name" required></div>
+
+   <div class="form-group">
+    <label>App name *</label>
+    <input type="text" id="appTitle" placeholder="Enter app name" required>
+   </div>
+
    <div class="form-group">
     <label for="appCategory">Category *</label>
-    <input type="text" id="appCategory" list="categoryOptions" placeholder="Select or type a category" autocomplete="off" required>
+    <input type="text" id="appCategory" list="categoryOptions"
+           placeholder="Select or type a category" autocomplete="off" required>
     <datalist id="categoryOptions">
      <option value="Games">
      <option value="Tools">
@@ -218,36 +226,76 @@ button:disabled{opacity:.55;cursor:not-allowed}
      <option value="Lifestyle">
      <option value="Other">
     </datalist>
-    <small style="display:block;color:#777;font-size:10px;margin-top:6px">Choose a category or type your own category name.</small>
+    <small style="display:block;color:#777;font-size:10px;margin-top:6px">
+     Choose a category or type your own category name.
+    </small>
    </div>
-   <div class="form-group"><label>Version *</label><input type="text" id="appVersion" placeholder="Example: 1.0.0" required></div>
-   <div class="form-group"><label>Description</label><textarea id="appDescription" placeholder="Describe your application"></textarea></div>
-   <div class="form-group"><label>App icon</label><input type="file" id="appIcon" accept="image/*"></div>
+
    <div class="form-group">
-    <label>APK file</label><input type="file" id="appApk" accept=".apk,application/vnd.android.package-archive">
-    <small style="display:block;color:#777;font-size:10px;margin-top:6px">Maximum APK size: 100 MB.</small>
+    <label>Version *</label>
+    <input type="text" id="appVersion" placeholder="Example: 1.0.0" required>
    </div>
-   <button type="submit" class="primary-button" id="uploadButton" style="width:100%">UPLOAD APP</button>
-   <button type="button" id="cancelEditButton" class="secondary-button" style="display:none;width:100%;margin-top:10px">CANCEL EDIT</button>
+
+   <div class="form-group">
+    <label>Description</label>
+    <textarea id="appDescription" placeholder="Describe your application"></textarea>
+   </div>
+
+   <div class="form-group">
+    <label>App icon</label>
+    <input type="file" id="appIcon" accept="image/*">
+   </div>
+
+   <div class="form-group">
+    <label>APK file</label>
+    <input type="file" id="appApk" accept=".apk,application/vnd.android.package-archive">
+    <small style="display:block;color:#777;font-size:10px;margin-top:6px">
+     Maximum APK size: 100 MB.
+    </small>
+   </div>
+
+   <button type="submit" class="primary-button" id="uploadButton" style="width:100%">
+    UPLOAD APP
+   </button>
+
+   <button type="button" id="cancelEditButton" class="secondary-button"
+           style="display:none;width:100%;margin-top:10px">
+    CANCEL EDIT
+   </button>
+
    <p id="adminMessage" class="message"></p>
+
    <div class="upload-box" id="uploadBox">
-    <div class="upload-heading"><strong id="uploadStatus">Preparing upload...</strong><strong id="uploadPercent">0%</strong></div>
-    <div class="upload-track"><div class="upload-fill" id="uploadFill"></div></div>
-    <div class="upload-meta"><span id="uploadMB">0 MB / 0 MB</span><span id="uploadSpeed">0 MB/s</span></div>
+    <div class="upload-heading">
+     <strong id="uploadStatus">Preparing upload...</strong>
+     <strong id="uploadPercent">0%</strong>
+    </div>
+    <div class="upload-track">
+     <div class="upload-fill" id="uploadFill"></div>
+    </div>
+    <div class="upload-meta">
+     <span id="uploadMB">0 MB / 0 MB</span>
+     <span id="uploadSpeed">0 MB/s</span>
+    </div>
     <p class="upload-destination" id="uploadDestination"></p>
-    <button type="button" class="cancel-upload-button" id="cancelUploadButton">CANCEL UPLOAD</button>
+    <button type="button" class="cancel-upload-button" id="cancelUploadButton">
+     CANCEL UPLOAD
+    </button>
    </div>
   </form>
+
   <h3 class="admin-section-title">UPLOADED APPLICATIONS</h3>
-  <div id="adminAppsList" class="admin-apps-list"><div class="empty-state">Loading applications...</div></div>
+  <div id="adminAppsList" class="admin-apps-list">
+   <div class="empty-state">Loading applications...</div>
+  </div>
  </div>
 </div>
-
 <script>
+"use strict";
+
 const SUPABASE_URL = "https://cxvwxfbktcirnroqdewz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_YCDzyGKOw7YTdQNw9Fyt3A_YvX4d5y4";
 
-/* UPDATED GITHUB WORKER URL */
 const GITHUB_WORKER_URL =
   "https://apps-nidhin-release-upload.vkmanoj456.workers.dev";
 
@@ -255,6 +303,7 @@ const ALLOWED_EMAILS = [
   "manojvk35137@gmail.com",
   "zeriya61@gmail.com"
 ];
+
 const APP_TABLE = "apps";
 const ICON_BUCKET = "app-icons";
 const APK_BUCKET = "apk-files";
@@ -267,6 +316,7 @@ if (!window.supabase || !window.tus) {
 }
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 let currentUser = null;
 let apps = [];
 let activeUpload = null;
@@ -286,7 +336,10 @@ function showMessage(id, message, type = "") {
 function formatFileSize(bytes) {
   if (!Number.isFinite(Number(bytes)) || Number(bytes) <= 0) return "—";
   const units = ["Bytes", "KB", "MB", "GB"];
-  const index = Math.min(Math.floor(Math.log(Number(bytes)) / Math.log(1024)), units.length - 1);
+  const index = Math.min(
+    Math.floor(Math.log(Number(bytes)) / Math.log(1024)),
+    units.length - 1
+  );
   return (Number(bytes) / Math.pow(1024, index)).toFixed(2) + " " + units[index];
 }
 
@@ -297,11 +350,16 @@ function formatDate(value) {
 }
 
 function isAllowedUser(user) {
-  return Boolean(user?.email && ALLOWED_EMAILS.includes(user.email.toLowerCase()));
+  return Boolean(
+    user?.email &&
+    ALLOWED_EMAILS.includes(user.email.toLowerCase())
+  );
 }
 
 function safeError(error) {
-  return error?.message || error?.error_description || String(error || "Unknown error");
+  return error?.message ||
+         error?.error_description ||
+         String(error || "Unknown error");
 }
 
 function openModal(id) {
@@ -314,7 +372,9 @@ function openModal(id) {
 function closeModal(id) {
   const modal = $(id);
   if (!modal) return;
+
   modal.classList.remove("active");
+
   if (!document.querySelector(".modal-overlay.active")) {
     document.body.classList.remove("modal-open");
   }
@@ -326,24 +386,41 @@ function openLogin() {
   openModal("loginModal");
 }
 
-function closeLogin() { closeModal("loginModal"); }
-function closeAdmin() { closeModal("adminModal"); }
-function closeAppDetails() { closeModal("appModal"); }
+function closeLogin() {
+  closeModal("loginModal");
+}
 
-function navigate(page) {
-  if (!["home", "apps"].includes(page)) page = "home";
-  document.querySelectorAll(".page").forEach(section => section.classList.remove("active"));
-  $("page-" + page).classList.add("active");
-  document.querySelectorAll("[data-page]").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === page);
+function closeAdmin() {
+  closeModal("adminModal");
+}
+
+function closeAppDetails() {
+  closeModal("appModal");
+}
+
+/* ADMIN.HTML ALWAYS OPENS APPS PAGE */
+function navigate(page = "apps") {
+  document.querySelectorAll(".page").forEach(section => {
+    section.classList.remove("active");
   });
+
+  const appsPage = $("page-apps");
+  if (appsPage) appsPage.classList.add("active");
+
+  document.querySelectorAll("[data-page]").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === "apps");
+  });
+
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 async function initializeAuth() {
   const { data, error } = await supabaseClient.auth.getSession();
+
   if (error) throw error;
+
   currentUser = data.session?.user || null;
+
   supabaseClient.auth.onAuthStateChange((_event, session) => {
     currentUser = session?.user || null;
   });
@@ -351,6 +428,7 @@ async function initializeAuth() {
 
 async function handleLogin(event) {
   event.preventDefault();
+
   const email = $("loginEmail").value.trim().toLowerCase();
   const password = $("loginPassword").value;
 
@@ -364,17 +442,23 @@ async function handleLogin(event) {
   button.textContent = "PLEASE WAIT...";
 
   try {
-    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({ email, password });
+
     if (error) throw error;
+
     if (!isAllowedUser(data.user)) {
       await supabaseClient.auth.signOut();
       throw new Error("This account is not authorized.");
     }
+
     currentUser = data.user;
     closeLogin();
     await openAdmin();
+
   } catch (error) {
     showMessage("loginMessage", safeError(error), "error");
+
   } finally {
     button.disabled = false;
     button.textContent = "LOGIN";
@@ -383,10 +467,12 @@ async function handleLogin(event) {
 
 async function handleLogout() {
   const { error } = await supabaseClient.auth.signOut();
+
   if (error) {
     showMessage("adminMessage", safeError(error), "error");
     return;
   }
+
   currentUser = null;
   closeAdmin();
 }
@@ -396,6 +482,7 @@ async function openAdmin() {
     openLogin();
     return;
   }
+
   $("adminEmail").textContent = currentUser.email;
   resetAppForm();
   openModal("adminModal");
@@ -403,30 +490,61 @@ async function openAdmin() {
 }
 
 function getAppIcon(app) {
-  const raw = app?.icon_url || app?.image_url || app?.icon_path || app?.icon || app?.image || "";
+  const raw =
+    app?.icon_url ||
+    app?.image_url ||
+    app?.icon_path ||
+    app?.icon ||
+    app?.image ||
+    "";
+
   if (!raw) return PLACEHOLDER_ICON;
-  if (/^https?:\/\//i.test(raw) || raw.startsWith("data:image/")) return raw;
-  const cleanPath = String(raw).replace(/^\/+/, "").replace(/^app-icons\//, "");
-  const { data } = supabaseClient.storage.from(ICON_BUCKET).getPublicUrl(cleanPath);
+
+  if (
+    /^https?:\/\//i.test(raw) ||
+    raw.startsWith("data:image/")
+  ) return raw;
+
+  const cleanPath = String(raw)
+    .replace(/^\/+/, "")
+    .replace(/^app-icons\//, "");
+
+  const { data } = supabaseClient.storage
+    .from(ICON_BUCKET)
+    .getPublicUrl(cleanPath);
+
   return data?.publicUrl || PLACEHOLDER_ICON;
 }
 
 function getAppDownload(app) {
-  return app?.download_url || app?.apk_url || app?.file_url || "";
+  return app?.download_url ||
+         app?.apk_url ||
+         app?.file_url ||
+         "";
 }
 
 async function loadApps() {
-  $("appsGrid").innerHTML = '<div class="empty-state">Loading applications...</div>';
+  $("appsGrid").innerHTML =
+    '<div class="empty-state">Loading applications...</div>';
+
   try {
-    const { data, error } = await supabaseClient.from(APP_TABLE).select("*").order("created_at", { ascending: false });
+    const { data, error } = await supabaseClient
+      .from(APP_TABLE)
+      .select("*")
+      .order("created_at", { ascending: false });
+
     if (error) throw error;
+
     apps = data || [];
     renderApps();
-    renderFeaturedApps();
+
   } catch (error) {
     console.error("Load apps:", error);
-    $("appsGrid").innerHTML = '<div class="empty-state">Unable to load applications: ' + safeError(error) + '</div>';
-    $("featuredApps").innerHTML = '<div class="empty-state">Unable to load featured apps.</div>';
+
+    $("appsGrid").innerHTML =
+      '<div class="empty-state">Unable to load applications: ' +
+      safeError(error) + '</div>';
+
     $("appsStatus").textContent = safeError(error);
   }
 }
@@ -440,7 +558,11 @@ function createAppCard(app) {
   image.className = "app-icon";
   image.src = getAppIcon(app);
   image.alt = app.title || "App icon";
-  image.onerror = () => { image.onerror = null; image.src = PLACEHOLDER_ICON; };
+
+  image.onerror = () => {
+    image.onerror = null;
+    image.src = PLACEHOLDER_ICON;
+  };
 
   const title = document.createElement("h3");
   title.textContent = app.title || "Untitled App";
@@ -451,72 +573,85 @@ function createAppCard(app) {
 
   const description = document.createElement("p");
   description.className = "card-description";
-  description.textContent = app.description || "Explore this application.";
+  description.textContent =
+    app.description || "Explore this application.";
 
   const details = document.createElement("span");
   details.className = "card-details";
   details.textContent = "VIEW DETAILS →";
 
   card.append(image, title, category, description, details);
-  card.addEventListener("click", () => openAppDetails(app.id));
+
+  card.addEventListener("click", () => {
+    openAppDetails(app.id);
+  });
+
   return card;
 }
 
 function renderApps(list = apps) {
   const grid = $("appsGrid");
   grid.innerHTML = "";
+
   if (!list.length) {
-    grid.innerHTML = '<div class="empty-state">No applications found.</div>';
+    grid.innerHTML =
+      '<div class="empty-state">No applications found.</div>';
     $("appsStatus").textContent = "";
     return;
   }
-  list.forEach(app => grid.appendChild(createAppCard(app)));
-  $("appsStatus").textContent = list.length + " application(s) found.";
-}
 
-function renderFeaturedApps() {
-  const grid = $("featuredApps");
-  grid.innerHTML = "";
-  const featured = apps.slice(0, 4);
-  if (!featured.length) {
-    grid.innerHTML = '<div class="empty-state">No applications available yet.</div>';
-    return;
-  }
-  featured.forEach(app => grid.appendChild(createAppCard(app)));
+  list.forEach(app => {
+    grid.appendChild(createAppCard(app));
+  });
+
+  $("appsStatus").textContent =
+    list.length + " application(s) found.";
 }
 
 function searchApps() {
   const query = $("appSearch").value.trim().toLowerCase();
+
   const filtered = apps.filter(app =>
     (app.title || "").toLowerCase().includes(query) ||
     (app.category || "").toLowerCase().includes(query) ||
     (app.description || "").toLowerCase().includes(query)
   );
+
   renderApps(filtered);
 }
 
 function openAppDetails(id) {
   const app = apps.find(item => String(item.id) === String(id));
   if (!app) return;
+
   const icon = $("detailIcon");
-  icon.onerror = () => { icon.onerror = null; icon.src = PLACEHOLDER_ICON; };
+
+  icon.onerror = () => {
+    icon.onerror = null;
+    icon.src = PLACEHOLDER_ICON;
+  };
+
   icon.src = getAppIcon(app);
+
   $("detailTitle").textContent = app.title || "Untitled App";
   $("detailCategory").textContent = app.category || "Other";
-  $("detailDescription").textContent = app.description || "No description available.";
+  $("detailDescription").textContent =
+    app.description || "No description available.";
   $("detailVersion").textContent = app.version || "—";
-  $("detailSize").textContent = app.file_size ? formatFileSize(Number(app.file_size)) : "—";
+  $("detailSize").textContent =
+    app.file_size ? formatFileSize(Number(app.file_size)) : "—";
   $("detailDate").textContent = formatDate(app.created_at);
 
   const download = $("downloadButton");
   const url = getAppDownload(app);
+
   download.href = url || "#";
   download.style.opacity = url ? "1" : ".5";
   download.style.pointerEvents = url ? "auto" : "none";
+
   openModal("appModal");
 }
-
-/* UPLOAD PROGRESS */
+  /* UPLOAD PROGRESS */
 function resetUploadProgress() {
   $("uploadBox").style.display = "none";
   $("uploadStatus").textContent = "Preparing upload...";
@@ -529,13 +664,18 @@ function resetUploadProgress() {
 }
 
 function updateUploadProgress(uploaded, total, startTime, destination) {
-  const percent = total > 0 ? Math.min(100, Math.round(uploaded / total * 100)) : 0;
+  const percent = total > 0
+    ? Math.min(100, Math.round(uploaded / total * 100))
+    : 0;
+
   const seconds = Math.max((Date.now() - startTime) / 1000, 0.1);
   const speed = uploaded / seconds / 1024 / 1024;
+
   $("uploadBox").style.display = "block";
   $("uploadPercent").textContent = percent + "%";
   $("uploadFill").style.width = percent + "%";
-  $("uploadMB").textContent = formatFileSize(uploaded) + " / " + formatFileSize(total);
+  $("uploadMB").textContent =
+    formatFileSize(uploaded) + " / " + formatFileSize(total);
   $("uploadSpeed").textContent = speed.toFixed(2) + " MB/s";
   $("uploadDestination").textContent = "Uploading to: " + destination;
 }
@@ -548,15 +688,24 @@ function makeFileName(file) {
 /* SUPABASE TUS APK UPLOAD */
 async function uploadFile(file, bucket, path) {
   if (!file) return null;
-  if (!window.tus || !window.tus.Upload) throw new Error("TUS upload library did not load. Refresh the page.");
 
-  const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+  if (!window.tus || !window.tus.Upload) {
+    throw new Error("TUS upload library did not load. Refresh the page.");
+  }
+
+  const { data: sessionData, error: sessionError } =
+    await supabaseClient.auth.getSession();
+
   if (sessionError) throw sessionError;
 
   const token = sessionData.session?.access_token;
-  if (!token) throw new Error("Login session expired. Please login again.");
+
+  if (!token) {
+    throw new Error("Login session expired. Please login again.");
+  }
 
   const endpoint = SUPABASE_URL + "/storage/v1/upload/resumable";
+
   return new Promise((resolve, reject) => {
     let settled = false;
     uploadCancelled = false;
@@ -581,16 +730,29 @@ async function uploadFile(file, bucket, path) {
       metadata: {
         bucketName: bucket,
         objectName: path,
-        contentType: file.type || "application/vnd.android.package-archive",
+        contentType: file.type ||
+          "application/vnd.android.package-archive",
         cacheControl: "3600"
       },
       chunkSize: 6 * 1024 * 1024,
+
       onError(error) {
-        finishError(uploadCancelled ? new Error("UPLOAD_CANCELLED") : new Error("Supabase upload failed: " + safeError(error)));
+        finishError(
+          uploadCancelled
+            ? new Error("UPLOAD_CANCELLED")
+            : new Error("Supabase upload failed: " + safeError(error))
+        );
       },
+
       onProgress(bytesUploaded, bytesTotal) {
-        updateUploadProgress(bytesUploaded, bytesTotal, startTime, "Supabase Storage");
+        updateUploadProgress(
+          bytesUploaded,
+          bytesTotal,
+          startTime,
+          "Supabase Storage"
+        );
       },
+
       onSuccess() {
         if (settled) return;
         settled = true;
@@ -603,39 +765,62 @@ async function uploadFile(file, bucket, path) {
     activeUpload = upload;
     activeUploadType = "tus";
 
-    upload.findPreviousUploads().then(previousUploads => {
-      if (uploadCancelled) {
-        finishError(new Error("UPLOAD_CANCELLED"));
-        return;
-      }
-      if (previousUploads && previousUploads.length > 0) upload.resumeFromPreviousUpload(previousUploads[0]);
-      upload.start();
-    }).catch(error => {
-      finishError(new Error("Could not start upload: " + safeError(error)));
-    });
+    upload.findPreviousUploads()
+      .then(previousUploads => {
+        if (uploadCancelled) {
+          finishError(new Error("UPLOAD_CANCELLED"));
+          return;
+        }
+
+        if (previousUploads && previousUploads.length > 0) {
+          upload.resumeFromPreviousUpload(previousUploads[0]);
+        }
+
+        upload.start();
+      })
+      .catch(error => {
+        finishError(
+          new Error("Could not start upload: " + safeError(error))
+        );
+      });
   });
 }
 
 /* ICON UPLOAD */
 async function uploadIcon(file) {
   if (!file) return null;
-  if (!file.type || !file.type.startsWith("image/")) throw new Error("Please select a valid image file.");
+
+  if (!file.type || !file.type.startsWith("image/")) {
+    throw new Error("Please select a valid image file.");
+  }
 
   const path = makeFileName(file);
+
   $("uploadBox").style.display = "block";
   $("uploadStatus").textContent = "Uploading app icon...";
-  $("uploadDestination").textContent = "Uploading to: Supabase Storage";
+  $("uploadDestination").textContent =
+    "Uploading to: Supabase Storage";
 
-  const { error } = await supabaseClient.storage.from(ICON_BUCKET).upload(path, file, {
-    cacheControl: "3600",
-    upsert: true,
-    contentType: file.type
-  });
+  const { error } = await supabaseClient.storage
+    .from(ICON_BUCKET)
+    .upload(path, file, {
+      cacheControl: "3600",
+      upsert: true,
+      contentType: file.type
+    });
 
-  if (error) throw new Error("Icon upload failed: " + safeError(error));
+  if (error) {
+    throw new Error("Icon upload failed: " + safeError(error));
+  }
 
-  const { data } = supabaseClient.storage.from(ICON_BUCKET).getPublicUrl(path);
-  if (!data?.publicUrl) throw new Error("Could not create public icon URL. Check app-icons bucket.");
+  const { data } = supabaseClient.storage
+    .from(ICON_BUCKET)
+    .getPublicUrl(path);
+
+  if (!data?.publicUrl) {
+    throw new Error("Could not create public icon URL. Check app-icons bucket.");
+  }
+
   return data.publicUrl;
 }
 
@@ -643,41 +828,68 @@ async function uploadIcon(file) {
 function uploadToGitHubWorker(file) {
   return new Promise((resolve, reject) => {
     uploadCancelled = false;
+
     const startTime = Date.now();
     const xhr = new XMLHttpRequest();
 
-    const endpoint = GITHUB_WORKER_URL + "/upload?filename=" + encodeURIComponent(file.name);
+    const endpoint =
+      GITHUB_WORKER_URL +
+      "/upload?filename=" +
+      encodeURIComponent(file.name);
+
     xhr.open("POST", endpoint, true);
     xhr.setRequestHeader("Content-Type", "application/octet-stream");
 
     xhr.upload.onprogress = event => {
       if (event.lengthComputable) {
-        updateUploadProgress(event.loaded, event.total, startTime, "GitHub Releases");
+        updateUploadProgress(
+          event.loaded,
+          event.total,
+          startTime,
+          "GitHub Releases"
+        );
       }
     };
 
     xhr.onload = () => {
       activeUpload = null;
       activeUploadType = "";
+
       let response;
+
       try {
         response = JSON.parse(xhr.responseText || "{}");
       } catch {
-        reject(new Error("GitHub Worker returned invalid response. HTTP " + xhr.status));
+        reject(
+          new Error("GitHub Worker returned invalid response. HTTP " + xhr.status)
+        );
         return;
       }
 
-      if (xhr.status >= 200 && xhr.status < 300 && response.success === true && response.download_url) {
+      if (
+        xhr.status >= 200 &&
+        xhr.status < 300 &&
+        response.success === true &&
+        response.download_url
+      ) {
         resolve(response.download_url);
       } else {
-        reject(new Error(response.error || response.message || "GitHub upload failed. HTTP " + xhr.status));
+        reject(
+          new Error(
+            response.error ||
+            response.message ||
+            "GitHub upload failed. HTTP " + xhr.status
+          )
+        );
       }
     };
 
     xhr.onerror = () => {
       activeUpload = null;
       activeUploadType = "";
-      reject(new Error("Network/CORS error. Check GitHub Worker URL and Worker settings."));
+      reject(
+        new Error("Network/CORS error. Check GitHub Worker URL and Worker settings.")
+      );
     };
 
     xhr.onabort = () => {
@@ -693,6 +905,7 @@ function uploadToGitHubWorker(file) {
     };
 
     xhr.timeout = 15 * 60 * 1000;
+
     activeUpload = xhr;
     activeUploadType = "xhr";
     xhr.send(file);
@@ -702,23 +915,38 @@ function uploadToGitHubWorker(file) {
 /* CHOOSE APK DESTINATION */
 async function uploadAPK(file) {
   if (!file) return null;
-  if (file.size > MAX_APK_SIZE) throw new Error("APK maximum size is 100 MB.");
+
+  if (file.size > MAX_APK_SIZE) {
+    throw new Error("APK maximum size is 100 MB.");
+  }
 
   if (file.size <= SUPABASE_MAX_SIZE) {
     const path = makeFileName(file);
+
     $("uploadStatus").textContent = "Uploading APK to Supabase...";
-    $("uploadDestination").textContent = "Uploading to: Supabase Storage";
+    $("uploadDestination").textContent =
+      "Uploading to: Supabase Storage";
     $("uploadBox").style.display = "block";
 
     await uploadFile(file, APK_BUCKET, path);
-    const { data } = supabaseClient.storage.from(APK_BUCKET).getPublicUrl(path);
-    if (!data?.publicUrl) throw new Error("Could not create APK download URL.");
+
+    const { data } = supabaseClient.storage
+      .from(APK_BUCKET)
+      .getPublicUrl(path);
+
+    if (!data?.publicUrl) {
+      throw new Error("Could not create APK download URL.");
+    }
+
     return data.publicUrl;
   }
 
-  $("uploadStatus").textContent = "Uploading APK to GitHub Releases...";
-  $("uploadDestination").textContent = "Uploading to: GitHub Releases";
+  $("uploadStatus").textContent =
+    "Uploading APK to GitHub Releases...";
+  $("uploadDestination").textContent =
+    "Uploading to: GitHub Releases";
   $("uploadBox").style.display = "block";
+
   return await uploadToGitHubWorker(file);
 }
 
@@ -734,8 +962,11 @@ function cancelUpload() {
   $("cancelUploadButton").disabled = true;
 
   try {
-    if (activeUploadType === "tus") activeUpload.abort(true);
-    else if (activeUploadType === "xhr") activeUpload.abort();
+    if (activeUploadType === "tus") {
+      activeUpload.abort(true);
+    } else if (activeUploadType === "xhr") {
+      activeUpload.abort();
+    }
   } catch (error) {
     console.error("Cancel upload:", error);
   }
@@ -746,10 +977,12 @@ function resetAppForm() {
   $("appForm").reset();
   $("editingAppId").value = "";
   currentEditApp = null;
+
   $("appFormHeading").textContent = "UPLOAD NEW APP";
   $("uploadButton").textContent = "UPLOAD APP";
   $("cancelEditButton").style.display = "none";
   $("appApk").required = true;
+
   showMessage("adminMessage", "");
   resetUploadProgress();
 }
@@ -781,10 +1014,12 @@ async function saveNewApp(event) {
     showMessage("adminMessage", "Please complete all required fields.", "error");
     return;
   }
+
   if (!wasEditing && !apkFile) {
     showMessage("adminMessage", "Please select an APK file.", "error");
     return;
   }
+
   if (apkFile && apkFile.size > MAX_APK_SIZE) {
     showMessage("adminMessage", "APK maximum size is 100 MB.", "error");
     return;
@@ -793,13 +1028,19 @@ async function saveNewApp(event) {
   const button = $("uploadButton");
   button.disabled = true;
   button.textContent = wasEditing ? "UPDATING..." : "UPLOADING...";
+
   $("cancelUploadButton").disabled = false;
   uploadCancelled = false;
   resetUploadProgress();
 
   try {
-    const oldApp = wasEditing ? apps.find(app => String(app.id) === String(editingId)) : null;
-    if (wasEditing && !oldApp) throw new Error("App not found. Refresh the page and try again.");
+    const oldApp = wasEditing
+      ? apps.find(app => String(app.id) === String(editingId))
+      : null;
+
+    if (wasEditing && !oldApp) {
+      throw new Error("App not found. Refresh the page and try again.");
+    }
 
     let iconUrl = oldApp ? getAppIcon(oldApp) : null;
     let downloadUrl = oldApp ? getAppDownload(oldApp) : null;
@@ -808,11 +1049,15 @@ async function saveNewApp(event) {
     if (iconFile) {
       $("uploadBox").style.display = "block";
       $("uploadStatus").textContent = "Uploading app icon...";
-      $("uploadDestination").textContent = "Uploading to: Supabase Storage";
+      $("uploadDestination").textContent =
+        "Uploading to: Supabase Storage";
+
       iconUrl = await uploadIcon(iconFile);
     }
 
-    if (uploadCancelled) throw new Error("UPLOAD_CANCELLED");
+    if (uploadCancelled) {
+      throw new Error("UPLOAD_CANCELLED");
+    }
 
     if (apkFile) {
       $("uploadBox").style.display = "block";
@@ -820,8 +1065,13 @@ async function saveNewApp(event) {
       fileSize = apkFile.size;
     }
 
-    if (uploadCancelled) throw new Error("UPLOAD_CANCELLED");
-    if (!downloadUrl) throw new Error("APK download URL is missing.");
+    if (uploadCancelled) {
+      throw new Error("UPLOAD_CANCELLED");
+    }
+
+    if (!downloadUrl) {
+      throw new Error("APK download URL is missing.");
+    }
 
     const appData = {
       title,
@@ -834,30 +1084,50 @@ async function saveNewApp(event) {
     };
 
     $("uploadStatus").textContent = "Saving app details...";
+
     let result;
 
     if (wasEditing) {
-      result = await supabaseClient.from(APP_TABLE).update(appData).eq("id", editingId);
+      result = await supabaseClient
+        .from(APP_TABLE)
+        .update(appData)
+        .eq("id", editingId);
     } else {
-      result = await supabaseClient.from(APP_TABLE).insert([appData]);
+      result = await supabaseClient
+        .from(APP_TABLE)
+        .insert([appData]);
     }
 
     if (result.error) {
-      throw new Error("File uploaded, but database save failed: " + safeError(result.error));
+      throw new Error(
+        "File uploaded, but database save failed: " +
+        safeError(result.error)
+      );
     }
 
     $("uploadStatus").textContent = "Completed";
     $("uploadPercent").textContent = "100%";
     $("uploadFill").style.width = "100%";
 
-    showMessage("adminMessage", wasEditing ? "App updated successfully!" : "App uploaded successfully!", "success");
+    showMessage(
+      "adminMessage",
+      wasEditing ? "App updated successfully!" : "App uploaded successfully!",
+      "success"
+    );
+
     await loadApps();
     await renderAdminApps();
     resetAppForm();
-    showMessage("adminMessage", wasEditing ? "App updated successfully!" : "App uploaded successfully!", "success");
+
+    showMessage(
+      "adminMessage",
+      wasEditing ? "App updated successfully!" : "App uploaded successfully!",
+      "success"
+    );
 
   } catch (error) {
     console.error("Save app error:", error);
+
     if (error.message === "UPLOAD_CANCELLED") {
       showMessage("adminMessage", "Upload cancelled.", "error");
       $("uploadStatus").textContent = "Cancelled";
@@ -865,12 +1135,16 @@ async function saveNewApp(event) {
       showMessage("adminMessage", safeError(error), "error");
       $("uploadStatus").textContent = "Upload failed";
     }
+
   } finally {
     activeUpload = null;
     activeUploadType = "";
     uploadCancelled = false;
+
     button.disabled = false;
-    button.textContent = $("editingAppId").value ? "UPDATE APP" : "UPLOAD APP";
+    button.textContent =
+      $("editingAppId").value ? "UPDATE APP" : "UPLOAD APP";
+
     $("cancelUploadButton").disabled = false;
   }
 }
@@ -878,19 +1152,25 @@ async function saveNewApp(event) {
 /* ADMIN APP LIST */
 async function renderAdminApps() {
   const list = $("adminAppsList");
-  list.innerHTML = '<div class="empty-state">Loading applications...</div>';
+
+  list.innerHTML =
+    '<div class="empty-state">Loading applications...</div>';
 
   try {
-    const { data, error } = await supabaseClient.from(APP_TABLE).select("*").order("created_at", { ascending: false });
+    const { data, error } = await supabaseClient
+      .from(APP_TABLE)
+      .select("*")
+      .order("created_at", { ascending: false });
+
     if (error) throw error;
 
     apps = data || [];
     renderApps();
-    renderFeaturedApps();
     list.innerHTML = "";
 
     if (!apps.length) {
-      list.innerHTML = '<div class="empty-state">No applications uploaded yet.</div>';
+      list.innerHTML =
+        '<div class="empty-state">No applications uploaded yet.</div>';
       return;
     }
 
@@ -902,7 +1182,11 @@ async function renderAdminApps() {
       img.className = "admin-app-icon";
       img.src = getAppIcon(app);
       img.alt = "";
-      img.onerror = () => { img.onerror = null; img.src = PLACEHOLDER_ICON; };
+
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = PLACEHOLDER_ICON;
+      };
 
       const info = document.createElement("div");
       info.className = "admin-app-info";
@@ -911,7 +1195,11 @@ async function renderAdminApps() {
       name.textContent = app.title || "Untitled App";
 
       const details = document.createElement("small");
-      details.textContent = (app.category || "Other") + " • Version " + (app.version || "—");
+      details.textContent =
+        (app.category || "Other") +
+        " • Version " +
+        (app.version || "—");
+
       info.append(name, details);
 
       const actions = document.createElement("div");
@@ -924,19 +1212,25 @@ async function renderAdminApps() {
 
       editButton.addEventListener("click", () => {
         const appId = app.id;
+
         if (!appId) {
           alert("App ID not found!");
           console.error("Application data:", app);
           return;
         }
-        window.location.href = "./edit.html?id=" + encodeURIComponent(appId);
+
+        window.location.href =
+          "./edit.html?id=" + encodeURIComponent(appId);
       });
 
       const deleteButton = document.createElement("button");
       deleteButton.type = "button";
       deleteButton.className = "admin-action delete";
       deleteButton.textContent = "DELETE";
-      deleteButton.addEventListener("click", () => deleteApp(app.id));
+
+      deleteButton.addEventListener("click", () => {
+        deleteApp(app.id);
+      });
 
       actions.append(editButton, deleteButton);
       item.append(img, info, actions);
@@ -945,40 +1239,12 @@ async function renderAdminApps() {
 
   } catch (error) {
     console.error("Admin list error:", error);
-    list.innerHTML = '<div class="empty-state">Unable to load admin applications: ' + safeError(error) + '</div>';
+
+    list.innerHTML =
+      '<div class="empty-state">Unable to load admin applications: ' +
+      safeError(error) +
+      '</div>';
   }
-}
-
-/* OLD INLINE EDIT FUNCTION - NOT USED */
-function editApp(id) {
-  if (!currentUser || !isAllowedUser(currentUser)) return;
-  const app = apps.find(item => String(item.id) === String(id));
-
-  if (!app) {
-    showMessage("adminMessage", "App not found.", "error");
-    return;
-  }
-
-  currentEditApp = app;
-  $("editingAppId").value = app.id;
-  $("appTitle").value = app.title || "";
-  $("appCategory").value = app.category || "";
-  $("appVersion").value = app.version || "";
-  $("appDescription").value = app.description || "";
-  $("appIcon").value = "";
-  $("appApk").value = "";
-  $("appApk").required = false;
-  $("appFormHeading").textContent = "EDIT APPLICATION";
-  $("uploadButton").textContent = "UPDATE APP";
-  $("cancelEditButton").style.display = "block";
-
-  showMessage("adminMessage", "Editing: " + (app.title || "App") + ". Select a new APK or icon only if you want to replace it.", "success");
-  resetUploadProgress();
-  $("appFormHeading").scrollIntoView({ behavior: "smooth", block: "center" });
-}
-
-function cancelEdit() {
-  resetAppForm();
 }
 
 /* DELETE APP */
@@ -991,15 +1257,25 @@ async function deleteApp(id) {
   const app = apps.find(item => String(item.id) === String(id));
   if (!app) return;
 
-  const confirmed = confirm('Delete "' + (app.title || "this app") + '" permanently?');
+  const confirmed = confirm(
+    'Delete "' + (app.title || "this app") + '" permanently?'
+  );
+
   if (!confirmed) return;
 
   try {
-    const { error } = await supabaseClient.from(APP_TABLE).delete().eq("id", id);
+    const { error } = await supabaseClient
+      .from(APP_TABLE)
+      .delete()
+      .eq("id", id);
+
     if (error) throw error;
+
     showMessage("adminMessage", "App deleted successfully.", "success");
+
     await loadApps();
     await renderAdminApps();
+
   } catch (error) {
     showMessage("adminMessage", safeError(error), "error");
   }
@@ -1007,34 +1283,39 @@ async function deleteApp(id) {
 
 /* BUTTON EVENTS */
 document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => navigate(button.dataset.page));
+  button.addEventListener("click", () => navigate("apps"));
 });
 
-$("exploreButton").addEventListener("click", () => navigate("apps"));
-$("viewAllApps").addEventListener("click", () => navigate("apps"));
-
-/* LOGO DOUBLE CLICK FOR ADMIN */
+/* LOGO DOUBLE CLICK: ADMIN LOGIN
+   SINGLE CLICK: HOME.HTML */
 let logoTapTimer = null;
 let lastLogoTap = 0;
 
 $("logo").addEventListener("click", event => {
   event.preventDefault();
+
   const now = Date.now();
 
   if (now - lastLogoTap < 450) {
     clearTimeout(logoTapTimer);
     logoTapTimer = null;
     lastLogoTap = 0;
-    if (currentUser && isAllowedUser(currentUser)) openAdmin();
-    else openLogin();
+
+    if (currentUser && isAllowedUser(currentUser)) {
+      openAdmin();
+    } else {
+      openLogin();
+    }
+
     return;
   }
 
   lastLogoTap = now;
   clearTimeout(logoTapTimer);
+
   logoTapTimer = setTimeout(() => {
     lastLogoTap = 0;
-    navigate("home");
+    window.location.href = "./home.html";
   }, 450);
 });
 
@@ -1049,13 +1330,16 @@ $("closeAdminModal").addEventListener("click", closeAdmin);
 $("closeAppModal").addEventListener("click", closeAppDetails);
 $("logoutButton").addEventListener("click", handleLogout);
 $("cancelUploadButton").addEventListener("click", cancelUpload);
-$("cancelEditButton").addEventListener("click", cancelEdit);
+$("cancelEditButton").addEventListener("click", resetAppForm);
 
 /* MODAL BACKGROUND CLICK */
 ["loginModal", "adminModal", "appModal"].forEach(id => {
   const modal = $(id);
+
   modal.addEventListener("click", event => {
-    if (event.target === modal) closeModal(id);
+    if (event.target === modal) {
+      closeModal(id);
+    }
   });
 });
 
@@ -1071,7 +1355,9 @@ document.addEventListener("keydown", event => {
 /* INITIALIZE WEBSITE */
 async function initializeWebsite() {
   $("currentYear").textContent = new Date().getFullYear();
+
   resetUploadProgress();
+  navigate("apps");
 
   try {
     await initializeAuth();
@@ -1080,7 +1366,17 @@ async function initializeWebsite() {
   }
 
   await loadApps();
-  navigate("home");
+
+  /* Open admin login when URL has ?openCreator=1 */
+  const params = new URLSearchParams(window.location.search);
+
+  if (params.get("openCreator") === "1") {
+    if (currentUser && isAllowedUser(currentUser)) {
+      await openAdmin();
+    } else {
+      openLogin();
+    }
+  }
 }
 
 initializeWebsite();
