@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -46,9 +47,7 @@ nav{
   touch-action:manipulation;
 }
 .brand-dot{
-  width:9px;
-  height:9px;
-  border-radius:50%;
+  width:9px;height:9px;border-radius:50%;
   background:var(--gold);
   box-shadow:0 0 15px var(--gold);
 }
@@ -87,9 +86,7 @@ nav{
   margin:0;
 }
 .hero h1 span{
-  display:block;
-  color:var(--gold);
-  font-style:italic;
+  display:block;color:var(--gold);font-style:italic;
 }
 .hero p{
   max-width:520px;
@@ -99,8 +96,7 @@ nav{
   font-size:15px;
 }
 .gold-line{
-  width:75px;
-  height:1px;
+  width:75px;height:1px;
   background:var(--gold);
   margin:32px auto;
 }
@@ -181,8 +177,7 @@ nav{
   transform:translateY(-2px);
 }
 .app-icon{
-  width:47px;
-  height:47px;
+  width:47px;height:47px;
   flex-shrink:0;
   object-fit:cover;
   border-radius:11px;
@@ -190,8 +185,7 @@ nav{
   border:1px solid #54452b;
 }
 .app-icon-placeholder{
-  width:47px;
-  height:47px;
+  width:47px;height:47px;
   flex-shrink:0;
   display:grid;
   place-items:center;
@@ -260,8 +254,7 @@ nav{
   cursor:pointer;
 }
 .detail-icon{
-  width:82px;
-  height:82px;
+  width:82px;height:82px;
   object-fit:cover;
   border-radius:18px;
   margin:25px 0 12px;
@@ -320,9 +313,7 @@ nav{
   user-select:none;
   -webkit-user-select:none;
 }
-.download:hover,.download:active{
-  background:var(--gold2);
-}
+.download:hover,.download:active{background:var(--gold2)}
 .unavailable{
   color:#a99a7b;
   font-size:12px;
@@ -350,10 +341,7 @@ nav{
     gap:8px;
   }
   .app-item{padding:9px;gap:9px}
-  .app-icon,.app-icon-placeholder{
-    width:40px;
-    height:40px;
-  }
+  .app-icon,.app-icon-placeholder{width:40px;height:40px}
   .app-name{font-size:12px}
   .app-category{font-size:10px}
   .modal{padding:19px}
@@ -370,8 +358,8 @@ nav{
   </div>
 
   <div class="nav-links">
-    <a href="#home" id="homeTab" class="active">Home</a>
-    <a href="#apps" id="appsTab">Apps</a>
+    <a href="./home.html" id="homeTab" class="active">Home</a>
+    <a href="./admin.html#apps" id="appsTab">Apps</a>
   </div>
 </nav>
 
@@ -381,7 +369,7 @@ nav{
     <h1>Discover the Art<span>of Innovation.</span></h1>
     <p>Explore a collection of applications, games and digital experiences. Discover something exceptional.</p>
     <div class="gold-line"></div>
-    <a href="#apps" class="explore">EXPLORE APPS →</a>
+    <a href="./admin.html#apps" class="explore">EXPLORE APPS →</a>
   </div>
 </section>
 
@@ -460,9 +448,7 @@ let allApps = [];
 
 $("year").textContent = new Date().getFullYear();
 
-/* ==================================
-   BY NIDHIN DOUBLE TAP / DOUBLE CLICK
-   ================================== */
+/* DOUBLE TAP ADMIN ACCESS */
 
 let lastBrandTap = 0;
 let brandTapTimer = null;
@@ -485,7 +471,6 @@ $("brand").addEventListener("click", event => {
   }
 
   lastBrandTap = now;
-
   clearTimeout(brandTapTimer);
 
   brandTapTimer = setTimeout(() => {
@@ -746,7 +731,6 @@ function showPage(){
 }
 
 $("search").addEventListener("input",renderApps);
-
 window.addEventListener("hashchange",showPage);
 
 showPage();
