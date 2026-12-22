@@ -555,7 +555,6 @@ type="password" autocomplete="current-password" required>
 </form>
 </section>
 </div>
-
 <!-- ADMIN MODAL -->
 <div class="modal-backdrop" id="adminModal">
 <section class="modal" role="dialog" aria-modal="true">
@@ -692,8 +691,9 @@ data-close="adminModal">Close panel</button>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-  (() => {
+(() => {
 "use strict";
 
 // SUPABASE CONFIG
@@ -1071,11 +1071,13 @@ loadingApps=false;
 $("search").addEventListener("input",renderApps);
 $("categoryFilter").addEventListener("change",renderApps);
 
-// CREATOR ACCESS CHECK
+// CREATOR ACCESS CHECK — FIXED FOR USER_ID RLS
 async function checkCreatorAccess(session){
-if(!session?.user?.email)return false;
+if(!session?.user?.id||!session?.user?.email){
+return false;
+}
 
-const email=session.user.email.toLowerCase();
+const email=session.user.email.trim().toLowerCase();
 
 if(!CREATOR_EMAILS.includes(email)){
 return false;
@@ -1083,9 +1085,8 @@ return false;
 
 const {data,error}=await client
 .from("creator_access")
-.select("email")
+.select("user_id")
 .eq("user_id",session.user.id)
-.eq("email",email)
 .maybeSingle();
 
 if(error){
@@ -1095,8 +1096,7 @@ return false;
 
 return !!data;
 }
-
-// LOGIN
+  // LOGIN
 $("loginForm").addEventListener("submit",async e=>{
 e.preventDefault();
 
@@ -1128,7 +1128,7 @@ const allowed=await checkCreatorAccess(data.session);
 
 if(!allowed){
 await client.auth.signOut();
-throw new Error("Creator access not found. Check creator_access table and SELECT permission.");
+throw new Error("Creator access not found. Check creator_access user_id and SELECT permission.");
 }
 
 creatorSession=data.session;
@@ -1187,6 +1187,8 @@ const allowed=await checkCreatorAccess(data.session);
 
 if(allowed){
 creatorSession=data.session;
+}else{
+await client.auth.signOut();
 }
 }
 }catch(error){
@@ -1195,7 +1197,8 @@ console.error("Session restore failed:",error);
 
 await loadApps();
 }
-    // APK UPLOAD TO SUPABASE
+
+// APK UPLOAD TO SUPABASE
 function uploadToSupabase(file,path,onProgress){
 return new Promise((resolve,reject)=>{
 const xhr=new XMLHttpRequest();
@@ -1447,8 +1450,7 @@ if(error){
 console.warn("Storage cleanup failed:",error.message);
 }
 }
-
-// ADMIN APP LIST
+  // ADMIN APP LIST
 function renderAdminList(){
 const list=$("adminList");
 
@@ -1655,7 +1657,8 @@ saveButton.disabled=false;
 hideUploadProgress();
 }
 });
-    // WEBSITE LOGO PREVIEW
+
+// WEBSITE LOGO PREVIEW
 $("siteLogoFile").addEventListener("change",e=>{
 const file=e.target.files[0];
 
