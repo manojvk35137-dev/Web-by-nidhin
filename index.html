@@ -8,7 +8,6 @@
 <title>Apps by Nidhin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
-
 <style>
 :root{
   color-scheme:dark;
@@ -123,7 +122,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <button class="nav-link" data-page="apps">APPS</button>
  </nav>
 </header>
-
 <main>
 <section class="page active" id="page-home">
  <div class="hero">
@@ -144,7 +142,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
   </div>
  </section>
 </section>
-
 <section class="page" id="page-apps">
  <div class="apps-section">
   <div class="apps-top">
@@ -160,7 +157,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
  </div>
 </section>
 </main>
-
 <footer>© <span id="currentYear"></span> <strong>APPS BY NIDHIN</strong>. All rights reserved.</footer>
 
 <!-- APP DETAILS MODAL -->
@@ -241,9 +237,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </div>
 
 <script>
-/* =====================================
-   CONFIGURATION
-===================================== */
+/* CONFIGURATION */
 const SUPABASE_URL = "https://cxvwxfbktcirnroqdewz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_YCDzyGKOw7YTdQNw9Fyt3A_YvX4d5y4";
 const GITHUB_WORKER_URL = "https://apps-nidhin-release-upload.vvava4275.workers.dev";
@@ -252,7 +246,6 @@ const ALLOWED_EMAILS = [
   "manojvk35137@gmail.com",
   "zeriya61@gmail.com"
 ];
-
 const APP_TABLE = "apps";
 const ICON_BUCKET = "app-icons";
 const APK_BUCKET = "apk-files";
@@ -268,7 +261,6 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
-
 let currentUser = null;
 let apps = [];
 let activeUpload = null;
@@ -277,9 +269,7 @@ let uploadCancelled = false;
 let currentEditApp = null;
 let uploadStartedAt = 0;
 
-/* =====================================
-   HELPERS
-===================================== */
+/* HELPERS */
 const $ = id => document.getElementById(id);
 
 function showMessage(id, message, type = "") {
@@ -288,7 +278,6 @@ function showMessage(id, message, type = "") {
   element.textContent = message;
   element.className = "message " + type;
 }
-
 function formatFileSize(bytes) {
   if (!Number.isFinite(Number(bytes)) || Number(bytes) <= 0) return "—";
   const units = ["Bytes", "KB", "MB", "GB"];
@@ -304,7 +293,6 @@ function formatDate(value) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString();
 }
-
 function isAllowedUser(user) {
   return Boolean(
     user?.email &&
@@ -316,16 +304,13 @@ function safeError(error) {
   return error?.message || error?.error_description || String(error || "Unknown error");
 }
 
-/* =====================================
-   MODALS
-===================================== */
+/* MODALS */
 function openModal(id) {
   const modal = $(id);
   if (!modal) return;
   modal.classList.add("active");
   document.body.classList.add("modal-open");
 }
-
 function closeModal(id) {
   const modal = $(id);
   if (!modal) return;
@@ -346,9 +331,7 @@ function closeLogin() { closeModal("loginModal"); }
 function closeAdmin() { closeModal("adminModal"); }
 function closeAppDetails() { closeModal("appModal"); }
 
-/* =====================================
-   NAVIGATION
-===================================== */
+/* NAVIGATION */
 function navigate(page) {
   if (!["home", "apps"].includes(page)) page = "home";
 
@@ -361,13 +344,10 @@ function navigate(page) {
   document.querySelectorAll("[data-page]").forEach(button => {
     button.classList.toggle("active", button.dataset.page === page);
   });
-
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-/* =====================================
-   AUTHENTICATION
-===================================== */
+/* AUTHENTICATION */
 async function initializeAuth() {
   const { data, error } = await supabaseClient.auth.getSession();
   if (error) throw error;
@@ -381,7 +361,6 @@ async function initializeAuth() {
 
 async function handleLogin(event) {
   event.preventDefault();
-
   const email = $("loginEmail").value.trim().toLowerCase();
   const password = $("loginPassword").value;
 
@@ -401,7 +380,6 @@ async function handleLogin(event) {
     });
 
     if (error) throw error;
-
     if (!isAllowedUser(data.user)) {
       await supabaseClient.auth.signOut();
       throw new Error("This account is not authorized.");
@@ -421,7 +399,6 @@ async function handleLogin(event) {
 
 async function handleLogout() {
   const { error } = await supabaseClient.auth.signOut();
-
   if (error) {
     showMessage("adminMessage", safeError(error), "error");
     return;
@@ -443,9 +420,7 @@ async function openAdmin() {
   await renderAdminApps();
 }
 
-/* =====================================
-   ICON AND DOWNLOAD URLS
-===================================== */
+/* ICON AND DOWNLOAD URLS */
 function getAppIcon(app) {
   const raw = app?.icon_url || app?.image_url ||
     app?.icon_path || app?.icon || app?.image || "";
@@ -457,7 +432,6 @@ function getAppIcon(app) {
   }
 
   const cleanPath = String(raw).replace(/^\/+/, "").replace(/^app-icons\//, "");
-
   const { data } = supabaseClient.storage
     .from(ICON_BUCKET)
     .getPublicUrl(cleanPath);
@@ -469,13 +443,10 @@ function getAppDownload(app) {
   return app?.download_url || app?.apk_url || app?.file_url || "";
 }
 
-/* =====================================
-   LOAD APPS
-===================================== */
+/* LOAD APPS */
 async function loadApps() {
   $("appsGrid").innerHTML =
     '<div class="empty-state">Loading applications...</div>';
-
   try {
     const { data, error } = await supabaseClient
       .from(APP_TABLE)
@@ -494,7 +465,6 @@ async function loadApps() {
     $("appsGrid").innerHTML =
       '<div class="empty-state">Unable to load applications: ' +
       safeError(error) + '</div>';
-
     $("featuredApps").innerHTML =
       '<div class="empty-state">Unable to load featured apps.</div>';
 
@@ -502,14 +472,11 @@ async function loadApps() {
   }
 }
 
-/* =====================================
-   APP CARD
-===================================== */
+/* APP CARD */
 function createAppCard(app) {
   const card = document.createElement("button");
   card.type = "button";
   card.className = "app-card";
-
   const image = document.createElement("img");
   image.className = "app-icon";
   image.src = getAppIcon(app);
@@ -522,7 +489,6 @@ function createAppCard(app) {
   const category = document.createElement("p");
   category.className = "card-category";
   category.textContent = app.category || "Other";
-
   const description = document.createElement("p");
   description.className = "card-description";
   description.textContent = app.description || "Explore this application.";
@@ -537,9 +503,7 @@ function createAppCard(app) {
   return card;
 }
 
-/* =====================================
-   RENDER APPS
-===================================== */
+/* RENDER APPS */
 function renderApps(list = apps) {
   const grid = $("appsGrid");
   grid.innerHTML = "";
@@ -553,7 +517,6 @@ function renderApps(list = apps) {
   list.forEach(app => grid.appendChild(createAppCard(app)));
   $("appsStatus").textContent = list.length + " application(s) found.";
 }
-
 function renderFeaturedApps() {
   const grid = $("featuredApps");
   grid.innerHTML = "";
@@ -568,12 +531,9 @@ function renderFeaturedApps() {
   featured.forEach(app => grid.appendChild(createAppCard(app)));
 }
 
-/* =====================================
-   SEARCH
-===================================== */
+/* SEARCH */
 function searchApps() {
   const query = $("appSearch").value.trim().toLowerCase();
-
   const filtered = apps.filter(app =>
     (app.title || "").toLowerCase().includes(query) ||
     (app.category || "").toLowerCase().includes(query) ||
@@ -583,17 +543,13 @@ function searchApps() {
   renderApps(filtered);
 }
 
-/* =====================================
-   APP DETAILS
-===================================== */
+/* APP DETAILS */
 function openAppDetails(id) {
   const app = apps.find(item => String(item.id) === String(id));
   if (!app) return;
-
   const icon = $("detailIcon");
   icon.onerror = () => { icon.onerror = null; icon.src = PLACEHOLDER_ICON; };
   icon.src = getAppIcon(app);
-
   $("detailTitle").textContent = app.title || "Untitled App";
   $("detailCategory").textContent = app.category || "Other";
   $("detailDescription").textContent =
@@ -605,7 +561,6 @@ function openAppDetails(id) {
 
   const download = $("downloadButton");
   const url = getAppDownload(app);
-
   download.href = url || "#";
   download.style.opacity = url ? "1" : ".5";
   download.style.pointerEvents = url ? "auto" : "none";
@@ -614,9 +569,7 @@ function openAppDetails(id) {
 }
 </script>
 <script>
-/* =====================================
-   UPLOAD PROGRESS
-===================================== */
+/* UPLOAD PROGRESS */
 function resetUploadProgress() {
   $("uploadBox").style.display = "none";
   $("uploadStatus").textContent = "Preparing upload...";
@@ -627,14 +580,12 @@ function resetUploadProgress() {
   $("uploadDestination").textContent = "";
   $("cancelUploadButton").disabled = false;
 }
-
 function updateUploadProgress(uploaded, total, startTime, destination) {
   const percent = total > 0
     ? Math.min(100, Math.round(uploaded / total * 100)) : 0;
 
   const seconds = Math.max((Date.now() - startTime) / 1000, 0.1);
   const speed = uploaded / seconds / 1024 / 1024;
-
   $("uploadBox").style.display = "block";
   $("uploadPercent").textContent = percent + "%";
   $("uploadFill").style.width = percent + "%";
@@ -644,20 +595,15 @@ function updateUploadProgress(uploaded, total, startTime, destination) {
   $("uploadDestination").textContent = "Uploading to: " + destination;
 }
 
-/* =====================================
-   FILE NAME
-===================================== */
+/* FILE NAME */
 function makeFileName(file) {
   const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
   return Date.now() + "-" + cleanName;
 }
 
-/* =====================================
-   SUPABASE TUS APK UPLOAD
-===================================== */
+/* SUPABASE TUS APK UPLOAD */
 async function uploadFile(file, bucket, path) {
   if (!file) return null;
-
   if (!window.tus || !window.tus.Upload) {
     throw new Error("TUS upload library did not load. Refresh the page.");
   }
@@ -673,7 +619,6 @@ async function uploadFile(file, bucket, path) {
   }
 
   const endpoint = SUPABASE_URL + "/storage/v1/upload/resumable";
-
   return new Promise((resolve, reject) => {
     let settled = false;
     uploadCancelled = false;
@@ -686,7 +631,6 @@ async function uploadFile(file, bucket, path) {
       activeUploadType = "";
       reject(error);
     };
-
     const upload = new tus.Upload(file, {
       endpoint: endpoint,
       retryDelays: [0, 1000, 3000, 5000, 10000],
@@ -702,7 +646,6 @@ async function uploadFile(file, bucket, path) {
         cacheControl: "3600"
       },
       chunkSize: 6 * 1024 * 1024,
-
       onError(error) {
         finishError(
           uploadCancelled
@@ -716,7 +659,6 @@ async function uploadFile(file, bucket, path) {
           bytesUploaded, bytesTotal, startTime, "Supabase Storage"
         );
       },
-
       onSuccess() {
         if (settled) return;
         settled = true;
@@ -735,7 +677,6 @@ async function uploadFile(file, bucket, path) {
           finishError(new Error("UPLOAD_CANCELLED"));
           return;
         }
-
         if (previousUploads && previousUploads.length > 0) {
           upload.resumeFromPreviousUpload(previousUploads[0]);
         }
@@ -748,12 +689,9 @@ async function uploadFile(file, bucket, path) {
   });
 }
 
-/* =====================================
-   ICON UPLOAD
-===================================== */
+/* ICON UPLOAD */
 async function uploadIcon(file) {
   if (!file) return null;
-
   if (!file.type || !file.type.startsWith("image/")) {
     throw new Error("Please select a valid image file.");
   }
@@ -763,7 +701,6 @@ async function uploadIcon(file) {
   $("uploadBox").style.display = "block";
   $("uploadStatus").textContent = "Uploading app icon...";
   $("uploadDestination").textContent = "Uploading to: Supabase Storage";
-
   const { error } = await supabaseClient.storage
     .from(ICON_BUCKET)
     .upload(path, file, {
@@ -787,9 +724,7 @@ async function uploadIcon(file) {
   return data.publicUrl;
 }
 
-/* =====================================
-   GITHUB RELEASE WORKER UPLOAD
-===================================== */
+/* GITHUB RELEASE WORKER UPLOAD */
 function uploadToGitHubWorker(file) {
   return new Promise((resolve, reject) => {
     uploadCancelled = false;
@@ -801,7 +736,6 @@ function uploadToGitHubWorker(file) {
 
     xhr.open("POST", endpoint, true);
     xhr.setRequestHeader("Content-Type", "application/octet-stream");
-
     xhr.upload.onprogress = event => {
       if (event.lengthComputable) {
         updateUploadProgress(
@@ -813,7 +747,6 @@ function uploadToGitHubWorker(file) {
     xhr.onload = () => {
       activeUpload = null;
       activeUploadType = "";
-
       let response;
       try {
         response = JSON.parse(xhr.responseText || "{}");
@@ -823,7 +756,6 @@ function uploadToGitHubWorker(file) {
         ));
         return;
       }
-
       if (
         xhr.status >= 200 &&
         xhr.status < 300 &&
@@ -838,7 +770,6 @@ function uploadToGitHubWorker(file) {
         ));
       }
     };
-
     xhr.onerror = () => {
       activeUpload = null;
       activeUploadType = "";
@@ -858,7 +789,6 @@ function uploadToGitHubWorker(file) {
       activeUploadType = "";
       reject(new Error("GitHub upload timed out. Try again."));
     };
-
     xhr.timeout = 15 * 60 * 1000;
     activeUpload = xhr;
     activeUploadType = "xhr";
@@ -866,16 +796,13 @@ function uploadToGitHubWorker(file) {
   });
 }
 
-/* =====================================
-   CHOOSE APK DESTINATION
-===================================== */
+/* CHOOSE APK DESTINATION */
 async function uploadAPK(file) {
   if (!file) return null;
 
   if (file.size > MAX_APK_SIZE) {
     throw new Error("APK maximum size is 100 MB.");
   }
-
   if (file.size <= SUPABASE_MAX_SIZE) {
     const path = makeFileName(file);
     $("uploadStatus").textContent = "Uploading APK to Supabase...";
@@ -891,7 +818,6 @@ async function uploadAPK(file) {
     if (!data?.publicUrl) {
       throw new Error("Could not create APK download URL.");
     }
-
     return data.publicUrl;
   }
 
@@ -902,15 +828,12 @@ async function uploadAPK(file) {
   return await uploadToGitHubWorker(file);
 }
 
-/* =====================================
-   CANCEL UPLOAD
-===================================== */
+/* CANCEL UPLOAD */
 function cancelUpload() {
   if (!activeUpload) {
     showMessage("adminMessage", "No active upload to cancel.", "error");
     return;
   }
-
   uploadCancelled = true;
   $("uploadStatus").textContent = "Cancelling upload...";
   $("cancelUploadButton").disabled = true;
@@ -926,9 +849,7 @@ function cancelUpload() {
   }
 }
 
-/* =====================================
-   RESET APP FORM
-===================================== */
+/* RESET APP FORM */
 function resetAppForm() {
   $("appForm").reset();
   $("editingAppId").value = "";
@@ -943,11 +864,8 @@ function resetAppForm() {
   resetUploadProgress();
 }
 </script>
-
 <script>
-/* =====================================
-   SAVE NEW APP / UPDATE APP
-===================================== */
+/* SAVE NEW APP / UPDATE APP */
 async function saveNewApp(event) {
   event.preventDefault();
 
@@ -960,7 +878,6 @@ async function saveNewApp(event) {
     showMessage("adminMessage", "An upload is already running.", "error");
     return;
   }
-
   const title = $("appTitle").value.trim();
   const category = $("appCategory").value;
   const version = $("appVersion").value.trim();
@@ -974,7 +891,6 @@ async function saveNewApp(event) {
     showMessage("adminMessage", "Please complete all required fields.", "error");
     return;
   }
-
   if (!wasEditing && !apkFile) {
     showMessage("adminMessage", "Please select an APK file.", "error");
     return;
@@ -992,7 +908,6 @@ async function saveNewApp(event) {
   $("cancelUploadButton").disabled = false;
   uploadCancelled = false;
   resetUploadProgress();
-
   try {
     const oldApp = wasEditing
       ? apps.find(app => String(app.id) === String(editingId))
@@ -1005,7 +920,6 @@ async function saveNewApp(event) {
     let iconUrl = oldApp ? getAppIcon(oldApp) : null;
     let downloadUrl = oldApp ? getAppDownload(oldApp) : null;
     let fileSize = oldApp ? Number(oldApp.file_size || 0) : 0;
-
     if (iconFile) {
       $("uploadBox").style.display = "block";
       $("uploadStatus").textContent = "Uploading app icon...";
@@ -1022,7 +936,6 @@ async function saveNewApp(event) {
       downloadUrl = await uploadAPK(apkFile);
       fileSize = apkFile.size;
     }
-
     if (uploadCancelled) {
       throw new Error("UPLOAD_CANCELLED");
     }
@@ -1044,7 +957,6 @@ async function saveNewApp(event) {
     $("uploadStatus").textContent = "Saving app details...";
 
     let result;
-
     if (wasEditing) {
       result = await supabaseClient
         .from(APP_TABLE)
@@ -1060,7 +972,6 @@ async function saveNewApp(event) {
       throw new Error("File uploaded, but database save failed: " +
         safeError(result.error));
     }
-
     $("uploadStatus").textContent = "Completed";
     $("uploadPercent").textContent = "100%";
     $("uploadFill").style.width = "100%";
@@ -1081,7 +992,6 @@ async function saveNewApp(event) {
       wasEditing ? "App updated successfully!" : "App uploaded successfully!",
       "success"
     );
-
   } catch (error) {
     console.error("Save app error:", error);
 
@@ -1097,7 +1007,6 @@ async function saveNewApp(event) {
     activeUpload = null;
     activeUploadType = "";
     uploadCancelled = false;
-
     button.disabled = false;
     button.textContent = $("editingAppId").value
       ? "UPDATE APP"
@@ -1107,13 +1016,10 @@ async function saveNewApp(event) {
   }
 }
 
-/* =====================================
-   ADMIN APP LIST
-===================================== */
+/* ADMIN APP LIST */
 async function renderAdminApps() {
   const list = $("adminAppsList");
   list.innerHTML = '<div class="empty-state">Loading applications...</div>';
-
   try {
     const { data, error } = await supabaseClient
       .from(APP_TABLE)
@@ -1132,7 +1038,6 @@ async function renderAdminApps() {
       list.innerHTML = '<div class="empty-state">No applications uploaded yet.</div>';
       return;
     }
-
     apps.forEach(app => {
       const item = document.createElement("div");
       item.className = "admin-app-item";
@@ -1148,7 +1053,6 @@ async function renderAdminApps() {
 
       const info = document.createElement("div");
       info.className = "admin-app-info";
-
       const name = document.createElement("strong");
       name.textContent = app.title || "Untitled App";
 
@@ -1160,16 +1064,23 @@ async function renderAdminApps() {
 
       const actions = document.createElement("div");
       actions.className = "admin-app-actions";
-
       const editButton = document.createElement("button");
       editButton.type = "button";
       editButton.className = "admin-action";
       editButton.textContent = "EDIT";
 
-      // Open separate edit.html page
+      /* FIXED EDIT BUTTON - SEND APP ID */
       editButton.addEventListener("click", () => {
+        const appId = app.id;
+
+        if (!appId) {
+          alert("App ID not found!");
+          console.error("Application data:", app);
+          return;
+        }
+
         window.location.href =
-          "edit.html?id=" + encodeURIComponent(app.id);
+          "./edit.html?id=" + encodeURIComponent(appId);
       });
 
       const deleteButton = document.createElement("button");
@@ -1177,7 +1088,6 @@ async function renderAdminApps() {
       deleteButton.className = "admin-action delete";
       deleteButton.textContent = "DELETE";
       deleteButton.addEventListener("click", () => deleteApp(app.id));
-
       actions.append(editButton, deleteButton);
       item.append(img, info, actions);
       list.appendChild(item);
@@ -1191,12 +1101,9 @@ async function renderAdminApps() {
   }
 }
 
-/* =====================================
-   EDIT APP
-===================================== */
+/* OLD INLINE EDIT FUNCTION - NOT USED */
 function editApp(id) {
   if (!currentUser || !isAllowedUser(currentUser)) return;
-
   const app = apps.find(item => String(item.id) === String(id));
 
   if (!app) {
@@ -1215,7 +1122,6 @@ function editApp(id) {
   $("appIcon").value = "";
   $("appApk").value = "";
   $("appApk").required = false;
-
   $("appFormHeading").textContent = "EDIT APPLICATION";
   $("uploadButton").textContent = "UPDATE APP";
   $("cancelEditButton").style.display = "block";
@@ -1235,16 +1141,12 @@ function editApp(id) {
   });
 }
 
-/* =====================================
-   CANCEL EDIT
-===================================== */
+/* CANCEL EDIT */
 function cancelEdit() {
   resetAppForm();
 }
 
-/* =====================================
-   DELETE APP
-===================================== */
+/* DELETE APP */
 async function deleteApp(id) {
   if (!currentUser || !isAllowedUser(currentUser)) {
     showMessage("adminMessage", "Please login again.", "error");
@@ -1253,7 +1155,6 @@ async function deleteApp(id) {
 
   const app = apps.find(item => String(item.id) === String(id));
   if (!app) return;
-
   const confirmed = confirm(
     'Delete "' + (app.title || "this app") + '" permanently?'
   );
@@ -1277,9 +1178,7 @@ async function deleteApp(id) {
   }
 }
 
-/* =====================================
-   BUTTON EVENTS
-===================================== */
+/* BUTTON EVENTS */
 document.querySelectorAll("[data-page]").forEach(button => {
   button.addEventListener("click", () => navigate(button.dataset.page));
 });
@@ -1287,9 +1186,7 @@ document.querySelectorAll("[data-page]").forEach(button => {
 $("exploreButton").addEventListener("click", () => navigate("apps"));
 $("viewAllApps").addEventListener("click", () => navigate("apps"));
 
-/* =====================================
-   LOGO DOUBLE CLICK FOR ADMIN
-===================================== */
+/* LOGO DOUBLE CLICK FOR ADMIN */
 let logoTapTimer = null;
 let lastLogoTap = 0;
 
@@ -1310,7 +1207,6 @@ $("logo").addEventListener("click", event => {
     }
     return;
   }
-
   lastLogoTap = now;
   clearTimeout(logoTapTimer);
 
@@ -1320,16 +1216,12 @@ $("logo").addEventListener("click", event => {
   }, 450);
 });
 
-/* =====================================
-   FORM EVENTS
-===================================== */
+/* FORM EVENTS */
 $("loginForm").addEventListener("submit", handleLogin);
 $("appForm").addEventListener("submit", saveNewApp);
 $("appSearch").addEventListener("input", searchApps);
 
-/* =====================================
-   CLOSE BUTTONS
-===================================== */
+/* CLOSE BUTTONS */
 $("closeLoginModal").addEventListener("click", closeLogin);
 $("closeAdminModal").addEventListener("click", closeAdmin);
 $("closeAppModal").addEventListener("click", closeAppDetails);
@@ -1337,9 +1229,7 @@ $("logoutButton").addEventListener("click", handleLogout);
 $("cancelUploadButton").addEventListener("click", cancelUpload);
 $("cancelEditButton").addEventListener("click", cancelEdit);
 
-/* =====================================
-   MODAL BACKGROUND CLICK
-===================================== */
+/* MODAL BACKGROUND CLICK */
 ["loginModal", "adminModal", "appModal"].forEach(id => {
   const modal = $(id);
 
@@ -1348,9 +1238,7 @@ $("cancelEditButton").addEventListener("click", cancelEdit);
   });
 });
 
-/* =====================================
-   ESCAPE KEY
-===================================== */
+/* ESCAPE KEY */
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
     closeLogin();
@@ -1359,13 +1247,10 @@ document.addEventListener("keydown", event => {
   }
 });
 
-/* =====================================
-   INITIALIZE WEBSITE
-===================================== */
+/* INITIALIZE WEBSITE */
 async function initializeWebsite() {
   $("currentYear").textContent = new Date().getFullYear();
   resetUploadProgress();
-
   try {
     await initializeAuth();
   } catch (error) {
