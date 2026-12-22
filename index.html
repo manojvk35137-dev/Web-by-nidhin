@@ -17,7 +17,9 @@ color-scheme:dark;
 --accent:#70a5ff;
 --accent2:#9b7bff
 }
+
 *{box-sizing:border-box}
+
 body{
 margin:0;
 background:radial-gradient(ellipse at 50% -15%,#1b3155 0,transparent 48%),var(--bg);
@@ -25,78 +27,446 @@ color:var(--text);
 font:15px/1.55 system-ui,Arial,sans-serif;
 min-height:100vh
 }
+
 button,input,textarea,select{font:inherit}
+
 button{
-cursor:pointer;border:0;border-radius:12px;padding:11px 16px;
-font-weight:700;background:linear-gradient(110deg,var(--accent),var(--accent2));
+cursor:pointer;
+border:0;
+border-radius:12px;
+padding:11px 16px;
+font-weight:700;
+background:linear-gradient(110deg,var(--accent),var(--accent2));
 color:#081120
 }
-button:disabled{opacity:.55;cursor:not-allowed}
-.secondary{background:#202e46;color:var(--text);border:1px solid var(--line)}
-.danger{background:#4a2330;color:#ffdce2;border:1px solid #783646}
-header{max-width:1100px;margin:auto;padding:54px 22px 24px;text-align:center}
-.brand{display:inline-flex;align-items:center;gap:9px;color:#b8d0ff;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
-.brand-mark{width:10px;height:10px;border-radius:50%;background:#79aaff;box-shadow:0 0 18px #79aaff}
-.site-logo{display:none;width:48px;height:48px;object-fit:contain;border-radius:12px;background:#15243b;padding:4px}
-h1{font-size:clamp(36px,7vw,64px);line-height:1.05;margin:18px 0 12px;letter-spacing:-.055em}
-h1 span{background:linear-gradient(100deg,#8fc0ff,#b49aff);background-clip:text;color:transparent}
-.subtitle{color:var(--muted);max-width:560px;margin:0 auto}
-main{max-width:1100px;margin:auto;padding:18px 22px 70px}
-.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 25px}
-.toolbar input{flex:1;min-width:200px}
-.field{width:100%;background:#0b1425;border:1px solid var(--line);border-radius:11px;padding:12px 13px;color:var(--text);outline:none}
+
+button:disabled{
+opacity:.55;
+cursor:not-allowed
+}
+
+.secondary{
+background:#202e46;
+color:var(--text);
+border:1px solid var(--line)
+}
+
+.danger{
+background:#4a2330;
+color:#ffdce2;
+border:1px solid #783646
+}
+
+header{
+max-width:1100px;
+margin:auto;
+padding:54px 22px 24px;
+text-align:center
+}
+
+.brand{
+display:inline-flex;
+align-items:center;
+gap:9px;
+color:#b8d0ff;
+font-weight:800;
+letter-spacing:.12em;
+text-transform:uppercase;
+font-size:12px
+}
+
+.brand-mark{
+width:10px;
+height:10px;
+border-radius:50%;
+background:#79aaff;
+box-shadow:0 0 18px #79aaff
+}
+
+.site-logo{
+display:none;
+width:48px;
+height:48px;
+object-fit:contain;
+border-radius:12px;
+background:#15243b;
+padding:4px
+}
+
+h1{
+font-size:clamp(36px,7vw,64px);
+line-height:1.05;
+margin:18px 0 12px;
+letter-spacing:-.055em
+}
+
+h1 span{
+background:linear-gradient(100deg,#8fc0ff,#b49aff);
+background-clip:text;
+color:transparent
+}
+
+.subtitle{
+color:var(--muted);
+max-width:560px;
+margin:0 auto
+}
+
+main{
+max-width:1100px;
+margin:auto;
+padding:18px 22px 70px
+}
+
+.toolbar{
+display:flex;
+gap:12px;
+flex-wrap:wrap;
+margin:16px 0 25px
+}
+
+.toolbar input{
+flex:1;
+min-width:200px
+}
+
+.field{
+width:100%;
+background:#0b1425;
+border:1px solid var(--line);
+border-radius:11px;
+padding:12px 13px;
+color:var(--text);
+outline:none
+}
+
 .field:focus{border-color:var(--accent)}
-select.field{width:auto;min-width:145px}
-.status{color:var(--muted);font-size:13px;margin:10px 0 16px;overflow-wrap:anywhere}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:17px}
-.app-card{background:linear-gradient(150deg,#14213a,#0e182a);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
-.app-image{width:100%;aspect-ratio:16/9;object-fit:cover;background:#1a2942}
-.app-placeholder{aspect-ratio:16/9;display:grid;place-items:center;background:linear-gradient(130deg,#1a3152,#30254e);font-size:36px;color:#c9dcff}
-.app-icon-placeholder{aspect-ratio:16/9;display:grid;place-items:center;background:linear-gradient(130deg,#1a3152,#30254e)}
-.app-icon-placeholder img{width:90px;height:90px;object-fit:contain;border-radius:20px}
-.app-content{padding:17px;display:flex;flex:1;flex-direction:column}
-.category{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#9dbdff;font-weight:800}
-.app-content h2{font-size:20px;margin:6px 0}
-.description{color:var(--muted);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;flex:1}
-.download{display:block;text-align:center;text-decoration:none;margin-top:15px;padding:10px 13px;border-radius:10px;background:#263c61;color:#e8f1ff;font-weight:700}
-.download.apk{background:linear-gradient(110deg,#70a5ff,#9b7bff);color:#081120}
-.empty{grid-column:1/-1;text-align:center;padding:55px 20px;border:1px dashed var(--line);border-radius:18px;color:var(--muted)}
-footer{text-align:center;color:#77869e;font-size:13px;padding:25px 15px 38px}
-#copyright{display:inline-block;user-select:none;cursor:pointer}
-.modal-backdrop{position:fixed;inset:0;background:#030711d9;display:none;align-items:center;justify-content:center;padding:16px;z-index:10;overflow:auto}
+
+select.field{
+width:auto;
+min-width:145px
+}
+
+.status{
+color:var(--muted);
+font-size:13px;
+margin:10px 0 16px;
+overflow-wrap:anywhere
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(245px,1fr));
+gap:17px
+}
+
+.app-card{
+background:linear-gradient(150deg,#14213a,#0e182a);
+border:1px solid var(--line);
+border-radius:18px;
+overflow:hidden;
+display:flex;
+flex-direction:column;
+min-width:0
+}
+
+.app-image{
+width:100%;
+aspect-ratio:16/9;
+object-fit:cover;
+background:#1a2942
+}
+
+.app-placeholder{
+aspect-ratio:16/9;
+display:grid;
+place-items:center;
+background:linear-gradient(130deg,#1a3152,#30254e);
+font-size:36px;
+color:#c9dcff
+}
+
+.app-icon-placeholder{
+aspect-ratio:16/9;
+display:grid;
+place-items:center;
+background:linear-gradient(130deg,#1a3152,#30254e)
+}
+
+.app-icon-placeholder img{
+width:90px;
+height:90px;
+object-fit:contain;
+border-radius:20px
+}
+
+.app-content{
+padding:17px;
+display:flex;
+flex:1;
+flex-direction:column
+}
+
+.category{
+font-size:11px;
+text-transform:uppercase;
+letter-spacing:.1em;
+color:#9dbdff;
+font-weight:800
+}
+
+.app-content h2{
+font-size:20px;
+margin:6px 0
+}
+
+.description{
+color:var(--muted);
+font-size:14px;
+white-space:pre-wrap;
+overflow-wrap:anywhere;
+flex:1
+}
+
+.download{
+display:block;
+text-align:center;
+text-decoration:none;
+margin-top:15px;
+padding:10px 13px;
+border-radius:10px;
+background:#263c61;
+color:#e8f1ff;
+font-weight:700
+}
+
+.download.apk{
+background:linear-gradient(110deg,#70a5ff,#9b7bff);
+color:#081120
+}
+
+.empty{
+grid-column:1/-1;
+text-align:center;
+padding:55px 20px;
+border:1px dashed var(--line);
+border-radius:18px;
+color:var(--muted)
+}
+
+footer{
+text-align:center;
+color:#77869e;
+font-size:13px;
+padding:25px 15px 38px
+}
+
+#copyright{
+display:inline-block;
+user-select:none;
+cursor:pointer
+}
+
+.modal-backdrop{
+position:fixed;
+inset:0;
+background:#030711d9;
+display:none;
+align-items:center;
+justify-content:center;
+padding:16px;
+z-index:10;
+overflow:auto
+}
+
 .modal-backdrop.show{display:flex}
-.modal{width:min(560px,100%);max-height:92vh;overflow:auto;background:#111c30;border:1px solid #30415e;border-radius:19px;padding:22px;box-shadow:0 24px 90px #0009}
+
+.modal{
+width:min(560px,100%);
+max-height:92vh;
+overflow:auto;
+background:#111c30;
+border:1px solid #30415e;
+border-radius:19px;
+padding:22px;
+box-shadow:0 24px 90px #0009
+}
+
 .modal h2{margin:0 0 6px}
-.modal p{color:var(--muted);margin:0 0 18px;font-size:13px}
+
+.modal p{
+color:var(--muted);
+margin:0 0 18px;
+font-size:13px
+}
+
 .form-row{margin:12px 0}
-.form-row label{display:block;font-size:13px;color:#c2cde0;margin-bottom:6px}
-.form-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
-.admin-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
-.admin-list{display:grid;gap:9px;margin-top:18px}
-.admin-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;background:#0b1425;border:1px solid var(--line);border-radius:12px}
-.admin-item strong{display:block;overflow-wrap:anywhere}
+
+.form-row label{
+display:block;
+font-size:13px;
+color:#c2cde0;
+margin-bottom:6px
+}
+
+.form-actions{
+display:flex;
+gap:9px;
+flex-wrap:wrap;
+margin-top:16px
+}
+
+.admin-top{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:10px;
+margin-bottom:14px
+}
+
+.admin-list{
+display:grid;
+gap:9px;
+margin-top:18px
+}
+
+.admin-item{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:10px;
+padding:11px;
+background:#0b1425;
+border:1px solid var(--line);
+border-radius:12px
+}
+
+.admin-item strong{
+display:block;
+overflow-wrap:anywhere
+}
+
 .admin-item small{color:var(--muted)}
-.admin-actions{display:flex;gap:7px;flex-shrink:0}
-.admin-actions button{padding:7px 10px;font-size:12px}
-.file-note{font-size:12px;color:var(--muted);margin-top:6px}
-.file-current{font-size:13px;color:#9fc5ff;margin-top:7px;overflow-wrap:anywhere}
-.icon-preview{display:none;width:85px;height:85px;object-fit:contain;border-radius:16px;margin-top:10px;background:#202e46;padding:5px}
-.upload-box{display:none;background:#0b1425;border:1px solid var(--line);border-radius:13px;padding:13px;margin-top:14px}
-.upload-heading{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;margin-bottom:9px}
-.upload-percent{font-weight:800;color:#9fc5ff}
-.provider-symbol{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#263c61;color:#fff;font-weight:900;font-size:15px}
+
+.admin-actions{
+display:flex;
+gap:7px;
+flex-shrink:0
+}
+
+.admin-actions button{
+padding:7px 10px;
+font-size:12px
+}
+
+.file-note{
+font-size:12px;
+color:var(--muted);
+margin-top:6px
+}
+
+.file-current{
+font-size:13px;
+color:#9fc5ff;
+margin-top:7px;
+overflow-wrap:anywhere
+}
+
+.icon-preview{
+display:none;
+width:85px;
+height:85px;
+object-fit:contain;
+border-radius:16px;
+margin-top:10px;
+background:#202e46;
+padding:5px
+}
+
+.upload-box{
+display:none;
+background:#0b1425;
+border:1px solid var(--line);
+border-radius:13px;
+padding:13px;
+margin-top:14px
+}
+
+.upload-heading{
+display:flex;
+justify-content:space-between;
+gap:8px;
+align-items:center;
+font-size:13px;
+margin-bottom:9px
+}
+
+.upload-percent{
+font-weight:800;
+color:#9fc5ff
+}
+
+.provider-symbol{
+display:inline-grid;
+place-items:center;
+width:28px;
+height:28px;
+border-radius:8px;
+background:#263c61;
+color:#fff;
+font-weight:900;
+font-size:15px
+}
+
 .provider-symbol.github{background:#252b38}
 .provider-symbol.supabase{background:#174d3d}
-.cancel-upload{padding:7px 11px;font-size:12px;display:none}
-.upload-track{height:12px;background:#263651;border-radius:20px;overflow:hidden}
-.upload-fill{height:100%;width:0%;background:linear-gradient(90deg,#70a5ff,#9b7bff);border-radius:20px;transition:width .12s linear}
-.upload-details{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:8px}
-.upload-status{font-size:12px;color:#b8d0ff;margin-top:8px;overflow-wrap:anywhere}
+
+.cancel-upload{
+padding:7px 11px;
+font-size:12px;
+display:none
+}
+
+.upload-track{
+height:12px;
+background:#263651;
+border-radius:20px;
+overflow:hidden
+}
+
+.upload-fill{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#70a5ff,#9b7bff);
+border-radius:20px;
+transition:width .12s linear
+}
+
+.upload-details{
+display:flex;
+justify-content:space-between;
+gap:8px;
+flex-wrap:wrap;
+color:var(--muted);
+font-size:12px;
+margin-top:8px
+}
+
+.upload-status{
+font-size:12px;
+color:#b8d0ff;
+margin-top:8px;
+overflow-wrap:anywhere
+}
+
 @media(max-width:560px){
 header{padding-top:38px}
 .toolbar{flex-direction:column}
 .toolbar select{width:100%!important}
-.admin-item{align-items:flex-start;flex-direction:column}
+.admin-item{
+align-items:flex-start;
+flex-direction:column
+}
 .admin-actions{width:100%}
 .admin-actions button{flex:1}
 }
@@ -104,54 +474,81 @@ header{padding-top:38px}
 </head>
 
 <body>
+
 <header>
 <div class="brand">
 <img id="siteLogo" class="site-logo" alt="Website logo">
 <span class="brand-mark" id="brandMark"></span>
 Independent app creator
 </div>
+
 <h1>Apps <span>by Nidhin</span></h1>
-<p class="subtitle">Discover apps and games made with creativity. Search the collection and find something useful.</p>
+
+<p class="subtitle">
+Discover apps and games made with creativity.
+Search the collection and find something useful.
+</p>
 </header>
 
 <main>
 <div class="toolbar">
-<input id="search" class="field" type="search" placeholder="Search apps..." aria-label="Search apps">
-<select id="categoryFilter" class="field" aria-label="Filter by category">
+<input id="search" class="field" type="search"
+placeholder="Search apps..." aria-label="Search apps">
+
+<select id="categoryFilter" class="field"
+aria-label="Filter by category">
 <option value="">All categories</option>
 </select>
 </div>
-<div id="status" class="status" aria-live="polite">Loading apps…</div>
+
+<div id="status" class="status" aria-live="polite">
+Loading apps…
+</div>
+
 <section id="appGrid" class="grid" aria-label="Apps list">
 <div class="empty">Loading apps…</div>
 </section>
 </main>
 
 <footer>
-<span id="copyright">© <span id="year"></span> Apps by Nidhin · All rights reserved.</span>
+<span id="copyright">
+© <span id="year"></span> Apps by Nidhin · All rights reserved.
+</span>
 </footer>
 
+<!-- LOGIN MODAL -->
 <div class="modal-backdrop" id="loginModal">
 <section class="modal" role="dialog" aria-modal="true">
+
 <div class="admin-top">
 <h2>Creator sign in</h2>
-<button class="secondary" type="button" data-close="loginModal">Close</button>
+<button class="secondary" type="button"
+data-close="loginModal">Close</button>
 </div>
+
 <p>Creator access only. Sign in with an authorised account.</p>
+
 <form id="loginForm">
 <div class="form-row">
 <label for="creatorId">Creator ID</label>
-<input class="field" id="creatorId" autocomplete="username" placeholder="Nidhin" required>
+<input class="field" id="creatorId"
+autocomplete="username" placeholder="Nidhin" required>
 </div>
+
 <div class="form-row">
 <label for="loginEmail">Account email</label>
-<input class="field" id="loginEmail" type="email" autocomplete="username" required>
+<input class="field" id="loginEmail"
+type="email" autocomplete="username" required>
 </div>
+
 <div class="form-row">
 <label for="loginPassword">Password</label>
-<input class="field" id="loginPassword" type="password" autocomplete="current-password" required>
+<input class="field" id="loginPassword"
+type="password" autocomplete="current-password" required>
 </div>
+
 <div id="loginMessage" class="status" aria-live="polite"></div>
+
 <div class="form-actions">
 <button type="submit" id="loginButton">Sign in</button>
 </div>
@@ -159,22 +556,39 @@ Independent app creator
 </section>
 </div>
 
+<!-- ADMIN MODAL -->
 <div class="modal-backdrop" id="adminModal">
 <section class="modal" role="dialog" aria-modal="true">
+
 <div class="admin-top">
 <div>
 <h2>Creator panel</h2>
 <div class="status">Manage published apps and APK files</div>
 </div>
-<button class="secondary" type="button" id="signOutButton">Sign out</button>
+<button class="secondary" type="button"
+id="signOutButton">Sign out</button>
 </div>
 
-<section class="form-row" style="padding:13px;border:1px solid var(--line);border-radius:13px;background:#0b1425;margin-bottom:18px">
+<section class="form-row"
+style="padding:13px;border:1px solid var(--line);border-radius:13px;background:#0b1425;margin-bottom:18px">
+
 <strong>Website Logo</strong>
-<div class="file-note">Upload a PNG, JPG or WEBP logo (maximum 5 MB). It will appear in the website header.</div>
-<input class="field" id="siteLogoFile" type="file" accept="image/png,image/jpeg,image/webp" style="margin-top:10px">
-<img id="siteLogoPreview" class="icon-preview" alt="Website logo preview">
-<button type="button" id="uploadLogoButton" style="margin-top:10px">Upload website logo</button>
+
+<div class="file-note">
+Upload a PNG, JPG or WEBP logo (maximum 5 MB).
+It will appear in the website header.
+</div>
+
+<input class="field" id="siteLogoFile" type="file"
+accept="image/png,image/jpeg,image/webp"
+style="margin-top:10px">
+
+<img id="siteLogoPreview" class="icon-preview"
+alt="Website logo preview">
+
+<button type="button" id="uploadLogoButton"
+style="margin-top:10px">Upload website logo</button>
+
 <div id="logoMessage" class="status" aria-live="polite"></div>
 </section>
 
@@ -188,66 +602,88 @@ Independent app creator
 
 <div class="form-row">
 <label for="appCategory">Category</label>
-<input class="field" id="appCategory" maxlength="40" placeholder="Game, Utility, Education…">
+<input class="field" id="appCategory"
+maxlength="40" placeholder="Game, Utility, Education…">
 </div>
 
 <div class="form-row">
 <label for="appDescription">Description</label>
-<textarea class="field" id="appDescription" rows="3" maxlength="1200"></textarea>
+<textarea class="field" id="appDescription"
+rows="3" maxlength="1200"></textarea>
 </div>
 
 <div class="form-row">
 <label for="appImage">Banner Image URL (optional)</label>
-<input class="field" id="appImage" type="url" placeholder="https://…">
+<input class="field" id="appImage"
+type="url" placeholder="https://…">
 </div>
 
 <div class="form-row">
 <label for="appIcon">App Icon Upload (optional)</label>
-<input class="field" id="appIcon" type="file" accept="image/png,image/jpeg,image/webp">
-<div class="file-note">PNG, JPG, WEBP · Recommended: 512 × 512 px</div>
+<input class="field" id="appIcon" type="file"
+accept="image/png,image/jpeg,image/webp">
+<div class="file-note">
+PNG, JPG, WEBP · Recommended: 512 × 512 px
+</div>
 <img id="iconPreview" class="icon-preview" alt="App icon preview">
 <div id="currentIcon" class="file-current"></div>
 </div>
 
 <div class="form-row">
 <label for="appDownload">External download / app link (optional)</label>
-<input class="field" id="appDownload" type="url" placeholder="https://…">
+<input class="field" id="appDownload"
+type="url" placeholder="https://…">
 </div>
 
 <div class="form-row" id="apkUploadRow">
 <label for="apkFile">Upload APK file (optional)</label>
-<input class="field" id="apkFile" type="file" accept=".apk,application/vnd.android.package-archive">
-<div class="file-note">Files up to 50 MB use Supabase. Larger files use the upload Worker.</div>
+<input class="field" id="apkFile" type="file"
+accept=".apk,application/vnd.android.package-archive">
+<div class="file-note">
+Files up to 50 MB use Supabase.
+Larger files use the upload Worker.
+</div>
 <div id="currentApk" class="file-current"></div>
 </div>
 
 <div class="upload-box" id="uploadBox" aria-live="polite">
 <div class="upload-heading">
+
 <div style="display:flex;align-items:center;gap:9px">
 <span id="providerSymbol" class="provider-symbol">S</span>
 <span id="uploadTitle">Uploading APK</span>
 </div>
+
 <div style="display:flex;align-items:center;gap:9px">
 <span class="upload-percent" id="uploadPercent">0%</span>
-<button class="danger cancel-upload" type="button" id="cancelUploadButton">Cancel</button>
+<button class="danger cancel-upload" type="button"
+id="cancelUploadButton">Cancel</button>
 </div>
+
 </div>
+
 <div class="upload-track">
 <div class="upload-fill" id="uploadFill"></div>
 </div>
+
 <div class="upload-details">
 <span id="uploadSize">0 MB / 0 MB</span>
 <span id="uploadRemaining">Starting…</span>
 </div>
-<div class="upload-status" id="uploadStatus">Preparing upload…</div>
+
+<div class="upload-status" id="uploadStatus">
+Preparing upload…
+</div>
 </div>
 
 <div id="appMessage" class="status" aria-live="polite"></div>
 
 <div class="form-actions">
 <button type="submit" id="saveButton">Publish app</button>
-<button class="secondary" type="button" id="clearFormButton">Clear</button>
-<button class="secondary" type="button" data-close="adminModal">Close panel</button>
+<button class="secondary" type="button"
+id="clearFormButton">Clear</button>
+<button class="secondary" type="button"
+data-close="adminModal">Close panel</button>
 </div>
 </form>
 
@@ -336,8 +772,9 @@ bg.classList.remove("show");
 
 document.addEventListener("keydown",e=>{
 if(e.key==="Escape"){
-document.querySelectorAll(".modal-backdrop.show")
-.forEach(modal=>modal.classList.remove("show"));
+document.querySelectorAll(".modal-backdrop.show").forEach(modal=>{
+modal.classList.remove("show");
+});
 }
 });
 
@@ -387,7 +824,7 @@ return /^https?:\/\//i.test(String(value||""));
 }
 
 function getPublicUrl(bucket,path){
-if(!path) return "";
+if(!path)return "";
 
 if(isExternalApk(path)){
 return safeUrl(path);
@@ -455,8 +892,7 @@ function setUploadProgress(percent,loaded,total,status){
 $("uploadBox").style.display="block";
 $("uploadFill").style.width=percent+"%";
 $("uploadPercent").textContent=percent+"%";
-$("uploadSize").textContent=
-formatMB(loaded)+" / "+formatMB(total);
+$("uploadSize").textContent=formatMB(loaded)+" / "+formatMB(total);
 $("uploadStatus").textContent=status;
 }
 
@@ -481,7 +917,7 @@ symbol.className="provider-symbol "+
 
 // CANCEL APK UPLOAD
 $("cancelUploadButton").addEventListener("click",()=>{
-if(!activeUploadXhr) return;
+if(!activeUploadXhr)return;
 
 $("cancelUploadButton").disabled=true;
 $("uploadStatus").textContent="Cancelling upload…";
@@ -605,7 +1041,7 @@ const {data,error}=await client.from("apps")
 .select("id,title,description,category,image_url,download_url,apk_path,icon_path,created_at")
 .order("created_at",{ascending:false});
 
-if(error) throw error;
+if(error)throw error;
 
 currentApps=data||[];
 
@@ -622,7 +1058,7 @@ renderAdminList();
 console.error("Load apps error:",error);
 
 $("status").textContent=
-"Could not load apps. Check apps table and API permissions.";
+"Could not load apps. Check the apps table and API permissions.";
 
 $("appGrid").innerHTML=
 '<div class="empty">Apps are temporarily unavailable. Please try again later.</div>';
@@ -637,7 +1073,7 @@ $("categoryFilter").addEventListener("change",renderApps);
 
 // CREATOR ACCESS CHECK
 async function checkCreatorAccess(session){
-if(!session?.user?.email) return false;
+if(!session?.user?.email)return false;
 
 const email=session.user.email.toLowerCase();
 
@@ -648,6 +1084,7 @@ return false;
 const {data,error}=await client
 .from("creator_access")
 .select("email")
+.eq("user_id",session.user.id)
 .eq("email",email)
 .maybeSingle();
 
@@ -685,15 +1122,13 @@ email,
 password
 });
 
-if(error) throw error;
+if(error)throw error;
 
 const allowed=await checkCreatorAccess(data.session);
 
 if(!allowed){
 await client.auth.signOut();
-throw new Error(
-"Creator access not found. Check creator_access table."
-);
+throw new Error("Creator access not found. Check creator_access table and SELECT permission.");
 }
 
 creatorSession=data.session;
@@ -745,7 +1180,7 @@ async function restoreSession(){
 try{
 const {data,error}=await client.auth.getSession();
 
-if(error) throw error;
+if(error)throw error;
 
 if(data.session){
 const allowed=await checkCreatorAccess(data.session);
@@ -766,9 +1201,14 @@ return new Promise((resolve,reject)=>{
 const xhr=new XMLHttpRequest();
 activeUploadXhr=xhr;
 
+const encodedPath=path
+.split("/")
+.map(encodeURIComponent)
+.join("/");
+
 xhr.open(
 "POST",
-`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`
+`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${encodedPath}`
 );
 
 xhr.setRequestHeader("apikey",SUPABASE_PUBLISHABLE_KEY);
@@ -831,7 +1271,12 @@ const xhr=new XMLHttpRequest();
 activeUploadXhr=xhr;
 
 xhr.open("POST",WORKER_URL);
-xhr.setRequestHeader("Content-Type","application/octet-stream");
+
+xhr.setRequestHeader(
+"Content-Type",
+"application/octet-stream"
+);
+
 xhr.setRequestHeader(
 "X-File-Name",
 encodeURIComponent(safeFileName(file.name))
@@ -865,7 +1310,9 @@ result.url||result.download_url||result.apk_url
 );
 
 if(!url){
-throw new Error("Worker returned an invalid download URL.");
+throw new Error(
+"Worker returned an invalid download URL."
+);
 }
 
 resolve(url);
@@ -904,8 +1351,9 @@ throw new Error("APK file is empty.");
 }
 
 const isLarge=file.size>SUPABASE_LIMIT;
+const provider=isLarge?"G":"S";
 
-setProvider(isLarge?"G":"S");
+setProvider(provider);
 
 $("uploadTitle").textContent=
 isLarge?"Uploading large APK":"Uploading APK";
@@ -918,7 +1366,12 @@ $("uploadRemaining").textContent="Starting…";
 const started=Date.now();
 
 const progress=(percent,loaded,total)=>{
-setUploadProgress(percent,loaded,total,"Uploading…");
+setUploadProgress(
+percent,
+loaded,
+total,
+"Uploading…"
+);
 
 const seconds=(Date.now()-started)/1000;
 const speed=seconds>0?loaded/seconds:0;
@@ -975,7 +1428,7 @@ upsert:false,
 contentType:file.type
 });
 
-if(error) throw error;
+if(error)throw error;
 
 return data.path;
 }
@@ -1056,17 +1509,24 @@ const {error}=await client.from("apps")
 .delete()
 .eq("id",app.id);
 
-if(error) throw error;
+if(error)throw error;
 
-await deleteStorageFile(ICON_BUCKET,app.icon_path);
+await deleteStorageFile(
+ICON_BUCKET,
+app.icon_path
+);
 
 if(app.apk_path&&!isExternalApk(app.apk_path)){
-await deleteStorageFile(BUCKET,app.apk_path);
+await deleteStorageFile(
+BUCKET,
+app.apk_path
+);
 }
 
 await loadApps();
 
-$("appMessage").textContent="App deleted successfully.";
+$("appMessage").textContent=
+"App deleted successfully.";
 
 }catch(error){
 alert(error.message||"Delete failed.");
@@ -1113,7 +1573,7 @@ return;
 
 const saveButton=$("saveButton");
 
-if(saveButton.disabled) return;
+if(saveButton.disabled)return;
 
 saveButton.disabled=true;
 
@@ -1163,11 +1623,12 @@ icon_path:iconPath
 const {error}=await client.from("apps")
 .insert(record);
 
-if(error) throw error;
+if(error)throw error;
 
 recordSaved=true;
 
-$("appMessage").textContent="App published successfully!";
+$("appMessage").textContent=
+"App published successfully!";
 
 clearAppForm();
 
@@ -1195,21 +1656,20 @@ hideUploadProgress();
 }
 });
     // WEBSITE LOGO PREVIEW
-$("siteLogoFile").addEventListener("change",()=>{
-const file=$("siteLogoFile").files[0];
+$("siteLogoFile").addEventListener("change",e=>{
+const file=e.target.files[0];
 
-if(!file){
-$("siteLogoPreview").style.display="none";
-return;
-}
-
-if(!file.type.startsWith("image/")){
-$("logoMessage").textContent="Select a valid image.";
-return;
-}
+if(!file)return;
 
 if(file.size>MAX_IMAGE_SIZE){
-$("logoMessage").textContent="Logo must be under 5 MB.";
+alert("Logo must be under 5 MB.");
+e.target.value="";
+return;
+}
+
+if(!["image/png","image/jpeg","image/webp"].includes(file.type)){
+alert("Only PNG, JPG and WEBP images are supported.");
+e.target.value="";
 return;
 }
 
@@ -1221,30 +1681,27 @@ logoPreviewUrl=URL.createObjectURL(file);
 
 $("siteLogoPreview").src=logoPreviewUrl;
 $("siteLogoPreview").style.display="block";
-
-$("logoMessage").textContent="Logo ready to upload.";
 });
 
 // DISPLAY WEBSITE LOGO
 function displaySiteLogo(path){
 const logo=$("siteLogo");
-
-if(!logo) return;
+const brand=$("brandMark");
 
 if(!path){
 logo.style.display="none";
+brand.style.display="inline-block";
 return;
 }
 
-const url=getIconUrl(path);
-
-if(!url){
-logo.style.display="none";
-return;
-}
-
-logo.src=url;
+logo.src=getIconUrl(path);
 logo.style.display="block";
+brand.style.display="none";
+
+logo.onerror=()=>{
+logo.style.display="none";
+brand.style.display="inline-block";
+};
 }
 
 // LOAD WEBSITE LOGO
@@ -1256,43 +1713,52 @@ const {data,error}=await client
 .eq("id",1)
 .maybeSingle();
 
-if(error) throw error;
+if(error)throw error;
 
 siteLogoPath=data?.logo_path||"";
 
 displaySiteLogo(siteLogoPath);
 
 }catch(error){
-console.warn("Logo loading failed:",error.message);
+console.warn("Logo load failed:",error.message);
+displaySiteLogo("");
 }
 }
 
 // SAVE WEBSITE LOGO
 $("uploadLogoButton").addEventListener("click",async()=>{
 if(!creatorSession){
-$("logoMessage").textContent="Please sign in first.";
+alert("Please sign in again.");
 return;
 }
 
 const file=$("siteLogoFile").files[0];
 
 if(!file){
-$("logoMessage").textContent="Choose a logo image first.";
+alert("Select a logo image first.");
 return;
 }
 
 const button=$("uploadLogoButton");
-
-if(button.disabled) return;
 
 button.disabled=true;
 
 let newPath=null;
 
 try{
+if(file.size>MAX_IMAGE_SIZE){
+throw new Error("Logo must be under 5 MB.");
+}
+
+if(!["image/png","image/jpeg","image/webp"].includes(file.type)){
+throw new Error("Only PNG, JPG and WEBP images are supported.");
+}
+
 $("logoMessage").textContent="Uploading logo…";
 
 newPath=await uploadImageWithProgress(file);
+
+const oldPath=siteLogoPath;
 
 const {error}=await client
 .from("site_settings")
@@ -1303,30 +1769,32 @@ logo_path:newPath
 onConflict:"id"
 });
 
-if(error) throw error;
-
-const oldPath=siteLogoPath;
+if(error)throw error;
 
 siteLogoPath=newPath;
 
 displaySiteLogo(newPath);
 
-if(oldPath&&oldPath!==newPath){
-await deleteStorageFile(ICON_BUCKET,oldPath);
-}
-
-$("logoMessage").textContent="Logo saved successfully.";
+$("logoMessage").textContent=
+"Logo updated successfully.";
 
 $("siteLogoFile").value="";
-$("siteLogoPreview").style.display="none";
 
 if(logoPreviewUrl){
 URL.revokeObjectURL(logoPreviewUrl);
 logoPreviewUrl=null;
 }
 
+$("siteLogoPreview").style.display="none";
+
+if(oldPath&&oldPath!==newPath){
+await deleteStorageFile(ICON_BUCKET,oldPath);
+}
+
 }catch(error){
-if(newPath){
+console.error("Logo save failed:",error);
+
+if(newPath&&newPath!==siteLogoPath){
 await deleteStorageFile(ICON_BUCKET,newPath);
 }
 
@@ -1335,32 +1803,35 @@ error.message||"Logo upload failed.";
 
 }finally{
 button.disabled=false;
+hideUploadProgress();
 }
 });
 
 // OPEN EDIT PAGE
 function openEditWindow(app){
-if(!app?.id) return;
+if(!app||!app.id)return;
 
 const url=new URL("./edit.html",window.location.href);
 
 url.searchParams.set("id",app.id);
 
-window.open(
+const popup=window.open(
 url.href,
-"_blank",
-"noopener"
+"_blank"
 );
+
+if(!popup){
+alert("Popup blocked. Allow popups for this website.");
+}
 }
 
-// REFRESH WHEN RETURNING TO TAB
+// REFRESH AFTER EDIT PAGE
 window.addEventListener("focus",()=>{
 const now=Date.now();
 
-if(now-lastRefresh>5000){
+if(now-lastRefresh>3000){
 lastRefresh=now;
 loadApps();
-loadSiteLogo();
 }
 });
 
@@ -1368,18 +1839,17 @@ document.addEventListener("visibilitychange",()=>{
 if(!document.hidden){
 const now=Date.now();
 
-if(now-lastRefresh>5000){
+if(now-lastRefresh>3000){
 lastRefresh=now;
 loadApps();
-loadSiteLogo();
 }
 }
 });
 
-// SUPABASE REALTIME
+// REALTIME APP UPDATES
 try{
 client
-.channel("public-apps-changes")
+.channel("apps-live-updates")
 .on(
 "postgres_changes",
 {
@@ -1392,7 +1862,6 @@ loadApps();
 }
 )
 .subscribe();
-
 }catch(error){
 console.warn("Realtime unavailable:",error);
 }
