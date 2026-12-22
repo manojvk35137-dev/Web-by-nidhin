@@ -15,7 +15,6 @@
   color-scheme:dark;
   --bg:#080808;
   --panel:#111;
-  --panel2:#171717;
   --gold:#d6ad55;
   --gold2:#f2d58a;
   --text:#f5f2e9;
@@ -24,693 +23,288 @@
   --danger:#ff6262;
   --success:#69d69a;
 }
-
-* {
-  box-sizing:border-box;
-  margin:0;
-  padding:0;
-}
-
-html { scroll-behavior:smooth; }
-
-body {
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
   min-height:100vh;
-  background:
-    radial-gradient(ellipse at 50% -20%,rgba(214,173,85,.12),transparent 55%),
-    var(--bg);
+  background:radial-gradient(ellipse at 50% -20%,rgba(214,173,85,.12),transparent 55%),var(--bg);
   color:var(--text);
   font-family:Inter,Arial,sans-serif;
 }
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
 
-button,input,textarea,select { font:inherit; }
-button { cursor:pointer; }
-a { color:inherit;text-decoration:none; }
-
-header {
-  height:76px;
-  padding:0 7%;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  border-bottom:1px solid var(--line);
-  background:rgba(8,8,8,.94);
-  position:sticky;
-  top:0;
-  z-index:50;
-  backdrop-filter:blur(18px);
+header{
+  height:76px;padding:0 7%;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:1px solid var(--line);
+  background:rgba(8,8,8,.94);position:sticky;top:0;z-index:50;
+  backdrop-filter:blur(18px)
 }
-
-.logo {
-  color:var(--gold2);
-  font-size:20px;
-  font-weight:800;
-  letter-spacing:1.5px;
-  user-select:none;
-  touch-action:manipulation;
-  cursor:pointer;
+.logo{
+  color:var(--gold2);font-size:20px;font-weight:800;
+  letter-spacing:1.5px;user-select:none;touch-action:manipulation;
+  cursor:pointer
 }
-
-.logo span { color:white; }
-
-nav {
-  display:flex;
-  gap:28px;
-  align-items:center;
+.logo span{color:white}
+nav{display:flex;gap:28px;align-items:center}
+.nav-link{
+  border:0;background:transparent;color:#aaa;font-size:13px;transition:.2s
 }
-
-.nav-link {
-  border:0;
-  background:transparent;
-  color:#aaa;
-  font-size:13px;
-  transition:.2s;
+.nav-link:hover,.nav-link.active{color:var(--gold2)}
+.nav-link.active::after{
+  content:"";display:block;height:2px;background:var(--gold);margin-top:7px
 }
+main{min-height:calc(100vh - 150px)}
+.page{display:none}
+.page.active{display:block!important}
 
-.nav-link:hover,
-.nav-link.active { color:var(--gold2); }
-
-.nav-link.active::after {
-  content:"";
-  display:block;
-  height:2px;
-  background:var(--gold);
-  margin-top:7px;
+.hero{
+  min-height:590px;padding:100px 8%;display:flex;align-items:center;
+  justify-content:center;text-align:center;position:relative;overflow:hidden
 }
-
-main { min-height:calc(100vh - 150px); }
-
-.page { display:none; }
-.page.active { display:block!important; }
-
-.hero {
-  min-height:590px;
-  padding:100px 8%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  position:relative;
-  overflow:hidden;
-}
-
-.hero::before {
-  content:"";
-  position:absolute;
-  width:480px;
-  height:480px;
-  border-radius:50%;
+.hero::before{
+  content:"";position:absolute;width:480px;height:480px;border-radius:50%;
   border:1px solid rgba(214,173,85,.13);
-  box-shadow:
-    0 0 100px rgba(214,173,85,.07),
-    inset 0 0 100px rgba(214,173,85,.04);
+  box-shadow:0 0 100px rgba(214,173,85,.07),inset 0 0 100px rgba(214,173,85,.04)
 }
-
-.hero-content {
-  position:relative;
-  max-width:760px;
+.hero-content{position:relative;max-width:760px}
+.hero h1{
+  font-size:clamp(42px,8vw,82px);line-height:1.05;
+  letter-spacing:-3px;margin-bottom:24px
 }
-
-.hero h1 {
-  font-size:clamp(42px,8vw,82px);
-  line-height:1.05;
-  letter-spacing:-3px;
-  margin-bottom:24px;
+.hero h1 span{color:var(--gold2)}
+.hero p{
+  color:var(--muted);font-size:15px;line-height:1.9;
+  max-width:550px;margin:0 auto 35px
 }
-
-.hero h1 span { color:var(--gold2); }
-
-.hero p {
-  color:var(--muted);
-  font-size:15px;
-  line-height:1.9;
-  max-width:550px;
-  margin:0 auto 35px;
+.primary-button{
+  border:0;background:linear-gradient(135deg,#f1d58c,#bd8c37);
+  color:#17120a;padding:14px 27px;border-radius:8px;
+  font-weight:800;font-size:13px;transition:.2s
 }
-
-.primary-button {
-  border:0;
-  background:linear-gradient(135deg,#f1d58c,#bd8c37);
-  color:#17120a;
-  padding:14px 27px;
-  border-radius:8px;
-  font-weight:800;
-  font-size:13px;
-  transition:.2s;
+.primary-button:hover{
+  transform:translateY(-2px);box-shadow:0 8px 30px rgba(214,173,85,.2)
 }
-
-.primary-button:hover {
-  transform:translateY(-2px);
-  box-shadow:0 8px 30px rgba(214,173,85,.2);
+.secondary-button{
+  border:1px solid var(--line);background:transparent;color:var(--gold2);
+  padding:13px 24px;border-radius:8px;font-weight:700;font-size:13px
 }
-
-.secondary-button {
-  border:1px solid var(--line);
-  background:transparent;
-  color:var(--gold2);
-  padding:13px 24px;
-  border-radius:8px;
-  font-weight:700;
-  font-size:13px;
+.section{padding:65px 7%}
+.section-heading{text-align:center;margin-bottom:35px}
+.section-heading small{
+  display:block;color:var(--gold);letter-spacing:4px;
+  font-size:10px;font-weight:800;margin-bottom:12px
 }
+.section-heading h2{font-size:clamp(27px,4vw,40px)}
+.section-heading p{color:var(--muted);font-size:13px;margin-top:12px}
 
-.section { padding:65px 7%; }
-
-.section-heading {
-  text-align:center;
-  margin-bottom:35px;
+.apps-section{max-width:1200px;margin:auto;padding:65px 6%}
+.apps-top{text-align:center;margin-bottom:35px}
+.apps-top small{
+  color:var(--gold);font-size:10px;letter-spacing:4px;font-weight:800
 }
-
-.section-heading small {
-  display:block;
-  color:var(--gold);
-  letter-spacing:4px;
-  font-size:10px;
-  font-weight:800;
-  margin-bottom:12px;
+.apps-top h1{font-size:clamp(30px,5vw,44px);margin:13px 0}
+.apps-top p{color:var(--muted);font-size:13px}
+.search-wrap{max-width:520px;margin:28px auto 35px;position:relative}
+.search-wrap input{
+  width:100%;padding:16px 20px 16px 48px;background:#121212;
+  color:white;border:1px solid var(--line);border-radius:10px;
+  outline:none;font-size:13px
 }
-
-.section-heading h2 {
-  font-size:clamp(27px,4vw,40px);
+.search-wrap input:focus{border-color:var(--gold)}
+.search-icon{position:absolute;left:17px;top:14px;color:var(--gold);font-size:18px}
+.apps-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px
 }
-
-.section-heading p {
-  color:var(--muted);
-  font-size:13px;
-  margin-top:12px;
+.app-card{
+  min-width:0;padding:17px 12px;border:1px solid rgba(255,255,255,.07);
+  background:linear-gradient(145deg,#151515,#0d0d0d);border-radius:12px;
+  text-align:center;transition:.2s;cursor:pointer;color:var(--text);width:100%
 }
-
-.apps-section {
-  max-width:1200px;
-  margin:auto;
-  padding:65px 6%;
+.app-card:hover{
+  border-color:var(--gold);transform:translateY(-3px);background:#19160f
 }
-
-.apps-top {
-  text-align:center;
-  margin-bottom:35px;
+.app-icon{
+  width:62px;height:62px;object-fit:cover;border-radius:15px;
+  background:#222;margin:0 auto 12px;display:block;
+  border:1px solid rgba(214,173,85,.2)
 }
-
-.apps-top small {
-  color:var(--gold);
-  font-size:10px;
-  letter-spacing:4px;
-  font-weight:800;
+.app-card h3{font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.card-category{color:var(--gold);font-size:10px;margin-top:6px}
+.card-description{
+  color:var(--muted);font-size:11px;line-height:1.5;margin-top:10px;
+  overflow-wrap:anywhere
 }
-
-.apps-top h1 {
-  font-size:clamp(30px,5vw,44px);
-  margin:13px 0;
+.card-details{
+  display:block;color:var(--gold2);font-size:10px;font-weight:800;
+  margin-top:15px;letter-spacing:.5px
 }
-
-.apps-top p {
-  color:var(--muted);
-  font-size:13px;
+.empty-state{
+  text-align:center;padding:55px 15px;color:var(--muted);
+  font-size:13px;grid-column:1/-1
 }
-
-.search-wrap {
-  max-width:520px;
-  margin:28px auto 35px;
-  position:relative;
+footer{
+  border-top:1px solid var(--line);padding:25px 15px;
+  text-align:center;color:#777;font-size:11px
 }
-
-.search-wrap input {
-  width:100%;
-  padding:16px 20px 16px 48px;
-  background:#121212;
-  color:white;
-  border:1px solid var(--line);
-  border-radius:10px;
-  outline:none;
-  font-size:13px;
-}
-
-.search-wrap input:focus { border-color:var(--gold); }
-
-.search-icon {
-  position:absolute;
-  left:17px;
-  top:14px;
-  color:var(--gold);
-  font-size:18px;
-}
-
-.apps-grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(165px,1fr));
-  gap:14px;
-}
-
-.app-card {
-  min-width:0;
-  padding:17px 12px;
-  border:1px solid rgba(255,255,255,.07);
-  background:linear-gradient(145deg,#151515,#0d0d0d);
-  border-radius:12px;
-  text-align:center;
-  transition:.2s;
-  cursor:pointer;
-  color:var(--text);
-  width:100%;
-}
-
-.app-card:hover {
-  border-color:var(--gold);
-  transform:translateY(-3px);
-  background:#19160f;
-}
-
-.app-icon {
-  width:62px;
-  height:62px;
-  object-fit:cover;
-  border-radius:15px;
-  background:#222;
-  margin:0 auto 12px;
-  display:block;
-  border:1px solid rgba(214,173,85,.2);
-}
-
-.app-card h3 {
-  font-size:13px;
-  font-weight:700;
-  white-space:normal;
-  overflow-wrap:anywhere;
-}
-
-.card-category {
-  color:var(--gold);
-  font-size:10px;
-  margin-top:6px;
-}
-
-.card-description {
-  color:var(--muted);
-  font-size:11px;
-  line-height:1.5;
-  margin-top:10px;
-  white-space:normal;
-  overflow-wrap:anywhere;
-}
-
-.card-details {
-  display:block;
-  color:var(--gold2);
-  font-size:10px;
-  font-weight:800;
-  margin-top:15px;
-  letter-spacing:.5px;
-}
-
-.empty-state {
-  text-align:center;
-  padding:55px 15px;
-  color:var(--muted);
-  font-size:13px;
-  grid-column:1/-1;
-}
-
-footer {
-  border-top:1px solid var(--line);
-  padding:25px 15px;
-  text-align:center;
-  color:#777;
-  font-size:11px;
-}
-
-footer strong {
-  color:var(--gold);
-  font-weight:700;
-}
+footer strong{color:var(--gold);font-weight:700}
 
 /* MODALS */
-
-.modal-overlay {
-  position:fixed;
-  inset:0;
-  z-index:100;
-  background:rgba(0,0,0,.82);
-  backdrop-filter:blur(9px);
-  display:none;
-  align-items:center;
-  justify-content:center;
-  padding:18px;
+.modal-overlay{
+  position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.82);
+  backdrop-filter:blur(9px);display:none;align-items:center;
+  justify-content:center;padding:18px
 }
-
-.modal-overlay.active { display:flex!important; }
-body.modal-open { overflow:hidden; }
-
-.modal {
-  width:100%;
-  max-width:460px;
-  max-height:90vh;
-  overflow-y:auto;
-  background:#111;
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:28px;
-  position:relative;
+.modal-overlay.active{display:flex!important}
+body.modal-open{overflow:hidden}
+.modal{
+  width:100%;max-width:460px;max-height:90vh;overflow-y:auto;
+  background:#111;border:1px solid var(--line);border-radius:16px;
+  padding:28px;position:relative
 }
-
-.close-button {
-  position:absolute;
-  top:13px;
-  right:15px;
-  border:0;
-  background:transparent;
-  color:#aaa;
-  font-size:25px;
+.close-button{
+  position:absolute;top:13px;right:15px;border:0;
+  background:transparent;color:#aaa;font-size:25px
 }
-
-.detail-icon {
-  width:82px;
-  height:82px;
-  border-radius:19px;
-  object-fit:cover;
-  display:block;
-  margin:5px auto 18px;
-  background:#222;
+.detail-icon{
+  width:82px;height:82px;border-radius:19px;object-fit:cover;
+  display:block;margin:5px auto 18px;background:#222
 }
-
-.modal h2 {
-  text-align:center;
-  font-size:23px;
-  margin-bottom:8px;
+.modal h2{text-align:center;font-size:23px;margin-bottom:8px}
+.detail-category{text-align:center;color:var(--gold);font-size:11px;margin-bottom:20px}
+.detail-description{
+  color:#aaa;font-size:13px;line-height:1.8;margin-bottom:22px;
+  text-align:center;overflow-wrap:anywhere
 }
-
-.detail-category {
-  text-align:center;
-  color:var(--gold);
-  font-size:11px;
-  margin-bottom:20px;
+.detail-info{
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  padding:15px 0;margin-bottom:20px
 }
-
-.detail-description {
-  color:#aaa;
-  font-size:13px;
-  line-height:1.8;
-  margin-bottom:22px;
-  text-align:center;
-  overflow-wrap:anywhere;
+.detail-row{
+  display:flex;justify-content:space-between;gap:15px;padding:7px 0;font-size:12px
 }
-
-.detail-info {
-  border-top:1px solid var(--line);
-  border-bottom:1px solid var(--line);
-  padding:15px 0;
-  margin-bottom:20px;
-}
-
-.detail-row {
-  display:flex;
-  justify-content:space-between;
-  gap:15px;
-  padding:7px 0;
-  font-size:12px;
-}
-
-.detail-row span:first-child { color:var(--muted); }
-
-.detail-row span:last-child {
-  text-align:right;
-  overflow-wrap:anywhere;
-}
-
-.download-button {
-  display:block;
-  width:100%;
-  text-align:center;
-  padding:14px;
-  border-radius:8px;
-  background:linear-gradient(135deg,#f1d58c,#bd8c37);
-  color:#17120a;
-  font-size:13px;
-  font-weight:800;
-  border:0;
+.detail-row span:first-child{color:var(--muted)}
+.detail-row span:last-child{text-align:right;overflow-wrap:anywhere}
+.download-button{
+  display:block;width:100%;text-align:center;padding:14px;border-radius:8px;
+  background:linear-gradient(135deg,#f1d58c,#bd8c37);color:#17120a;
+  font-size:13px;font-weight:800;border:0
 }
 
 /* FORMS */
-
-.form-group { margin:15px 0; }
-
-.form-group label {
-  display:block;
-  color:var(--gold2);
-  font-size:11px;
-  font-weight:700;
-  margin-bottom:8px;
+.form-group{margin:15px 0}
+.form-group label{
+  display:block;color:var(--gold2);font-size:11px;
+  font-weight:700;margin-bottom:8px
 }
-
-.form-group input,
-.form-group textarea,
-.form-group select {
-  width:100%;
-  padding:13px;
-  border:1px solid var(--line);
-  border-radius:8px;
-  background:#080808;
-  color:white;
-  outline:none;
-  font-size:13px;
+.form-group input,.form-group textarea,.form-group select{
+  width:100%;padding:13px;border:1px solid var(--line);border-radius:8px;
+  background:#080808;color:white;outline:none;font-size:13px
 }
-
-.form-group input:focus,
-.form-group textarea:focus,
-.form-group select:focus {
-  border-color:var(--gold);
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{
+  border-color:var(--gold)
 }
-
-.form-group textarea {
-  min-height:100px;
-  resize:vertical;
+.form-group textarea{min-height:100px;resize:vertical}
+.form-group input[type="file"]{padding:10px}
+.form-actions{display:flex;gap:10px;margin-top:20px}
+.form-actions button{flex:1}
+.admin-modal{max-width:700px}
+.admin-title{
+  text-align:center;color:var(--gold2);font-size:24px;margin:10px 0 25px
 }
-
-.form-group input[type="file"] { padding:10px; }
-
-.form-actions {
-  display:flex;
-  gap:10px;
-  margin-top:20px;
+.admin-section-title{
+  font-size:14px;color:var(--gold);border-bottom:1px solid var(--line);
+  padding-bottom:10px;margin:25px 0 15px
 }
-
-.form-actions button { flex:1; }
-
-.admin-modal { max-width:700px; }
-
-.admin-title {
-  text-align:center;
-  color:var(--gold2);
-  font-size:24px;
-  margin:10px 0 25px;
+.message{font-size:12px;line-height:1.6;margin-top:12px;overflow-wrap:anywhere}
+.message.error{color:var(--danger)}
+.message.success{color:var(--success)}
+.admin-apps-list{display:grid;gap:10px}
+.admin-app-item{
+  display:flex;align-items:center;gap:10px;padding:13px;
+  border:1px solid var(--line);border-radius:9px;background:#0b0b0b
 }
-
-.admin-section-title {
-  font-size:14px;
-  color:var(--gold);
-  border-bottom:1px solid var(--line);
-  padding-bottom:10px;
-  margin:25px 0 15px;
+.admin-app-info{flex:1;min-width:0}
+.admin-app-info strong{display:block;font-size:12px;overflow-wrap:anywhere}
+.admin-app-info small{display:block;color:var(--muted);margin-top:5px;font-size:10px}
+.admin-app-actions{display:flex;gap:6px}
+.admin-action{
+  padding:8px 11px;border:1px solid var(--line);background:#171717;
+  color:var(--gold2);border-radius:6px;font-size:10px;font-weight:700
 }
-
-.message {
-  font-size:12px;
-  line-height:1.6;
-  margin-top:12px;
-  overflow-wrap:anywhere;
-}
-
-.message.error { color:var(--danger); }
-.message.success { color:var(--success); }
-
-.admin-apps-list {
-  display:grid;
-  gap:10px;
-}
-
-.admin-app-item {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:13px;
-  border:1px solid var(--line);
-  border-radius:9px;
-  background:#0b0b0b;
-}
-
-.admin-app-info {
-  flex:1;
-  min-width:0;
-}
-
-.admin-app-info strong {
-  display:block;
-  font-size:12px;
-  overflow-wrap:anywhere;
-}
-
-.admin-app-info small {
-  display:block;
-  color:var(--muted);
-  margin-top:5px;
-  font-size:10px;
-}
-
-.admin-app-actions {
-  display:flex;
-  gap:6px;
-}
-
-.admin-action {
-  padding:8px 11px;
-  border:1px solid var(--line);
-  background:#171717;
-  color:var(--gold2);
-  border-radius:6px;
-  font-size:10px;
-  font-weight:700;
-}
-
-.admin-action.delete {
-  color:var(--danger);
-  border-color:rgba(255,98,98,.3);
-}
+.admin-action.delete{color:var(--danger);border-color:rgba(255,98,98,.3)}
 
 /* UPLOAD PROGRESS */
-
-.upload-box {
-  display:none;
-  margin-top:14px;
-  padding:14px;
-  background:#0b0b0b;
-  border:1px solid var(--line);
-  border-radius:10px;
+.upload-box{
+  display:none;margin-top:14px;padding:14px;background:#0b0b0b;
+  border:1px solid var(--line);border-radius:10px
 }
-
-.upload-heading {
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  font-size:12px;
-  margin-bottom:10px;
+.upload-heading{
+  display:flex;justify-content:space-between;gap:10px;font-size:12px;margin-bottom:10px
 }
-
-.upload-heading strong { color:var(--gold2); }
-
-.upload-track {
-  height:9px;
-  width:100%;
-  background:#292929;
-  border-radius:20px;
-  overflow:hidden;
+.upload-heading strong{color:var(--gold2)}
+.upload-track{height:9px;width:100%;background:#292929;border-radius:20px;overflow:hidden}
+.upload-fill{
+  height:100%;width:0%;background:linear-gradient(90deg,#bd8c37,#f2d58a);
+  border-radius:20px;transition:width .15s
 }
-
-.upload-fill {
-  height:100%;
-  width:0%;
-  background:linear-gradient(90deg,#bd8c37,#f2d58a);
-  border-radius:20px;
-  transition:width .15s;
+.upload-meta{
+  display:flex;justify-content:space-between;gap:10px;
+  margin-top:9px;color:var(--muted);font-size:10px;overflow-wrap:anywhere
 }
-
-.upload-meta {
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  margin-top:9px;
-  color:var(--muted);
-  font-size:10px;
-  overflow-wrap:anywhere;
+.upload-destination{
+  color:var(--muted);font-size:10px;line-height:1.5;
+  overflow-wrap:anywhere;margin-top:10px
 }
-
-.upload-destination {
-  color:var(--muted);
-  font-size:10px;
-  line-height:1.5;
-  overflow-wrap:anywhere;
-  margin-top:10px;
+.cancel-upload-button{
+  margin-top:12px;padding:8px 13px;border:1px solid rgba(255,98,98,.4);
+  border-radius:6px;color:var(--danger);background:transparent;
+  font-size:11px;font-weight:700;display:none
 }
+button:disabled{opacity:.55;cursor:not-allowed}
 
-.cancel-upload-button {
-  margin-top:12px;
-  padding:8px 13px;
-  border:1px solid rgba(255,98,98,.4);
-  border-radius:6px;
-  color:var(--danger);
-  background:transparent;
-  font-size:11px;
-  font-weight:700;
+@media(max-width:700px){
+  header{height:66px;padding:0 5%}
+  .logo{font-size:17px}
+  nav{gap:15px}
+  .nav-link{font-size:11px}
+  .hero{min-height:510px;padding:75px 6%}
+  .hero h1{letter-spacing:-2px}
+  .section{padding:45px 5%}
+  .apps-section{padding:45px 5%}
+  .apps-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .app-card{padding:15px 8px}
+  .modal{padding:25px 18px}
+  .admin-app-item{flex-wrap:wrap}
 }
-
-button:disabled {
-  opacity:.55;
-  cursor:not-allowed;
-}
-
-/* MOBILE */
-
-@media(max-width:700px) {
-  header {
-    height:66px;
-    padding:0 5%;
-  }
-
-  .logo { font-size:17px; }
-  nav { gap:15px; }
-  .nav-link { font-size:11px; }
-
-  .hero {
-    min-height:510px;
-    padding:75px 6%;
-  }
-
-  .hero h1 { letter-spacing:-2px; }
-  .section { padding:45px 5%; }
-  .apps-section { padding:45px 5%; }
-
-  .apps-grid {
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:10px;
-  }
-
-  .app-card { padding:15px 8px; }
-  .modal { padding:25px 18px; }
-  .admin-app-item { flex-wrap:wrap; }
-}
-
-@media(max-width:390px) {
-  .logo { font-size:15px; }
-  nav { gap:10px; }
-  .nav-link { font-size:10px; }
+@media(max-width:390px){
+  .logo{font-size:15px}
+  nav{gap:10px}
+  .nav-link{font-size:10px}
 }
 </style>
 </head>
 
 <body>
-
 <header>
-  <a href="#home" class="logo" id="logo">
-    BY <span>NIDHIN</span>
-  </a>
-
+  <a href="#home" class="logo" id="logo">BY <span>NIDHIN</span></a>
   <nav>
-    <button class="nav-link active" data-page="home">HOME</button>
-    <button class="nav-link" data-page="apps">APPS</button>
+    <button class="nav-link active" data-page="home" type="button">HOME</button>
+    <button class="nav-link" data-page="apps" type="button">APPS</button>
   </nav>
 </header>
 
 <main>
-
   <section class="page active" id="page-home">
-
     <div class="hero">
       <div class="hero-content">
         <h1>APPS BY <span>NIDHIN</span></h1>
-
         <p>
           Discover apps and games created by Nidhin.
           Explore useful applications and enjoy your digital experience.
         </p>
-
-        <button class="primary-button" id="exploreButton">
+        <button class="primary-button" id="exploreButton" type="button">
           EXPLORE APPS
         </button>
       </div>
@@ -728,18 +322,15 @@ button:disabled {
       </div>
 
       <div style="text-align:center;margin-top:30px">
-        <button class="secondary-button" id="viewAllApps">
+        <button class="secondary-button" id="viewAllApps" type="button">
           VIEW ALL APPS
         </button>
       </div>
     </section>
-
   </section>
 
   <section class="page" id="page-apps">
-
     <div class="apps-section">
-
       <div class="apps-top">
         <small>BY NIDHIN COLLECTION</small>
         <h1>All Applications</h1>
@@ -748,12 +339,8 @@ button:disabled {
 
       <div class="search-wrap">
         <span class="search-icon">⌕</span>
-        <input
-          type="search"
-          id="appSearch"
-          placeholder="Search apps..."
-          autocomplete="off"
-        >
+        <input type="search" id="appSearch"
+          placeholder="Search apps..." autocomplete="off">
       </div>
 
       <div class="apps-grid" id="appsGrid">
@@ -761,11 +348,8 @@ button:disabled {
       </div>
 
       <p id="appsStatus" class="message" style="text-align:center"></p>
-
     </div>
-
   </section>
-
 </main>
 
 <footer>
@@ -775,7 +359,6 @@ button:disabled {
 <!-- APP DETAILS MODAL -->
 <div class="modal-overlay" id="appModal">
   <div class="modal">
-
     <button class="close-button" id="closeAppModal" type="button">×</button>
 
     <img src="" alt="App icon" class="detail-icon" id="detailIcon">
@@ -790,12 +373,10 @@ button:disabled {
         <span>Version</span>
         <span id="detailVersion">—</span>
       </div>
-
       <div class="detail-row">
         <span>File size</span>
         <span id="detailSize">—</span>
       </div>
-
       <div class="detail-row">
         <span>Updated</span>
         <span id="detailDate">—</span>
@@ -803,30 +384,22 @@ button:disabled {
     </div>
 
     <a href="#" class="download-button" id="downloadButton"
-       target="_blank" rel="noopener">
-      DOWNLOAD APK
-    </a>
-
+       target="_blank" rel="noopener">DOWNLOAD APK</a>
   </div>
 </div>
-
 
 <!-- LOGIN MODAL -->
 <div class="modal-overlay" id="loginModal">
   <div class="modal">
-
     <button class="close-button" id="closeLoginModal" type="button">×</button>
 
-    <h2 style="color:var(--gold2);margin:10px 0 8px">
-      Creator Login
-    </h2>
+    <h2 style="color:var(--gold2);margin:10px 0 8px">Creator Login</h2>
 
     <p style="text-align:center;color:var(--muted);font-size:12px">
       Sign in to manage your applications.
     </p>
 
     <form id="loginForm">
-
       <div class="form-group">
         <label>Email Address</label>
         <input type="email" id="loginEmail"
@@ -846,15 +419,12 @@ button:disabled {
 
       <p id="loginMessage" class="message"></p>
     </form>
-
   </div>
 </div>
-
 
 <!-- ADMIN MODAL -->
 <div class="modal-overlay" id="adminModal">
   <div class="modal admin-modal">
-
     <button class="close-button" id="closeAdminModal" type="button">×</button>
 
     <h2 class="admin-title">CREATOR DASHBOARD</h2>
@@ -863,7 +433,6 @@ button:disabled {
       <span style="color:var(--muted);font-size:11px" id="adminEmail">
         Creator account
       </span>
-
       <button class="admin-action" id="logoutButton" type="button">
         LOGOUT
       </button>
@@ -872,11 +441,9 @@ button:disabled {
     <h3 class="admin-section-title">UPLOAD NEW APPLICATION</h3>
 
     <form id="appForm">
-
       <div class="form-group">
         <label>Application Name</label>
-        <input type="text" id="appTitle"
-          placeholder="Enter app name" required>
+        <input type="text" id="appTitle" placeholder="Enter app name" required>
       </div>
 
       <div class="form-group">
@@ -924,7 +491,6 @@ button:disabled {
       <p id="adminMessage" class="message"></p>
 
       <div class="upload-box" id="uploadBox">
-
         <div class="upload-heading">
           <span id="uploadStatus">Preparing upload...</span>
           <strong id="uploadPercent">0%</strong>
@@ -940,16 +506,12 @@ button:disabled {
         </div>
 
         <p class="upload-destination" id="uploadDestination">
-          Storage destination: apk-files
+          Storage destination: Not selected
         </p>
 
         <button type="button" class="cancel-upload-button"
-          id="cancelUploadButton">
-          CANCEL UPLOAD
-        </button>
-
+          id="cancelUploadButton">CANCEL UPLOAD</button>
       </div>
-
     </form>
 
     <h3 class="admin-section-title">MANAGE APPLICATIONS</h3>
@@ -957,19 +519,19 @@ button:disabled {
     <div class="admin-apps-list" id="adminAppsList">
       <div class="empty-state">Loading applications...</div>
     </div>
-
   </div>
 </div>
-
 
 <script>
 /* =====================================
    CONFIGURATION
 ===================================== */
 
-const SUPABASE_URL = "https://cxvwxfbktcirnroqdewz.supabase.co";
+const SUPABASE_URL =
+  "https://cxvwxfbktcirnroqdewz.supabase.co";
 
-const SUPABASE_KEY = "sb_publishable_YCDzyGKOw7YTdQNw9Fyt3A_YvX4d5y4";
+const SUPABASE_KEY =
+  "sb_publishable_YCDzyGKOw7YTdQNw9Fyt3A_YvX4d5y4";
 
 const GITHUB_WORKER_URL =
   "https://apps-nidhin-release-upload.vvava4275.workers.dev";
@@ -1001,6 +563,7 @@ let currentUser = null;
 let activeUpload = null;
 let activeUploadType = null;
 let uploadCancelled = false;
+let uploadStarted = false;
 
 
 /* =====================================
@@ -1033,7 +596,9 @@ function clearMessage(id) {
 
 function isAllowedUser(user) {
   return !!user &&
-    ALLOWED_EMAILS.includes(String(user.email || "").toLowerCase());
+    ALLOWED_EMAILS.includes(
+      String(user.email || "").toLowerCase()
+    );
 }
 
 function openModal(id) {
@@ -1067,6 +632,11 @@ function closeAppDetails() {
   closeModal("appModal");
 }
 
+
+/* =====================================
+   NAVIGATION
+===================================== */
+
 function navigate(page) {
   if (!["home", "apps"].includes(page)) page = "home";
 
@@ -1077,7 +647,10 @@ function navigate(page) {
   $("page-" + page)?.classList.add("active");
 
   document.querySelectorAll(".nav-link").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === page);
+    button.classList.toggle(
+      "active",
+      button.dataset.page === page
+    );
   });
 
   if (page === "apps") {
@@ -1085,15 +658,20 @@ function navigate(page) {
     renderApps(allApps);
   }
 
-  window.scrollTo({ top:0, behavior:"smooth" });
+  window.scrollTo({top:0,behavior:"smooth"});
 }
+
+
+/* =====================================
+   FILE HELPERS
+===================================== */
 
 function getFileUrl(bucket, path) {
   if (!path) return "";
 
   if (/^https?:\/\//i.test(path)) return path;
 
-  const { data } = supabaseClient.storage
+  const {data} = supabaseClient.storage
     .from(bucket)
     .getPublicUrl(path);
 
@@ -1107,7 +685,9 @@ function getIcon(app) {
 }
 
 function formatFileSize(bytes) {
-  if (!bytes || bytes <= 0) return "—";
+  if (bytes === null || bytes === undefined || bytes < 0) {
+    return "—";
+  }
 
   if (bytes < 1024 * 1024) {
     return (bytes / 1024).toFixed(1) + " KB";
@@ -1126,6 +706,15 @@ function formatDate(value) {
   return date.toLocaleDateString("en-IN");
 }
 
+function createFilePath(file) {
+  const cleanName = file.name.replace(
+    /[^a-zA-Z0-9._-]/g,
+    "_"
+  );
+
+  return Date.now() + "_" + cleanName;
+}
+
 
 /* =====================================
    LOAD APPLICATIONS
@@ -1141,10 +730,10 @@ async function loadApps() {
   }
 
   try {
-    const { data, error } = await supabaseClient
+    const {data,error} = await supabaseClient
       .from(APP_TABLE)
       .select("*")
-      .order("created_at", { ascending:false });
+      .order("created_at",{ascending:false});
 
     if (error) throw error;
 
@@ -1161,7 +750,7 @@ async function loadApps() {
       allApps.length + " applications available";
 
   } catch (error) {
-    console.error("Load apps error:", error);
+    console.error("Load apps error:",error);
 
     if (grid) {
       grid.innerHTML =
@@ -1185,7 +774,6 @@ async function loadApps() {
 
 function createAppCard(app) {
   const icon = getIcon(app);
-
   const button = document.createElement("button");
 
   button.type = "button";
@@ -1210,7 +798,7 @@ function createAppCard(app) {
     <span class="card-details">VIEW DETAILS →</span>
   `;
 
-  button.addEventListener("click", () => {
+  button.addEventListener("click",() => {
     openAppDetails(app.id);
   });
 
@@ -1245,7 +833,7 @@ function renderFeaturedApps() {
 
   container.innerHTML = "";
 
-  const featured = allApps.slice(0, 4);
+  const featured = allApps.slice(0,4);
 
   if (!featured.length) {
     container.innerHTML =
@@ -1287,7 +875,7 @@ function openAppDetails(appId) {
   $("detailIcon").src = getIcon(app) || "";
 
   const apkUrl = app.apk_url ||
-    (app.apk_path ? getFileUrl(APK_BUCKET, app.apk_path) : "");
+    (app.apk_path ? getFileUrl(APK_BUCKET,app.apk_path) : "");
 
   const download = $("downloadButton");
 
@@ -1331,16 +919,21 @@ async function handleLogin(event) {
 
   const email = $("loginEmail").value.trim().toLowerCase();
   const password = $("loginPassword").value;
+
+  if (!ALLOWED_EMAILS.includes(email)) {
+    showMessage("loginMessage","This account is not authorized.","error");
+    return;
+  }
+
   const button = $("loginButton");
-
   button.disabled = true;
-  button.textContent = "LOGGING IN...";
-
-  showMessage("loginMessage", "Checking account...");
+  button.textContent = "SIGNING IN...";
 
   try {
-    const { data, error } = await supabaseClient.auth
-      .signInWithPassword({ email, password });
+    const {data,error} = await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
 
     if (error) throw error;
 
@@ -1350,18 +943,12 @@ async function handleLogin(event) {
     }
 
     currentUser = data.user;
-    $("loginForm").reset();
 
     closeLogin();
     await openAdmin();
 
   } catch (error) {
-    showMessage(
-      "loginMessage",
-      error.message || "Login failed.",
-      "error"
-    );
-
+    showMessage("loginMessage",error.message || "Login failed.","error");
   } finally {
     button.disabled = false;
     button.textContent = "LOGIN";
@@ -1375,7 +962,7 @@ async function handleLogin(event) {
 
 async function initializeAuth() {
   try {
-    const { data, error } = await supabaseClient.auth.getSession();
+    const {data,error} = await supabaseClient.auth.getSession();
 
     if (error) throw error;
 
@@ -1386,8 +973,17 @@ async function initializeAuth() {
       currentUser = null;
     }
 
+    supabaseClient.auth.onAuthStateChange((_event,session) => {
+      currentUser = session?.user || null;
+
+      if (currentUser && !isAllowedUser(currentUser)) {
+        supabaseClient.auth.signOut();
+        currentUser = null;
+      }
+    });
+
   } catch (error) {
-    console.error("Authentication error:", error);
+    console.error("Auth initialization error:",error);
     currentUser = null;
   }
 }
@@ -1408,8 +1004,8 @@ async function openAdmin() {
   closeLogin();
   openModal("adminModal");
 
-  renderAdminApps();
   await loadApps();
+  renderAdminApps();
 }
 
 
@@ -1418,29 +1014,25 @@ async function openAdmin() {
 ===================================== */
 
 async function handleLogout() {
-  const button = $("logoutButton");
-
-  button.disabled = true;
-
   try {
-    const { error } = await supabaseClient.auth.signOut();
+    const {error} = await supabaseClient.auth.signOut();
 
     if (error) throw error;
 
     currentUser = null;
     closeAdmin();
+    openLogin();
+
+    showMessage("loginMessage","Logged out successfully.","success");
 
   } catch (error) {
-    alert(error.message || "Logout failed.");
-
-  } finally {
-    button.disabled = false;
+    showMessage("adminMessage",error.message || "Logout failed.","error");
   }
 }
 
 
 /* =====================================
-   ADMIN APP LIST
+   ADMIN APPLICATION LIST
 ===================================== */
 
 function renderAdminApps() {
@@ -1451,7 +1043,7 @@ function renderAdminApps() {
 
   if (!allApps.length) {
     container.innerHTML =
-      '<div class="empty-state">No applications available.</div>';
+      '<div class="empty-state">No applications uploaded yet.</div>';
     return;
   }
 
@@ -1459,87 +1051,82 @@ function renderAdminApps() {
     const item = document.createElement("div");
     item.className = "admin-app-item";
 
-    const info = document.createElement("div");
-    info.className = "admin-app-info";
+    const icon = getIcon(app);
 
-    const title = document.createElement("strong");
-    title.textContent = app.title || "Untitled App";
+    item.innerHTML = `
+      <img src="${escapeHTML(icon || "")}"
+        alt="" class="admin-app-icon"
+        onerror="this.style.opacity='.2'">
 
-    const small = document.createElement("small");
-    small.textContent =
-      (app.category || "Apps") +
-      " • Version " + (app.version || "—");
+      <div class="admin-app-info">
+        <strong>${escapeHTML(app.title || "Untitled App")}</strong>
+        <small>
+          ${escapeHTML(app.category || "Apps")}
+          · ${escapeHTML(app.version || "—")}
+          · ${formatFileSize(app.apk_size)}
+        </small>
+      </div>
 
-    info.append(title, small);
+      <div class="admin-app-actions">
+        <a class="admin-action"
+          href="edit.html?id=${encodeURIComponent(app.id)}">
+          EDIT
+        </a>
 
-    const actions = document.createElement("div");
-    actions.className = "admin-app-actions";
+        <button class="admin-action delete-action"
+          type="button" data-delete-id="${escapeHTML(app.id)}">
+          DELETE
+        </button>
+      </div>
+    `;
 
-    const editButton = document.createElement("button");
-    editButton.type = "button";
-    editButton.className = "admin-action";
-    editButton.textContent = "EDIT";
+    item.querySelector("[data-delete-id]")
+      .addEventListener("click",() => deleteApp(app.id));
 
-    editButton.addEventListener("click", () => {
-      window.location.href =
-        "edit.html?id=" + encodeURIComponent(app.id);
-    });
-
-    const deleteButton = document.createElement("button");
-    deleteButton.type = "button";
-    deleteButton.className = "admin-action delete";
-    deleteButton.textContent = "DELETE";
-
-    deleteButton.addEventListener("click", () => {
-      deleteApp(app);
-    });
-
-    actions.append(editButton, deleteButton);
-    item.append(info, actions);
     container.appendChild(item);
   });
 }
 
 
 /* =====================================
-   DELETE APP
+   DELETE APPLICATION
 ===================================== */
 
-async function deleteApp(app) {
+async function deleteApp(appId) {
   if (!currentUser || !isAllowedUser(currentUser)) {
-    alert("Please login first.");
+    openLogin();
     return;
   }
 
-  const confirmed = confirm(
-    "Delete " + app.title +
-    "?\nThis action cannot be undone."
+  const app = allApps.find(
+    item => String(item.id) === String(appId)
   );
 
-  if (!confirmed) return;
+  if (!app) return;
+
+  if (!confirm(`Delete "${app.title}" permanently?`)) return;
 
   try {
-    const { error } = await supabaseClient
+    const {error} = await supabaseClient
       .from(APP_TABLE)
       .delete()
-      .eq("id", app.id);
+      .eq("id",appId);
 
     if (error) throw error;
 
-    await loadApps();
-
-    showMessage(
-      "adminMessage",
-      "Application deleted successfully.",
-      "success"
+    allApps = allApps.filter(
+      item => String(item.id) !== String(appId)
     );
+
+    renderApps(allApps);
+    renderFeaturedApps();
+    renderAdminApps();
+
+    showMessage("adminMessage","Application deleted successfully.","success");
 
   } catch (error) {
-    showMessage(
-      "adminMessage",
-      error.message || "Unable to delete application.",
-      "error"
-    );
+    console.error("Delete error:",error);
+    showMessage("adminMessage",error.message || "Delete failed.","error");
   }
 }
 
@@ -1548,241 +1135,64 @@ async function deleteApp(app) {
    UPLOAD PROGRESS UI
 ===================================== */
 
-function showUploadBox() {
-  $("uploadBox").style.display = "block";
-}
-
-function updateUploadProgress(percent, uploaded, total) {
-  percent = Math.min(100, Math.max(0, percent));
-
-  $("uploadPercent").textContent = percent.toFixed(1) + "%";
-  $("uploadFill").style.width = percent + "%";
-
-  $("uploadMB").textContent =
-    formatFileSize(uploaded) + " / " + formatFileSize(total);
-}
-
-function resetUploadProgress() {
-  $("uploadPercent").textContent = "0%";
+function resetUploadUI() {
+  $("uploadBox").style.display = "none";
   $("uploadFill").style.width = "0%";
+  $("uploadPercent").textContent = "0%";
   $("uploadMB").textContent = "0 MB / 0 MB";
   $("uploadSpeed").textContent = "";
   $("uploadStatus").textContent = "Preparing upload...";
+  $("uploadDestination").textContent = "Storage destination: Not selected";
+  $("cancelUploadButton").style.display = "none";
 }
 
+function showUploadUI(destination,totalBytes) {
+  $("uploadBox").style.display = "block";
+  $("cancelUploadButton").style.display = "inline-block";
 
-/* =====================================
-   UPLOAD TO SUPABASE (TUS)
-===================================== */
+  $("uploadFill").style.width = "0%";
+  $("uploadPercent").textContent = "0%";
+  $("uploadMB").textContent =
+    "0 MB / " + formatFileSize(totalBytes);
 
-async function uploadFile(file, bucket, path, progressPrefix) {
-  if (!file) return null;
-
-  const { data: sessionData } =
-    await supabaseClient.auth.getSession();
-
-  const token = sessionData.session?.access_token;
-
-  if (!token) {
-    throw new Error("Login session expired. Please login again.");
-  }
-
-  const endpoint =
-    SUPABASE_URL + "/storage/v1/upload/resumable";
-
-  return new Promise((resolve, reject) => {
-    uploadCancelled = false;
-
-    const startTime = Date.now();
-
-    const upload = new tus.Upload(file, {
-      endpoint,
-      retryDelays: [0, 1000, 3000, 5000],
-
-      headers: {
-        authorization: "Bearer " + token,
-        apikey: SUPABASE_KEY,
-        "x-upsert": "true"
-      },
-
-      metadata: {
-        bucketName: bucket,
-        objectName: path,
-        contentType: file.type || "application/octet-stream",
-        cacheControl: "3600"
-      },
-
-      chunkSize: 6 * 1024 * 1024,
-
-      onError(error) {
-        if (uploadCancelled) {
-          reject(new Error("UPLOAD_CANCELLED"));
-        } else {
-          reject(error);
-        }
-      },
-
-      onProgress(bytesUploaded, bytesTotal) {
-        const percent = bytesTotal
-          ? (bytesUploaded / bytesTotal) * 100
-          : 0;
-
-        const elapsed = Math.max(
-          1,
-          (Date.now() - startTime) / 1000
-        );
-
-        const speed = bytesUploaded / elapsed;
-
-        updateUploadProgress(
-          percent,
-          bytesUploaded,
-          bytesTotal
-        );
-
-        $("uploadSpeed").textContent =
-          formatFileSize(speed) + "/s";
-
-        $("uploadStatus").textContent =
-          progressPrefix + " uploading...";
-      },
-
-      onSuccess() {
-        resolve(path);
-      }
-    });
-
-    activeUpload = upload;
-    activeUploadType = "tus";
-
-    upload.findPreviousUploads().then(previousUploads => {
-      if (uploadCancelled) {
-        reject(new Error("UPLOAD_CANCELLED"));
-        return;
-      }
-
-      if (previousUploads.length) {
-        upload.resumeFromPreviousUpload(previousUploads[0]);
-      }
-
-      upload.start();
-
-    }).catch(() => {
-      if (!uploadCancelled) upload.start();
-    });
-  });
+  $("uploadSpeed").textContent = "";
+  $("uploadStatus").textContent = "Starting upload...";
+  $("uploadDestination").textContent =
+    "Storage destination: " + destination;
 }
 
+function updateUploadProgress(loaded,total,startedAt) {
+  const percent = total > 0
+    ? Math.min(100,Math.round((loaded / total) * 100))
+    : 0;
 
-/* =====================================
-   UPLOAD TO GITHUB RELEASE WORKER
-===================================== */
+  const elapsed = Math.max((Date.now() - startedAt) / 1000,0.1);
+  const speed = loaded / elapsed;
 
-async function uploadToGitHubWorker(file) {
-  if (!file) throw new Error("APK file missing.");
+  $("uploadFill").style.width = percent + "%";
+  $("uploadPercent").textContent = percent + "%";
 
-  if (file.size > MAX_APK_SIZE) {
-    throw new Error("APK exceeds the 100 MB limit.");
-  }
+  $("uploadMB").textContent =
+    formatFileSize(loaded) + " / " + formatFileSize(total);
 
-  uploadCancelled = false;
+  $("uploadSpeed").textContent =
+    formatFileSize(speed) + "/s";
 
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    const startTime = Date.now();
+  $("uploadStatus").textContent =
+    percent >= 100 ? "Finishing upload..." : "Uploading...";
+}
 
-    const filename = file.name.replace(
-      /[^a-zA-Z0-9._-]/g,
-      "_"
-    );
+function finishUploadUI(message = "Upload completed") {
+  $("uploadFill").style.width = "100%";
+  $("uploadPercent").textContent = "100%";
+  $("uploadStatus").textContent = message;
+  $("cancelUploadButton").style.display = "none";
+}
 
-    const endpoint =
-      GITHUB_WORKER_URL +
-      "/upload?filename=" +
-      encodeURIComponent(filename);
-
-    activeUpload = xhr;
-    activeUploadType = "xhr";
-
-    xhr.open("POST", endpoint, true);
-
-    xhr.setRequestHeader(
-      "Content-Type",
-      "application/octet-stream"
-    );
-
-    xhr.upload.onprogress = event => {
-      if (!event.lengthComputable) return;
-
-      const percent =
-        (event.loaded / event.total) * 100;
-
-      const elapsed = Math.max(
-        1,
-        (Date.now() - startTime) / 1000
-      );
-
-      const speed = event.loaded / elapsed;
-
-      updateUploadProgress(
-        percent,
-        event.loaded,
-        event.total
-      );
-
-      $("uploadSpeed").textContent =
-        formatFileSize(speed) + "/s";
-
-      $("uploadStatus").textContent =
-        "GitHub Releases uploading...";
-    };
-
-    xhr.upload.onload = () => {
-      $("uploadStatus").textContent =
-        "Upload sent. Processing GitHub Release...";
-    };
-
-    xhr.onload = () => {
-      let response;
-
-      try {
-        response = JSON.parse(xhr.responseText || "{}");
-      } catch {
-        reject(new Error("Invalid response from upload Worker."));
-        return;
-      }
-
-      if (xhr.status < 200 || xhr.status >= 300 ||
-          response.success !== true || !response.download_url) {
-        reject(new Error(
-          response.error ||
-          response.message ||
-          "GitHub Releases upload failed. HTTP " + xhr.status
-        ));
-        return;
-      }
-
-      updateUploadProgress(100, file.size, file.size);
-
-      resolve({
-        download_url: response.download_url,
-        release_url: response.release_url || "",
-        filename: response.filename || filename
-      });
-    };
-
-    xhr.onerror = () => {
-      reject(new Error(
-        "Network error. Check Worker URL and CORS settings."
-      ));
-    };
-
-    xhr.onabort = () => {
-      reject(new Error("UPLOAD_CANCELLED"));
-    };
-
-    xhr.send(file);
-  });
+function isUploadCancelled(error) {
+  return uploadCancelled ||
+    error?.message === "UPLOAD_CANCELLED" ||
+    error?.name === "AbortError";
 }
 
 
@@ -1796,41 +1206,170 @@ function cancelUpload() {
   uploadCancelled = true;
 
   $("uploadStatus").textContent = "Cancelling upload...";
-
-  const upload = activeUpload;
-  const type = activeUploadType;
-
-  activeUpload = null;
-  activeUploadType = null;
+  $("cancelUploadButton").disabled = true;
 
   try {
-    if (type === "xhr") {
-      upload.abort();
-    } else if (type === "tus") {
-      upload.abort(true);
+    if (activeUploadType === "xhr") {
+      activeUpload.abort();
+    } else if (activeUploadType === "tus") {
+      activeUpload.abort(true);
     }
   } catch (error) {
-    console.error("Cancel error:", error);
+    console.warn("Cancel error:",error);
   }
-
-  $("uploadButton").disabled = false;
-  $("uploadButton").textContent = "UPLOAD APPLICATION";
-
-  showMessage("adminMessage", "Upload cancelled.", "error");
 }
 
 
 /* =====================================
-   UNIQUE FILE PATH
+   SUPABASE TUS UPLOAD
 ===================================== */
 
-function createFilePath(file) {
-  const cleanName = file.name.replace(
-    /[^a-zA-Z0-9._-]/g,
-    "_"
-  );
+function uploadFile(bucket,path,file) {
+  return new Promise((resolve,reject) => {
+    if (!window.tus || !window.tus.Upload) {
+      reject(new Error("Upload library not loaded. Refresh the page."));
+      return;
+    }
 
-  return Date.now() + "_" + cleanName;
+    const startedAt = Date.now();
+
+    const upload = new tus.Upload(file,{
+      endpoint: SUPABASE_URL + "/storage/v1/upload/resumable",
+
+      retryDelays: [0,1000,3000,5000],
+
+      headers: {
+        authorization: "Bearer " + SUPABASE_KEY,
+        apikey: SUPABASE_KEY,
+        "x-upsert": "true"
+      },
+
+      uploadDataDuringCreation: true,
+      removeFingerprintOnSuccess: true,
+      chunkSize: 6 * 1024 * 1024,
+
+      metadata: {
+        bucketName: bucket,
+        objectName: path,
+        contentType: file.type || "application/octet-stream",
+        cacheControl: "3600"
+      },
+
+      onError(error) {
+        activeUpload = null;
+        activeUploadType = null;
+
+        if (uploadCancelled) {
+          reject(new Error("UPLOAD_CANCELLED"));
+        } else {
+          reject(error);
+        }
+      },
+
+      onProgress(bytesUploaded,bytesTotal) {
+        updateUploadProgress(
+          bytesUploaded,
+          bytesTotal,
+          startedAt
+        );
+      },
+
+      onSuccess() {
+        activeUpload = null;
+        activeUploadType = null;
+        resolve(path);
+      }
+    });
+
+    activeUpload = upload;
+    activeUploadType = "tus";
+
+    upload.start();
+  });
+}
+
+
+/* =====================================
+   GITHUB RELEASE WORKER UPLOAD
+===================================== */
+
+function uploadToGitHubWorker(file) {
+  return new Promise((resolve,reject) => {
+    const xhr = new XMLHttpRequest();
+    const startedAt = Date.now();
+
+    const uploadUrl =
+      GITHUB_WORKER_URL +
+      "/upload?filename=" +
+      encodeURIComponent(file.name);
+
+    xhr.open("POST",uploadUrl,true);
+
+    xhr.setRequestHeader(
+      "Content-Type",
+      "application/octet-stream"
+    );
+
+    activeUpload = xhr;
+    activeUploadType = "xhr";
+
+    xhr.upload.onprogress = event => {
+      if (!event.lengthComputable) return;
+
+      updateUploadProgress(
+        event.loaded,
+        event.total,
+        startedAt
+      );
+    };
+
+    xhr.onload = () => {
+      activeUpload = null;
+      activeUploadType = null;
+
+      let result;
+
+      try {
+        result = JSON.parse(xhr.responseText || "{}");
+      } catch {
+        reject(new Error("Worker returned an invalid response."));
+        return;
+      }
+
+      if (xhr.status < 200 || xhr.status >= 300) {
+        reject(new Error(
+          result.error ||
+          result.message ||
+          "GitHub upload failed. HTTP " + xhr.status
+        ));
+        return;
+      }
+
+      if (!result.success || !result.download_url) {
+        reject(new Error(
+          result.error ||
+          "GitHub Worker did not return a download URL."
+        ));
+        return;
+      }
+
+      resolve(result);
+    };
+
+    xhr.onerror = () => {
+      activeUpload = null;
+      activeUploadType = null;
+      reject(new Error("Network error during GitHub upload."));
+    };
+
+    xhr.onabort = () => {
+      activeUpload = null;
+      activeUploadType = null;
+      reject(new Error("UPLOAD_CANCELLED"));
+    };
+
+    xhr.send(file);
+  });
 }
   /* =====================================
    SAVE NEW APPLICATION
@@ -1840,109 +1379,75 @@ async function saveNewApp(event) {
   event.preventDefault();
 
   if (!currentUser || !isAllowedUser(currentUser)) {
-    alert("Please login first.");
+    openLogin();
     return;
   }
+
+  if (uploadStarted) return;
 
   const title = $("appTitle").value.trim();
   const category = $("appCategory").value;
   const version = $("appVersion").value.trim();
   const description = $("appDescription").value.trim();
 
-  const apkFile = $("apkFile").files[0];
-  const iconFile = $("iconFile").files[0];
+  const apkFile = $("appApk").files[0];
+  const iconFile = $("appIcon").files[0];
 
-  if (!title || !category || !version || !description) {
-    showMessage("adminMessage", "Please complete all fields.", "error");
+  if (!title || !category || !version || !apkFile) {
+    showMessage("adminMessage","Please fill all required fields.","error");
     return;
   }
 
-  if (!apkFile) {
-    showMessage("adminMessage", "Please select an APK file.", "error");
+  if (!apkFile.name.toLowerCase().endsWith(".apk")) {
+    showMessage("adminMessage","Please select a valid APK file.","error");
     return;
   }
 
   if (apkFile.size > MAX_APK_SIZE) {
-    showMessage("adminMessage", "APK maximum size is 100 MB.", "error");
+    showMessage("adminMessage","APK maximum size is 100 MB.","error");
     return;
   }
 
   if (iconFile && !iconFile.type.startsWith("image/")) {
-    showMessage("adminMessage", "Please select a valid image icon.", "error");
+    showMessage("adminMessage","Please select a valid image icon.","error");
     return;
   }
 
-  const button = $("uploadButton");
-  const cancelButton = $("cancelUploadButton");
-
-  button.disabled = true;
-  button.textContent = "UPLOADING...";
-  cancelButton.style.display = "inline-block";
-
+  uploadStarted = true;
   uploadCancelled = false;
-  activeUpload = null;
-  activeUploadType = null;
 
-  showUploadBox();
-  resetUploadProgress();
+  const uploadButton = $("uploadButton");
+  uploadButton.disabled = true;
+  uploadButton.textContent = "UPLOADING...";
+
+  $("cancelUploadButton").disabled = false;
+
+  clearMessage("adminMessage");
+  resetUploadUI();
 
   let apkPath = null;
   let apkUrl = null;
   let iconPath = null;
 
   try {
-    /* ICON: SUPABASE */
-
-    if (iconFile) {
-      $("uploadDestination").textContent = "Destination: Supabase Storage / App Icons";
-      $("uploadStatus").textContent = "Uploading application icon...";
-
-      iconPath = createFilePath(iconFile);
-
-      await uploadFile(
-        iconFile,
-        ICON_BUCKET,
-        iconPath,
-        "Icon"
-      );
-
-      if (uploadCancelled) {
-        throw new Error("UPLOAD_CANCELLED");
-      }
-    }
-
-    /* APK: CHOOSE DESTINATION */
+    /* APK UPLOAD */
 
     if (apkFile.size <= SUPABASE_MAX_SIZE) {
+      const path = createFilePath(apkFile);
 
-      $("uploadDestination").textContent =
-        "Destination: Supabase Storage / APK Files";
+      showUploadUI("Supabase Storage",apkFile.size);
 
-      $("uploadStatus").textContent =
-        "Uploading APK to Supabase...";
-
-      apkPath = createFilePath(apkFile);
-
-      await uploadFile(
-        apkFile,
-        APK_BUCKET,
-        apkPath,
-        "APK"
-      );
+      await uploadFile(APK_BUCKET,path,apkFile);
 
       if (uploadCancelled) {
         throw new Error("UPLOAD_CANCELLED");
       }
 
-      apkUrl = getFileUrl(APK_BUCKET, apkPath);
+      apkPath = path;
+      apkUrl = getFileUrl(APK_BUCKET,path);
 
     } else {
-
-      $("uploadDestination").textContent =
-        "Destination: GitHub Releases";
-
-      $("uploadStatus").textContent =
-        "Uploading APK to GitHub Releases...";
+      showUploadUI("GitHub Releases",apkFile.size);
 
       const result = await uploadToGitHubWorker(apkFile);
 
@@ -1954,14 +1459,43 @@ async function saveNewApp(event) {
       apkUrl = result.download_url;
     }
 
-    /* CHECK CANCELLATION BEFORE DATABASE SAVE */
+    /* ICON UPLOAD */
+
+    if (iconFile) {
+      if (uploadCancelled) {
+        throw new Error("UPLOAD_CANCELLED");
+      }
+
+      const iconFilePath = createFilePath(iconFile);
+
+      $("uploadStatus").textContent = "Uploading application icon...";
+
+      $("uploadDestination").textContent =
+        "Storage destination: Supabase Storage / " + ICON_BUCKET;
+
+      $("uploadFill").style.width = "0%";
+      $("uploadPercent").textContent = "0%";
+
+      await uploadFile(
+        ICON_BUCKET,
+        iconFilePath,
+        iconFile
+      );
+
+      if (uploadCancelled) {
+        throw new Error("UPLOAD_CANCELLED");
+      }
+
+      iconPath = iconFilePath;
+    }
+
+    /* DATABASE INSERT */
 
     if (uploadCancelled) {
       throw new Error("UPLOAD_CANCELLED");
     }
 
-    $("uploadStatus").textContent =
-      "Saving application details...";
+    $("uploadStatus").textContent = "Saving application details...";
 
     const appData = {
       title,
@@ -1974,42 +1508,35 @@ async function saveNewApp(event) {
       icon_path: iconPath
     };
 
-    const { error } = await supabaseClient
+    const {error} = await supabaseClient
       .from(APP_TABLE)
       .insert([appData]);
 
     if (error) throw error;
 
-    $("uploadStatus").textContent =
-      "Application uploaded successfully!";
-
-    $("uploadPercent").textContent = "100%";
-    $("uploadFill").style.width = "100%";
+    finishUploadUI("Application uploaded successfully!");
 
     showMessage(
       "adminMessage",
-      "Application published successfully!",
+      "Application uploaded successfully!",
       "success"
     );
 
-    $("uploadForm").reset();
+    $("appForm").reset();
 
     await loadApps();
 
   } catch (error) {
+    console.error("Upload error:",error);
 
-    if (error.message === "UPLOAD_CANCELLED" || uploadCancelled) {
+    if (isUploadCancelled(error)) {
       $("uploadStatus").textContent = "Upload cancelled.";
-
       showMessage(
         "adminMessage",
         "Upload cancelled. Application was not saved.",
         "error"
       );
-
     } else {
-      console.error("Application upload error:", error);
-
       $("uploadStatus").textContent = "Upload failed.";
 
       showMessage(
@@ -2022,49 +1549,65 @@ async function saveNewApp(event) {
   } finally {
     activeUpload = null;
     activeUploadType = null;
-    uploadCancelled = false;
+    uploadStarted = false;
 
-    button.disabled = false;
-    button.textContent = "UPLOAD APPLICATION";
+    uploadButton.disabled = false;
+    uploadButton.textContent = "UPLOAD APPLICATION";
 
-    cancelButton.style.display = "none";
+    $("cancelUploadButton").disabled = false;
+    $("cancelUploadButton").style.display = "none";
   }
 }
 
 
 /* =====================================
-   NAVIGATION EVENTS
+   EVENT LISTENERS
 ===================================== */
 
+// Navigation buttons
 document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => {
-    showPage(button.dataset.page);
+  button.addEventListener("click",() => {
+    navigate(button.dataset.page);
   });
 });
 
+// Explore and view all buttons
+$("exploreButton")?.addEventListener("click",() => navigate("apps"));
+$("viewAllApps")?.addEventListener("click",() => navigate("apps"));
+
+// Search
+$("appSearch")?.addEventListener("input",searchApps);
+
+// Login form
+$("loginForm").addEventListener("submit",handleLogin);
+
+// Application upload form
+$("appForm").addEventListener("submit",saveNewApp);
+
+// Close buttons
+$("closeLoginModal").addEventListener("click",closeLogin);
+$("closeAdminModal").addEventListener("click",closeAdmin);
+$("closeAppModal").addEventListener("click",closeAppDetails);
+
+// Logout
+$("logoutButton").addEventListener("click",handleLogout);
+
+// Cancel upload
+$("cancelUploadButton").addEventListener("click",cancelUpload);
+
 
 /* =====================================
-   SEARCH EVENTS
-===================================== */
-
-if ($("appSearch")) {
-  $("appSearch").addEventListener("input", searchApps);
-}
-
-
-/* =====================================
-   CREATOR LOGO DOUBLE CLICK
+   LOGO DOUBLE CLICK / DOUBLE TAP
 ===================================== */
 
 let logoTapTimer = null;
-let lastLogoTap = 0;
 
-function creatorLogoAction() {
-  const now = Date.now();
+$("logo")?.addEventListener("click",event => {
+  event.preventDefault();
 
-  if (now - lastLogoTap < 450) {
-    lastLogoTap = 0;
+  if (logoTapTimer) {
     clearTimeout(logoTapTimer);
+    logoTapTimer = null;
 
     if (currentUser && isAllowedUser(currentUser)) {
       openAdmin();
@@ -2075,82 +1618,23 @@ function creatorLogoAction() {
     return;
   }
 
-  lastLogoTap = now;
-
-  clearTimeout(logoTapTimer);
-
   logoTapTimer = setTimeout(() => {
-    lastLogoTap = 0;
-  }, 450);
-}
-
-if ($("logo")) {
-  $("logo").addEventListener("click", creatorLogoAction);
-}
-
-
-/* =====================================
-   FORM EVENTS
-===================================== */
-
-if ($("loginForm")) {
-  $("loginForm").addEventListener("submit", handleLogin);
-}
-
-if ($("uploadForm")) {
-  $("uploadForm").addEventListener("submit", saveNewApp);
-}
-
-
-/* =====================================
-   CLOSE BUTTONS
-===================================== */
-
-if ($("loginClose")) {
-  $("loginClose").addEventListener("click", closeLogin);
-}
-
-if ($("adminClose")) {
-  $("adminClose").addEventListener("click", closeAdmin);
-}
-
-if ($("detailsClose")) {
-  $("detailsClose").addEventListener("click", closeDetails);
-}
-
-
-/* =====================================
-   LOGOUT EVENT
-===================================== */
-
-if ($("logoutButton")) {
-  $("logoutButton").addEventListener("click", handleLogout);
-}
-
-
-/* =====================================
-   CANCEL UPLOAD EVENT
-===================================== */
-
-if ($("cancelUploadButton")) {
-  $("cancelUploadButton").addEventListener("click", cancelUpload);
-}
+    logoTapTimer = null;
+    navigate("home");
+  },350);
+});
 
 
 /* =====================================
    MODAL BACKGROUND CLICK
 ===================================== */
 
-["loginModal", "adminModal", "detailsModal"].forEach(id => {
-  const modal = $(id);
-
-  if (modal) {
-    modal.addEventListener("click", event => {
-      if (event.target === modal) {
-        modal.classList.remove("active");
-      }
-    });
-  }
+["loginModal","adminModal","appModal"].forEach(id => {
+  $(id).addEventListener("click",event => {
+    if (event.target.id === id) {
+      closeModal(id);
+    }
+  });
 });
 
 
@@ -2158,11 +1642,11 @@ if ($("cancelUploadButton")) {
    ESCAPE KEY
 ===================================== */
 
-document.addEventListener("keydown", event => {
+document.addEventListener("keydown",event => {
   if (event.key === "Escape") {
     closeLogin();
     closeAdmin();
-    closeDetails();
+    closeAppDetails();
   }
 });
 
@@ -2171,19 +1655,15 @@ document.addEventListener("keydown", event => {
    INITIALIZE WEBSITE
 ===================================== */
 
-async function initializeWebsite() {
-  if ($("currentYear")) {
-    $("currentYear").textContent = new Date().getFullYear();
-  }
+$("currentYear").textContent = new Date().getFullYear();
 
+resetUploadUI();
+
+(async function initializeWebsite() {
   await initializeAuth();
-
   await loadApps();
-
-  showPage("home");
-}
-
-initializeWebsite();
+  navigate("home");
+})();
 
 </script>
 </body>
