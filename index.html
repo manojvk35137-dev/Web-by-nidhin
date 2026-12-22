@@ -1026,3 +1026,449 @@ async function handleLogin(event){
   }
   }
     
+/* ADMIN DASHBOARD */
+
+function resetEditor(){
+  editingApp = null;
+
+  $("appForm").reset();
+  $("editAppId").value = "";
+  $("editorHeading").textContent = "Add Application";
+  $("saveAppButton").textContent = "SAVE APPLICATION";
+
+  showMessage("uploadMessage","");
+}
+
+async function loadAdminApps(){
+  if(!currentUser || !isAllowedUser(currentUser))return;
+
+  $("adminAppList").innerHTML =
+    '<div class="admin-message">Loading applications…</div>';
+
+  try{
+    const {data,error} = await client
+      .from("apps")
+      .select("*")
+      .order("created_at",{ascending:false});
+
+    if(error)throw error;
+
+    const apps = data || [];
+
+    $("adminAppCount").textContent = apps.length;
+
+    if(!apps.length){
+      $("adminAppList").innerHTML =
+        '<div class="empty">No applications added yet.</div>';
+      return;
+    }
+
+    $("adminAppList").innerHTML = apps.map(app=>{
+      const icon = getIcon(app);
+
+      const visual = icon
+        ? `<img class="app-icon" src="${escapeHTML(icon)}" alt="">`
+        : `<div class="app-icon-placeholder">✦</div>`;
+
+      return `
+        <div class="admin-app">
+          ${visual}
+
+          <div class="admin-app-info">
+            <strong>${escapeHTML(app.title || "Untitled App")}</strong>
+            <small>
+              ${escapeHTML(app.category || "App")}
+              · ${escapeHTML(getVersion(app))}
+            </small>
+          </div>
+
+          <div class="admin-actions">
+            <button
+              class="secondary-button"
+              type="button"
+              data-edit="${escapeHTML(app.id)}">
+              Edit
+            </button>
+
+            <button
+              class="danger-button"
+              type="button"
+              data-delete="${escapeHTML(app.id)}">
+              Delete
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    $("adminAppList").querySelectorAll("[data-edit]").forEach(button=>{
+      button.addEventListener("click",()=>{
+        const app = apps.find(item =>
+          String(item.id) === button.dataset.edit
+        );
+
+        if(app)editApp(app);
+      });
+    });
+
+    $("adminAppList").querySelectorAll("[data-delete]").forEach(button=>{
+      button.addEventListener("click",()=>{
+        const app = apps.find(item =>
+          String(item.id) === button.dataset.delete
+        );
+
+        if(app)deleteApp(app);
+      });
+    });
+
+    showMessage("adminMessage","");
+
+  }catch(error){
+    console.error("Admin loading error:",error);
+
+    $("adminAppList").innerHTML =
+      '<div class="empty">Could not load applications.</div>';
+
+    showMessage(
+      "adminMessage",
+      error.message || "Failed to load dashboard."
+    );
+  }
+}
+
+/* EDIT APPLICATION */
+
+function editApp(app){
+  editingApp = app;
+
+  $("editAppId").value = app.id;
+  $("appTitle").value = app.title || "";
+  $("appCategory").value = app.category || "";
+  $("appVersion").value = getVersion(app) === "Not provided"
+    ? ""
+    : getVersion(app);
+
+  $("appSize").value =
+    app.apk_size || app.file_size || "";
+
+  $("appDescription").value = app.description || "";
+
+  $("editorHeading").textContent = "Edit Application";
+  $("saveAppButton").textContent = "UPDATE APPLICATION";
+
+  showMessage(
+    "uploadMessage",
+    "Editing: " + (app.title || "Application") +
+    ". Select new files only if you want to replace existing files."
+  );
+
+  $("appForm").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+}
+
+/* STORAGE UPLOAD */
+
+function makeFilePath(file){
+  const cleanName = file.name
+    .replace(/[^a-zA-Z0-9._-]/g,"_")
+    .slice(-100);
+
+  return Date.now() + "_" +
+    Math.random().toString(36).slice(2,9) +
+    "_" + cleanName;
+}
+
+async function uploadFile(bucket,file){
+  if(!file)return null;
+
+  const path = makeFilePath(file);
+
+  const {data,error} = await client.storage
+    .from(bucket)
+    .upload(path,file,{
+      cacheControl:"3600",
+      upsert:false
+    });
+
+  if(error)throw error;
+
+  return data.path;
+}
+
+/* SAVE APPLICATION */
+
+async function saveApplication(event){
+  event.preventDefault();
+
+  if(!currentUser || !isAllowedUser(currentUser)){
+    showMessage("uploadMessage","Please sign in again.");
+    return;
+  }
+
+  const button = $("saveAppButton");
+  button.disabled = true;
+
+  showMessage("uploadMessage","Saving application…");
+
+  let uploadedIcon = null;
+  let uploadedApk = null;
+
+  try{
+    const title = $("appTitle").value.trim();
+
+    if(!title){
+      throw new Error("Application name is required.");
+    }
+
+    const sizeInput = $("appSize").value.trim();
+
+    const record = {
+      title,
+      category:$("appCategory").value.trim() || "App",
+      version:$("appVersion").value.trim() || null,
+      apk_size:sizeInput ? Number(sizeInput) : null,
+      description:$("appDescription").value.trim()
+    };
+
+    const iconFile = $("appIconFile").files[0];
+    const apkFile = $("appApkFile").files[0];
+
+    if(sizeInput && (
+      !Number.isFinite(Number(sizeInput)) ||
+      Number(sizeInput)<0
+    )){
+      throw new Error("Enter a valid APK size in bytes.");
+    }
+
+    if(iconFile){
+      showMessage("uploadMessage","Uploading application icon…");
+
+      uploadedIcon = await uploadFile("app-icons",iconFile);
+
+      record.icon_path = uploadedIcon;
+    }
+
+    if(apkFile){
+      if(!apkFile.name.toLowerCase().endsWith(".apk")){
+        throw new Error("Please select a valid APK file.");
+      }
+
+      showMessage("uploadMessage","Uploading APK file…");
+
+      uploadedApk = await uploadFile("apk-files",apkFile);
+
+      record.apk_path = uploadedApk;
+      record.apk_filename = apkFile.name;
+
+      if(!sizeInput){
+        record.apk_size = apkFile.size;
+      }
+    }
+
+    showMessage("uploadMessage","Saving application details…");
+
+    let result;
+
+    if(editingApp){
+      result = await client
+        .from("apps")
+        .update(record)
+        .eq("id",editingApp.id);
+    }else{
+      result = await client
+        .from("apps")
+        .insert([record]);
+    }
+
+    if(result.error)throw result.error;
+
+    showMessage(
+      "uploadMessage",
+      editingApp
+        ? "Application updated successfully."
+        : "Application added successfully."
+    );
+
+    resetEditor();
+
+    await loadApps();
+    await loadAdminApps();
+
+    showMessage(
+      "adminMessage",
+      "Application saved successfully."
+    );
+
+  }catch(error){
+    console.error("Save application error:",error);
+
+    showMessage(
+      "uploadMessage",
+      error.message || "Could not save application."
+    );
+
+  }finally{
+    button.disabled = false;
+  }
+}
+
+/* DELETE APPLICATION */
+
+async function deleteApp(app){
+  if(!currentUser || !isAllowedUser(currentUser))return;
+
+  const confirmed = window.confirm(
+    'Delete "' + (app.title || "this application") + '"?'
+  );
+
+  if(!confirmed)return;
+
+  showMessage("adminMessage","Deleting application…");
+
+  try{
+    const {error} = await client
+      .from("apps")
+      .delete()
+      .eq("id",app.id);
+
+    if(error)throw error;
+
+    showMessage(
+      "adminMessage",
+      "Application deleted successfully."
+    );
+
+    await loadApps();
+    await loadAdminApps();
+
+  }catch(error){
+    console.error("Delete error:",error);
+
+    showMessage(
+      "adminMessage",
+      error.message || "Could not delete application."
+    );
+  }
+}
+
+/* LOGOUT */
+
+async function logout(){
+  try{
+    const {error} = await client.auth.signOut();
+
+    if(error)throw error;
+
+    currentUser = null;
+    editingApp = null;
+
+    closeBackdrop("adminBackdrop");
+    closeBackdrop("loginBackdrop");
+
+    showMessage("loginMessage","");
+
+  }catch(error){
+    console.error("Logout error:",error);
+
+    showMessage(
+      "adminMessage",
+      error.message || "Sign out failed."
+    );
+  }
+}
+
+/* EVENT LISTENERS */
+
+$("search").addEventListener("input",renderApps);
+
+$("closeDetails").addEventListener("click",closeDetails);
+
+$("closeLogin").addEventListener("click",()=>{
+  closeBackdrop("loginBackdrop");
+});
+
+$("closeAdmin").addEventListener("click",()=>{
+  closeBackdrop("adminBackdrop");
+});
+
+$("loginForm").addEventListener("submit",handleLogin);
+
+$("appForm").addEventListener("submit",saveApplication);
+
+$("resetEditor").addEventListener("click",resetEditor);
+
+$("refreshAdmin").addEventListener("click",async()=>{
+  await loadAdminApps();
+});
+
+$("logoutButton").addEventListener("click",logout);
+
+/* FOOTER DOUBLE CLICK = CREATOR LOGIN */
+
+$("copyright").addEventListener("dblclick",()=>{
+  if(currentUser && isAllowedUser(currentUser)){
+    openAdminDashboard();
+    return;
+  }
+
+  $("loginForm").reset();
+  showMessage("loginMessage","");
+  openBackdrop("loginBackdrop");
+});
+
+/* CLOSE MODALS WHEN BACKDROP IS CLICKED */
+
+["backdrop","loginBackdrop","adminBackdrop"].forEach(id=>{
+  $(id).addEventListener("click",event=>{
+    if(event.target === $(id)){
+      closeBackdrop(id);
+    }
+  });
+});
+
+/* ESCAPE KEY */
+
+document.addEventListener("keydown",event=>{
+  if(event.key === "Escape"){
+    closeBackdrop("backdrop");
+    closeBackdrop("loginBackdrop");
+    closeBackdrop("adminBackdrop");
+  }
+});
+
+/* PAGE NAVIGATION */
+
+window.addEventListener("hashchange",showPage);
+
+/* AUTH STATE */
+
+client.auth.onAuthStateChange((event,session)=>{
+  const user = session?.user || null;
+
+  if(user && isAllowedUser(user)){
+    currentUser = user;
+
+    if(event === "SIGNED_IN"){
+      openAdminDashboard();
+    }
+  }else{
+    currentUser = null;
+
+    if(event === "SIGNED_OUT"){
+      closeBackdrop("adminBackdrop");
+    }
+  }
+});
+
+/* START WEBSITE */
+
+showPage();
+loadApps();
+checkSession();
+
+  })();
+</script>
+</body>
+</html>
