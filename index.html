@@ -268,7 +268,6 @@ Independent app creator
 <div class="admin-list" id="adminList"></div>
 </section>
 </div>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {
@@ -544,7 +543,8 @@ if(creatorSession) renderAdminList();
 
 $("search").addEventListener("input",renderApps);
 $("categoryFilter").addEventListener("change",renderApps);
-  // AUTHENTICATION
+
+// AUTHENTICATION
 async function checkCreatorAccess(session){
 if(!session?.user?.email) return false;
 
@@ -647,8 +647,7 @@ creatorSession=data.session;
 
 await loadApps();
 })();
-
-// APK UPLOAD USING SUPABASE STORAGE
+  // APK UPLOAD USING SUPABASE STORAGE
 function uploadToSupabase(file,path,onProgress){
 return new Promise((resolve,reject)=>{
 const xhr=new XMLHttpRequest();
@@ -1127,8 +1126,15 @@ alert("Please sign in again.");
 return;
 }
 
-const editUrl="edit.html?id="+encodeURIComponent(app.id);
-const popup=window.open(editUrl,"_blank");
+if(!app||!app.id){
+alert("App ID missing!");
+return;
+}
+
+const editUrl=new URL("./edit.html",window.location.href);
+editUrl.searchParams.set("id",app.id);
+
+const popup=window.open(editUrl.href,"_blank");
 
 if(!popup){
 alert("Please allow popups for this website.");
