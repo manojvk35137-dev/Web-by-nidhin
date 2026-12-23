@@ -254,6 +254,14 @@ button:disabled{opacity:.55;cursor:not-allowed}
     </small>
    </div>
 
+   <div class="form-group" id="largeUploadChoice" style="display:none">
+    <label for="largeUploadProvider">Upload destination (for APK above 50 MB)</label>
+    <select id="largeUploadProvider">
+     <option value="dropbox">Dropbox</option>
+     <option value="github">GitHub Releases</option>
+    </select>
+   </div>
+
    <button type="submit" class="primary-button" id="uploadButton" style="width:100%">
     UPLOAD APP
    </button>
@@ -298,6 +306,10 @@ const SUPABASE_KEY = "sb_publishable_YCDzyGKOw7YTdQNw9Fyt3A_YvX4d5y4";
 
 const GITHUB_WORKER_URL =
   "https://apps-nidhin-release-upload.apkdownloadbynidhin.workers.dev";
+
+const DROPBOX_WORKER_URL =
+  "https://cxvwxfbktcirnroqdewz.supabase.co/functions/v1/smooth-worker";
+
 const ALLOWED_EMAILS = [
   "manojvk35137@gmail.com",
   "zeriya61@gmail.com"
@@ -397,14 +409,12 @@ function closeAppDetails() {
   closeModal("appModal");
 }
 
-/* ADMIN.HTML ALWAYS OPENS APPS PAGE */
 function navigate(page = "apps") {
   document.querySelectorAll(".page").forEach(section => {
     section.classList.remove("active");
   });
 
-  const appsPage = $("page-apps");
-  if (appsPage) appsPage.classList.add("active");
+  $("page-apps").classList.add("active");
 
   document.querySelectorAll("[data-page]").forEach(button => {
     button.classList.toggle("active", button.dataset.page === "apps");
@@ -415,7 +425,6 @@ function navigate(page = "apps") {
 
 async function initializeAuth() {
   const { data, error } = await supabaseClient.auth.getSession();
-
   if (error) throw error;
 
   currentUser = data.session?.user || null;
@@ -650,7 +659,8 @@ function openAppDetails(id) {
 
   openModal("appModal");
 }
-  /* UPLOAD PROGRESS */
+
+/* UPLOAD PROGRESS */
 function resetUploadProgress() {
   $("uploadBox").style.display = "none";
   $("uploadStatus").textContent = "Preparing upload...";
@@ -784,8 +794,7 @@ async function uploadFile(file, bucket, path) {
       });
   });
 }
-
-/* ICON UPLOAD */
+  /* ICON UPLOAD */
 async function uploadIcon(file) {
   if (!file) return null;
 
@@ -823,7 +832,7 @@ async function uploadIcon(file) {
   return data.publicUrl;
 }
 
-/* GITHUB RELEASE WORKER UPLOAD */
+/* GITHUB RELEASE WORKER UPLOAD - UNCHANGED */
 function uploadToGitHubWorker(file) {
   return new Promise((resolve, reject) => {
     uploadCancelled = false;
@@ -911,6 +920,107 @@ function uploadToGitHubWorker(file) {
   });
 }
 
+/* DROPBOX EDGE FUNCTION UPLOAD */
+async function uploadToDropboxWorker(file) {
+  const { data: sessionData, error: sessionError } =
+    await supabaseClient.auth.getSession();
+
+  if (sessionError) throw sessionError;
+
+  const token = sessionData.session?.access_token;
+
+  if (!token) {
+    throw new Error("Login session expired. Please login again.");
+  }
+
+  return new Promise((resolve, reject) => {
+    uploadCancelled = false;
+
+    const startTime = Date.now();
+    const xhr = new XMLHttpRequest();
+
+    const endpoint =
+      DROPBOX_WORKER_URL +
+      "?filename=" +
+      encodeURIComponent(file.name);
+
+    xhr.open("POST", endpoint, true);
+    xhr.setRequestHeader("Content-Type", "application/octet-stream");
+    xhr.setRequestHeader("Authorization", "Bearer " + token);
+    xhr.setRequestHeader("apikey", SUPABASE_KEY);
+
+    xhr.upload.onprogress = event => {
+      if (event.lengthComputable) {
+        updateUploadProgress(
+          event.loaded,
+          event.total,
+          startTime,
+          "Dropbox"
+        );
+      }
+    };
+
+    xhr.onload = () => {
+      activeUpload = null;
+      activeUploadType = "";
+
+      let response;
+
+      try {
+        response = JSON.parse(xhr.responseText || "{}");
+      } catch {
+        reject(
+          new Error("Dropbox returned invalid response. HTTP " + xhr.status)
+        );
+        return;
+      }
+
+      if (
+        xhr.status >= 200 &&
+        xhr.status < 300 &&
+        response.success === true &&
+        response.download_url
+      ) {
+        resolve(response.download_url);
+      } else {
+        reject(
+          new Error(
+            response.error ||
+            response.message ||
+            "Dropbox upload failed. HTTP " + xhr.status
+          )
+        );
+      }
+    };
+
+    xhr.onerror = () => {
+      activeUpload = null;
+      activeUploadType = "";
+      reject(
+        new Error("Dropbox network/CORS error. Check smooth-worker settings.")
+      );
+    };
+
+    xhr.onabort = () => {
+      activeUpload = null;
+      activeUploadType = "";
+      reject(new Error("UPLOAD_CANCELLED"));
+    };
+
+    xhr.ontimeout = () => {
+      activeUpload = null;
+      activeUploadType = "";
+      reject(new Error("Dropbox upload timed out. Try again."));
+    };
+
+    xhr.timeout = 15 * 60 * 1000;
+
+    activeUpload = xhr;
+    activeUploadType = "xhr";
+    xhr.send(file);
+  });
+}
+
 /* CHOOSE APK DESTINATION */
 async function uploadAPK(file) {
   if (!file) return null;
@@ -940,6 +1050,16 @@ async function uploadAPK(file) {
     return data.publicUrl;
   }
 
+  const provider = $("largeUploadProvider").value;
+
+  if (provider === "dropbox") {
+    $("uploadStatus").textContent = "Uploading APK to Dropbox...";
+    $("uploadDestination").textContent = "Uploading to: Dropbox";
+    $("uploadBox").style.display = "block";
+
+    return await uploadToDropboxWorker(file);
+  }
+
   $("uploadStatus").textContent =
     "Uploading APK to GitHub Releases...";
   $("uploadDestination").textContent =
@@ -948,6 +1068,24 @@ async function uploadAPK(file) {
 
   return await uploadToGitHubWorker(file);
 }
+
+/* SHOW DESTINATION ONLY FOR APK ABOVE 50 MB */
+$("appApk").addEventListener("change", () => {
+  const file = $("appApk").files[0];
+
+  if (file && file.size > SUPABASE_MAX_SIZE) {
+    $("largeUploadChoice").style.display = "block";
+  } else {
+    $("largeUploadChoice").style.display = "none";
+    $("largeUploadProvider").value = "dropbox";
+  }
+
+  if (file && file.size > MAX_APK_SIZE) {
+    showMessage("adminMessage", "APK maximum size is 100 MB.", "error");
+  } else {
+    showMessage("adminMessage", "");
+  }
+});
 
 /* CANCEL UPLOAD */
 function cancelUpload() {
@@ -981,12 +1119,13 @@ function resetAppForm() {
   $("uploadButton").textContent = "UPLOAD APP";
   $("cancelEditButton").style.display = "none";
   $("appApk").required = true;
+  $("largeUploadChoice").style.display = "none";
+  $("largeUploadProvider").value = "dropbox";
 
   showMessage("adminMessage", "");
   resetUploadProgress();
 }
-
-/* SAVE NEW APP / UPDATE APP */
+  /* SAVE NEW APP / UPDATE APP */
 async function saveNewApp(event) {
   event.preventDefault();
 
@@ -1285,8 +1424,7 @@ document.querySelectorAll("[data-page]").forEach(button => {
   button.addEventListener("click", () => navigate("apps"));
 });
 
-/* LOGO DOUBLE CLICK: ADMIN LOGIN
-   SINGLE CLICK: HOME.HTML */
+/* LOGO DOUBLE CLICK: ADMIN LOGIN */
 let logoTapTimer = null;
 let lastLogoTap = 0;
 
@@ -1366,7 +1504,6 @@ async function initializeWebsite() {
 
   await loadApps();
 
-  /* Open admin login when URL has ?openCreator=1 */
   const params = new URLSearchParams(window.location.search);
 
   if (params.get("openCreator") === "1") {
