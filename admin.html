@@ -222,16 +222,15 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <div class="wrong-login-overlay" id="wrongLoginPopup">
   <div class="wrong-login-popup" role="alertdialog"
        aria-modal="true" aria-labelledby="wrongLoginTitle">
-    <img src="./images/wrong-login.jpg" alt="Wrong login warning">
+    <img src="./images.wrong-login.jpg" alt="Wrong login warning">
     <h2 id="wrongLoginTitle">WRONG EMAIL OR PASSWORD!</h2>
     <p>ACCESS DENIED</p>
   </div>
 </div>
 
 <audio id="wrongLoginAudio" preload="auto">
-  <source src="./sounds/wrong-login.mp3" type="audio/mpeg">
+  <source src="./sounds.wrong-login.mp3" type="audio/mpeg">
 </audio>
-
 <div class="modal-overlay" id="loginModal">
  <div class="modal">
   <button class="close-button" id="closeLoginModal">&times;</button>
@@ -255,6 +254,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   </form>
  </div>
 </div>
+
 <div class="modal-overlay" id="adminModal">
  <div class="modal admin-modal">
   <button class="close-button" id="closeAdminModal">&times;</button>
@@ -1160,7 +1160,8 @@ async function uploadToDropboxWorker(file) {
     xhr.send(file);
   });
 }
-  /* CHOOSE APK DESTINATION */
+
+/* CHOOSE APK DESTINATION */
 async function uploadAPK(file) {
   if (!file) return null;
 
@@ -1247,8 +1248,7 @@ function cancelUpload() {
     console.error("Cancel upload:", error);
   }
 }
-
-/* RESET APP FORM */
+  /* RESET APP FORM */
 function resetAppForm() {
   $("appForm").reset();
   $("editingAppId").value = "";
