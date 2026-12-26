@@ -95,6 +95,62 @@ body.modal-open{overflow:hidden}
 .upload-destination{color:var(--muted);font-size:10px;margin-top:10px;overflow-wrap:anywhere}
 .cancel-upload-button{margin-top:12px;padding:8px 13px;border:1px solid rgba(255,98,98,.4);border-radius:6px;color:var(--danger);background:transparent;font-size:11px}
 button:disabled{opacity:.55;cursor:not-allowed}
+
+/* WRONG LOGIN WARNING POPUP */
+.wrong-login-overlay{
+  position:fixed;
+  inset:0;
+  z-index:300;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:rgba(0,0,0,.92);
+}
+.wrong-login-overlay.show{
+  display:flex;
+  animation:warningFadeIn .25s ease;
+}
+.wrong-login-popup{
+  width:min(380px,100%);
+  padding:25px 20px;
+  text-align:center;
+  background:#151515;
+  border:2px solid #ff3333;
+  border-radius:16px;
+  box-shadow:0 0 35px rgba(255,0,0,.35);
+  animation:warningPop .3s ease;
+}
+.wrong-login-popup img{
+  width:min(230px,75%);
+  aspect-ratio:1;
+  object-fit:contain;
+  display:block;
+  margin:0 auto 20px;
+  border-radius:10px;
+  background:white;
+}
+.wrong-login-popup h2{
+  color:#ff3333;
+  font-size:21px;
+  font-weight:900;
+  line-height:1.4;
+  margin-bottom:10px;
+}
+.wrong-login-popup p{
+  color:#eee;
+  font-size:13px;
+  line-height:1.6;
+}
+@keyframes warningFadeIn{
+  from{opacity:0}
+  to{opacity:1}
+}
+@keyframes warningPop{
+  from{transform:scale(.8)}
+  to{transform:scale(1)}
+}
+
 @media(max-width:700px){
  header{height:66px;padding:0 5%}.logo{font-size:17px}nav{gap:15px}.nav-link{font-size:11px}
  .apps-section{padding:45px 5%}
@@ -162,6 +218,20 @@ button:disabled{opacity:.55;cursor:not-allowed}
  </div>
 </div>
 
+<!-- WRONG LOGIN WARNING -->
+<div class="wrong-login-overlay" id="wrongLoginPopup">
+  <div class="wrong-login-popup" role="alertdialog"
+       aria-modal="true" aria-labelledby="wrongLoginTitle">
+    <img src="./images/wrong-login.jpg" alt="Wrong login warning">
+    <h2 id="wrongLoginTitle">WRONG EMAIL OR PASSWORD!</h2>
+    <p>ACCESS DENIED</p>
+  </div>
+</div>
+
+<audio id="wrongLoginAudio" preload="auto">
+  <source src="./sounds/wrong-login.mp3" type="audio/mpeg">
+</audio>
+
 <div class="modal-overlay" id="loginModal">
  <div class="modal">
   <button class="close-button" id="closeLoginModal">&times;</button>
@@ -185,7 +255,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
   </form>
  </div>
 </div>
-
 <div class="modal-overlay" id="adminModal">
  <div class="modal admin-modal">
   <button class="close-button" id="closeAdminModal">&times;</button>
@@ -298,6 +367,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   </div>
  </div>
 </div>
+
 <script>
 "use strict";
 
@@ -342,6 +412,33 @@ function showMessage(id, message, type = "") {
   if (!element) return;
   element.textContent = message;
   element.className = "message " + type;
+}
+
+/* WRONG LOGIN WARNING */
+let wrongLoginTimer = null;
+
+function showWrongLoginWarning() {
+  const popup = $("wrongLoginPopup");
+  const audio = $("wrongLoginAudio");
+
+  if (!popup || !audio) return;
+
+  clearTimeout(wrongLoginTimer);
+
+  popup.classList.add("show");
+
+  audio.pause();
+  audio.currentTime = 0;
+
+  audio.play().catch(error => {
+    console.warn("Warning audio could not play:", error);
+  });
+
+  wrongLoginTimer = setTimeout(() => {
+    popup.classList.remove("show");
+    audio.pause();
+    audio.currentTime = 0;
+  }, 10000);
 }
 
 function formatFileSize(bytes) {
@@ -434,6 +531,7 @@ async function initializeAuth() {
   });
 }
 
+/* LOGIN */
 async function handleLogin(event) {
   event.preventDefault();
 
@@ -441,7 +539,13 @@ async function handleLogin(event) {
   const password = $("loginPassword").value;
 
   if (!ALLOWED_EMAILS.includes(email)) {
-    showMessage("loginMessage", "This email is not authorized.", "error");
+    showMessage(
+      "loginMessage",
+      "WRONG EMAIL! ACCESS DENIED",
+      "error"
+    );
+
+    showWrongLoginWarning();
     return;
   }
 
@@ -451,13 +555,45 @@ async function handleLogin(event) {
 
   try {
     const { data, error } =
-      await supabaseClient.auth.signInWithPassword({ email, password });
+      await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
 
-    if (error) throw error;
+    if (error) {
+      if (
+        error.code === "invalid_credentials" ||
+        error.status === 400
+      ) {
+        showMessage(
+          "loginMessage",
+          "WRONG EMAIL OR PASSWORD! ACCESS DENIED",
+          "error"
+        );
+
+        showWrongLoginWarning();
+      } else {
+        showMessage(
+          "loginMessage",
+          safeError(error),
+          "error"
+        );
+      }
+
+      return;
+    }
 
     if (!isAllowedUser(data.user)) {
       await supabaseClient.auth.signOut();
-      throw new Error("This account is not authorized.");
+
+      showMessage(
+        "loginMessage",
+        "UNAUTHORIZED ACCOUNT! ACCESS DENIED",
+        "error"
+      );
+
+      showWrongLoginWarning();
+      return;
     }
 
     currentUser = data.user;
@@ -465,7 +601,11 @@ async function handleLogin(event) {
     await openAdmin();
 
   } catch (error) {
-    showMessage("loginMessage", safeError(error), "error");
+    showMessage(
+      "loginMessage",
+      safeError(error),
+      "error"
+    );
 
   } finally {
     button.disabled = false;
@@ -530,8 +670,7 @@ function getAppDownload(app) {
          app?.file_url ||
          "";
 }
-
-async function loadApps() {
+  async function loadApps() {
   $("appsGrid").innerHTML =
     '<div class="empty-state">Loading applications...</div>';
 
@@ -794,7 +933,8 @@ async function uploadFile(file, bucket, path) {
       });
   });
 }
-  /* ICON UPLOAD */
+
+/* ICON UPLOAD */
 async function uploadIcon(file) {
   if (!file) return null;
 
@@ -832,7 +972,7 @@ async function uploadIcon(file) {
   return data.publicUrl;
 }
 
-/* GITHUB RELEASE WORKER UPLOAD - UNCHANGED */
+/* GITHUB RELEASE WORKER UPLOAD */
 function uploadToGitHubWorker(file) {
   return new Promise((resolve, reject) => {
     uploadCancelled = false;
@@ -1020,8 +1160,7 @@ async function uploadToDropboxWorker(file) {
     xhr.send(file);
   });
 }
-
-/* CHOOSE APK DESTINATION */
+  /* CHOOSE APK DESTINATION */
 async function uploadAPK(file) {
   if (!file) return null;
 
@@ -1125,7 +1264,8 @@ function resetAppForm() {
   showMessage("adminMessage", "");
   resetUploadProgress();
 }
-  /* SAVE NEW APP / UPDATE APP */
+
+/* SAVE NEW APP / UPDATE APP */
 async function saveNewApp(event) {
   event.preventDefault();
 
