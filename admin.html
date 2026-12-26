@@ -228,10 +228,16 @@ button:disabled{opacity:.55;cursor:not-allowed}
   </div>
 </div>
 
-<audio id="wrongLoginAudio" preload="auto">
-  <source src="./sounds.wrong-login.mp3" type="audio/mpeg">
-</audio>
-<div class="modal-overlay" id="loginModal">
+<!-- THREE OPTIONAL WRONG LOGIN SOUNDS -->
+<audio id="wrongLoginAudio1" preload="none"
+  src="./sounds.wrong-login.mp3"></audio>
+
+<audio id="wrongLoginAudio2" preload="none"
+  src="./sounds.wrong-login2.mp3"></audio>
+
+<audio id="wrongLoginAudio3" preload="none"
+  src="./sounds.wrong-login3.mp3"></audio>
+  <div class="modal-overlay" id="loginModal">
  <div class="modal">
   <button class="close-button" id="closeLoginModal">&times;</button>
   <h2 style="color:var(--gold2);margin:12px 0 8px">ADMIN LOGIN</h2>
@@ -414,30 +420,102 @@ function showMessage(id, message, type = "") {
   element.className = "message " + type;
 }
 
-/* WRONG LOGIN WARNING */
+/* WRONG LOGIN WARNING - 3 OPTIONAL SEQUENTIAL SOUNDS */
+
 let wrongLoginTimer = null;
+let wrongLoginAudioIndex = 0;
+let wrongLoginAudioStopped = false;
+
+function getWrongLoginAudios() {
+  return [
+    $("wrongLoginAudio1"),
+    $("wrongLoginAudio2"),
+    $("wrongLoginAudio3")
+  ].filter(Boolean);
+}
+
+function stopWrongLoginSounds() {
+  wrongLoginAudioStopped = true;
+
+  getWrongLoginAudios().forEach(audio => {
+    audio.onended = null;
+    audio.onerror = null;
+
+    audio.pause();
+
+    try {
+      audio.currentTime = 0;
+    } catch (error) {}
+  });
+}
+
+function playNextWrongLoginSound() {
+  if (wrongLoginAudioStopped) return;
+
+  const audios = getWrongLoginAudios();
+
+  while (wrongLoginAudioIndex < audios.length) {
+    const audio = audios[wrongLoginAudioIndex++];
+
+    audio.pause();
+
+    try {
+      audio.currentTime = 0;
+    } catch (error) {}
+
+    let advanced = false;
+
+    const next = () => {
+      if (advanced || wrongLoginAudioStopped) return;
+
+      advanced = true;
+
+      audio.onended = null;
+      audio.onerror = null;
+
+      playNextWrongLoginSound();
+    };
+
+    audio.onended = next;
+    audio.onerror = next;
+
+    try {
+      const playPromise = audio.play();
+
+      if (
+        playPromise &&
+        typeof playPromise.catch === "function"
+      ) {
+        playPromise.catch(next);
+      }
+
+    } catch (error) {
+      next();
+    }
+
+    return;
+  }
+}
 
 function showWrongLoginWarning() {
   const popup = $("wrongLoginPopup");
-  const audio = $("wrongLoginAudio");
 
-  if (!popup || !audio) return;
+  if (!popup) return;
 
   clearTimeout(wrongLoginTimer);
 
+  stopWrongLoginSounds();
+
+  wrongLoginAudioStopped = false;
+  wrongLoginAudioIndex = 0;
+
   popup.classList.add("show");
 
-  audio.pause();
-  audio.currentTime = 0;
-
-  audio.play().catch(error => {
-    console.warn("Warning audio could not play:", error);
-  });
+  playNextWrongLoginSound();
 
   wrongLoginTimer = setTimeout(() => {
     popup.classList.remove("show");
-    audio.pause();
-    audio.currentTime = 0;
+    stopWrongLoginSounds();
   }, 10000);
 }
 
@@ -670,7 +748,8 @@ function getAppDownload(app) {
          app?.file_url ||
          "";
 }
-  async function loadApps() {
+
+async function loadApps() {
   $("appsGrid").innerHTML =
     '<div class="empty-state">Loading applications...</div>';
 
@@ -798,8 +877,7 @@ function openAppDetails(id) {
 
   openModal("appModal");
 }
-
-/* UPLOAD PROGRESS */
+  /* UPLOAD PROGRESS */
 function resetUploadProgress() {
   $("uploadBox").style.display = "none";
   $("uploadStatus").textContent = "Preparing upload...";
