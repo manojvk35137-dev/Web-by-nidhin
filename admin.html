@@ -626,7 +626,6 @@ body.modal-open{overflow:hidden}
   gap:12px
 }
 .ai-voice-controls .form-group{margin:5px 0}
-.ai-voice-controls input[type=range]{padding:0}
 
 /* SMALL SCREENS */
 @media(max-width:700px){
@@ -644,10 +643,10 @@ body.modal-open{overflow:hidden}
 </style>
 </head>
 <body>
-  <!-- HEADER -->
+
+<!-- HEADER -->
 <header>
   <a class="logo" href="#" id="homeLogo">BY <span>NIDHIN</span></a>
-
   <nav>
     <button class="nav-link active" id="homeNav">HOME</button>
     <button class="nav-link" id="appsNav">APPS</button>
@@ -662,7 +661,6 @@ body.modal-open{overflow:hidden}
       <small>WELCOME TO</small>
       <h1>APPS BY NIDHIN</h1>
       <p>Discover apps and games created by Nidhin. Explore useful applications and enjoy your digital experience.</p>
-
       <button class="primary-button" id="exploreAppsBtn"
         style="max-width:200px;margin:25px auto 0">
         EXPLORE APPS
@@ -710,7 +708,8 @@ body.modal-open{overflow:hidden}
 
 <!-- FOOTER -->
 <footer>
-  © <span id="footerYear"></span> <strong>APPS BY NIDHIN</strong>. All rights reserved.
+  © <span id="footerYear"></span>
+  <strong>APPS BY NIDHIN</strong>. All rights reserved.
 </footer>
 
 <!-- APP DETAILS MODAL -->
@@ -723,7 +722,6 @@ body.modal-open{overflow:hidden}
 
     <h2 id="detailTitle">Application</h2>
     <div class="detail-category" id="detailCategory"></div>
-
     <p class="detail-description" id="detailDescription"></p>
 
     <div class="detail-info">
@@ -774,7 +772,6 @@ body.modal-open{overflow:hidden}
       <button class="primary-button" id="loginSubmitBtn" type="submit">
         SIGN IN
       </button>
-
       <div class="message" id="loginMessage"></div>
     </form>
   </div>
@@ -785,7 +782,6 @@ body.modal-open{overflow:hidden}
   <div class="wrong-login-popup">
     <img src="./images.wrong-login.jpg"
       id="wrongLoginImage" alt="Warning">
-
     <h2 id="wrongLoginTitle">WRONG LOGIN!</h2>
     <p id="wrongLoginText">Invalid email or password. Please try again.</p>
   </div>
@@ -802,10 +798,8 @@ body.modal-open{overflow:hidden}
       Signed in as <strong id="adminSignedEmail" style="color:var(--gold2)"></strong>
     </p>
 
-    <!-- NIDHIN AI MAIN CONTROL -->
     <div class="nidhin-ai-status">
       <div class="nidhin-ai-symbol" id="nidhinAiSymbol">N</div>
-
       <div style="flex:1">
         <strong style="font-size:13px;color:var(--gold2)">NIDHIN AI</strong>
         <p id="nidhinAiStatusText"
@@ -813,7 +807,6 @@ body.modal-open{overflow:hidden}
           Assistant is OFF
         </p>
       </div>
-
       <label class="nidhin-ai-toggle">
         <span>ON</span>
         <input type="checkbox" id="nidhinAiToggle">
@@ -824,7 +817,6 @@ body.modal-open{overflow:hidden}
       Voice assistant uses microphone permission and supported browser speech features.
     </p>
 
-    <!-- AI WEBSITE EDITOR BUTTON -->
     <button class="primary-button" id="openAiEditorBtn"
       style="margin-top:20px">
       ✦ AI WEBSITE EDITOR
@@ -878,15 +870,13 @@ body.modal-open{overflow:hidden}
 
       <div class="form-group">
         <label for="appIcon">APP ICON</label>
-        <input type="file" id="appIcon"
-          accept="image/*">
+        <input type="file" id="appIcon" accept="image/*">
       </div>
 
       <div class="form-group">
         <label for="apkFile">APK FILE *</label>
         <input type="file" id="apkFile"
-          accept=".apk,application/vnd.android.package-archive"
-        >
+          accept=".apk,application/vnd.android.package-archive">
       </div>
 
       <div class="form-group" id="largeFileProviderGroup" style="display:none">
@@ -926,7 +916,6 @@ body.modal-open{overflow:hidden}
         <button type="submit" class="primary-button" id="uploadSubmitBtn">
           UPLOAD APP
         </button>
-
         <button type="button" class="secondary-button"
           id="cancelEditBtn" style="display:none">
           CANCEL EDIT
@@ -938,7 +927,6 @@ body.modal-open{overflow:hidden}
 
     <!-- UPLOADED APPLICATIONS -->
     <h3 class="admin-section-title">UPLOADED APPLICATIONS</h3>
-
     <div class="admin-apps-list" id="adminAppsList">
       <div class="empty-state">Loading applications...</div>
     </div>
@@ -950,17 +938,11 @@ body.modal-open{overflow:hidden}
       <div class="login-history-note">
         Recent admin login attempts
       </div>
-
       <div class="login-history-buttons">
         <button class="secondary-button" type="button"
-          id="refreshLoginHistoryBtn">
-          REFRESH
-        </button>
-
+          id="refreshLoginHistoryBtn">REFRESH</button>
         <button class="secondary-button" type="button"
-          id="clearLoginHistoryBtn">
-          CLEAR ALL
-        </button>
+          id="clearLoginHistoryBtn">CLEAR ALL</button>
       </div>
     </div>
 
@@ -974,7 +956,6 @@ body.modal-open{overflow:hidden}
     </button>
   </div>
 </div>
-
 <!-- AI WEBSITE EDITOR -->
 <div class="modal-overlay" id="aiEditorModal">
   <div class="modal ai-editor-modal">
@@ -990,17 +971,14 @@ body.modal-open{overflow:hidden}
       Review the preview before publishing.
     </p>
 
-    <!-- AI PROMPT -->
     <div class="ai-editor-panel">
       <h3>DESCRIBE YOUR CHANGES</h3>
-
       <textarea id="aiEditorPrompt" class="ai-editor-textarea"
-        placeholder="Example: Website background black aakkanam. Gold buttons venam. Wrong login popup 8 seconds show cheyyanam..."></textarea>
+        placeholder="Describe the changes you want..."></textarea>
 
       <div class="form-group">
         <label for="aiReferenceImage">UPLOAD DESIGN REFERENCE IMAGE</label>
-        <input type="file" id="aiReferenceImage"
-          accept="image/*">
+        <input type="file" id="aiReferenceImage" accept="image/*">
       </div>
 
       <div class="ai-editor-actions">
@@ -1012,229 +990,132 @@ body.modal-open{overflow:hidden}
       <div class="message" id="aiEditorMessage"></div>
 
       <div class="ai-preview" id="aiPreviewBox">
-        <h3 style="color:var(--success);margin-bottom:10px">
-          PREVIEW READY
-        </h3>
-
+        <h3>PREVIEW READY</h3>
         <pre id="aiPreviewContent"></pre>
-
         <div class="ai-editor-actions">
           <button class="primary-button" id="aiPublishBtn" type="button">
             CONFIRM & PUBLISH
           </button>
-
           <button class="secondary-button" id="aiCancelPreviewBtn"
-            type="button">
-            CANCEL
-          </button>
+            type="button">CANCEL</button>
         </div>
       </div>
     </div>
 
-    <!-- WEBSITE CUSTOMIZATION -->
     <div class="ai-editor-panel">
       <h3>WEBSITE CUSTOMIZATION</h3>
 
       <div class="form-group">
         <label for="wrongLoginTitleSetting">WRONG LOGIN TITLE</label>
-        <input type="text" id="wrongLoginTitleSetting"
-          placeholder="WRONG LOGIN!">
+        <input type="text" id="wrongLoginTitleSetting">
       </div>
 
       <div class="form-group">
         <label for="wrongLoginTextSetting">WRONG LOGIN MESSAGE</label>
-        <textarea id="wrongLoginTextSetting"
-          placeholder="Enter Malayalam or English message"></textarea>
+        <textarea id="wrongLoginTextSetting"></textarea>
       </div>
 
       <div class="form-group">
         <label for="wrongLoginImageSetting">WRONG LOGIN IMAGE</label>
-        <input type="file" id="wrongLoginImageSetting"
-          accept="image/*">
+        <input type="file" id="wrongLoginImageSetting" accept="image/*">
       </div>
 
       <div class="form-group">
         <label for="wrongLoginSoundSetting">WRONG LOGIN SOUND</label>
-        <input type="file" id="wrongLoginSoundSetting"
-          accept="audio/*">
+        <input type="file" id="wrongLoginSoundSetting" accept="audio/*">
       </div>
 
       <div class="form-group">
-        <label for="wrongLoginSound2Setting">SECOND SOUND (OPTIONAL)</label>
-        <input type="file" id="wrongLoginSound2Setting"
-          accept="audio/*">
-      </div>
-
-      <div class="form-group">
-        <label for="wrongLoginSound3Setting">THIRD SOUND (OPTIONAL)</label>
-        <input type="file" id="wrongLoginSound3Setting"
-          accept="audio/*">
-      </div>
-
-      <div class="form-group">
-        <label for="wrongLoginDurationSetting">
-          POPUP DURATION (SECONDS)
-        </label>
+        <label for="wrongLoginDurationSetting">POPUP DURATION</label>
         <input type="number" id="wrongLoginDurationSetting"
           min="1" max="60" value="10">
       </div>
 
       <div class="form-group">
-        <label for="wrongLoginSoundDurationSetting">
-          SOUND DURATION (SECONDS)
-        </label>
-        <input type="number" id="wrongLoginSoundDurationSetting"
-          min="1" max="60" value="5">
-      </div>
-
-      <div class="form-group">
         <label for="wrongLoginColorSetting">POPUP BACKGROUND COLOR</label>
-        <input type="color" id="wrongLoginColorSetting"
-          value="#151515">
+        <input type="color" id="wrongLoginColorSetting" value="#151515">
       </div>
 
+      <button class="primary-button" id="saveWebsiteSettingsBtn"
+        type="button">SAVE CUSTOMIZATION</button>
+    </div>
+
+    <div class="ai-editor-panel">
+      <h3>AI VOICE MANAGER</h3>
+
       <div class="form-group">
-        <label for="wrongLoginAnimationSetting">POPUP ANIMATION</label>
-        <select id="wrongLoginAnimationSetting">
-          <option value="pop">Pop</option>
-          <option value="fade">Fade</option>
-          <option value="slide">Slide</option>
-          <option value="none">None</option>
+        <label for="aiVoiceGender">VOICE TYPE</label>
+        <select id="aiVoiceGender">
+          <option value="female">Girl Voice</option>
+          <option value="male">Boy Voice</option>
         </select>
       </div>
 
       <div class="form-group">
-        <label for="buttonSoundSetting">BUTTON SOUND</label>
-        <input type="file" id="buttonSoundSetting"
-          accept="audio/*">
+        <label for="aiVoiceLanguage">LANGUAGE</label>
+        <select id="aiVoiceLanguage">
+          <option value="auto">Auto Detect</option>
+          <option value="ml-IN">Malayalam</option>
+          <option value="en-IN">English</option>
+        </select>
       </div>
 
       <div class="form-group">
-        <label for="backgroundMusicSetting">BACKGROUND MUSIC</label>
-        <input type="file" id="backgroundMusicSetting"
-          accept="audio/*">
-      </div>
-
-      <button class="primary-button" id="saveWebsiteSettingsBtn"
-        type="button">
-        SAVE CUSTOMIZATION
-      </button>
-    </div>
-
-    <!-- AI VOICE MANAGER -->
-    <div class="ai-editor-panel">
-      <h3>AI VOICE MANAGER</h3>
-
-      <div class="ai-voice-controls">
-        <div class="form-group">
-          <label for="aiVoiceGender">VOICE TYPE</label>
-          <select id="aiVoiceGender">
-            <option value="female">Girl Voice</option>
-            <option value="male">Boy Voice</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="aiVoiceLanguage">LANGUAGE</label>
-          <select id="aiVoiceLanguage">
-            <option value="auto">Auto Detect</option>
-            <option value="ml-IN">Malayalam</option>
-            <option value="en-IN">English</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="aiVoiceSpeed">VOICE SPEED</label>
-          <input type="range" id="aiVoiceSpeed"
-            min="0.5" max="2" step="0.1" value="1">
-        </div>
-
-        <div class="form-group">
-          <label for="aiVoicePitch">VOICE PITCH</label>
-          <input type="range" id="aiVoicePitch"
-            min="0.5" max="2" step="0.1" value="1">
-        </div>
+        <label for="aiVoiceSpeed">VOICE SPEED</label>
+        <input type="range" id="aiVoiceSpeed"
+          min="0.5" max="2" step="0.1" value="1">
       </div>
 
       <div class="form-group">
-        <label for="aiVoiceSample">UPLOAD YOUR VOICE SAMPLE (OPTIONAL)</label>
-        <input type="file" id="aiVoiceSample"
-          accept="audio/*">
+        <label for="aiVoicePitch">VOICE PITCH</label>
+        <input type="range" id="aiVoicePitch"
+          min="0.5" max="2" step="0.1" value="1">
       </div>
-
-      <p style="font-size:10px;color:var(--muted);line-height:1.6">
-        Voice cloning requires a compatible voice provider and secure
-        backend. Upload only a voice you own or have permission to use.
-      </p>
 
       <div class="ai-editor-actions">
         <button class="secondary-button" id="previewAiVoiceBtn"
-          type="button">
-          PREVIEW VOICE
-        </button>
-
+          type="button">PREVIEW VOICE</button>
         <button class="primary-button" id="saveAiVoiceBtn"
-          type="button">
-          SAVE VOICE
-        </button>
+          type="button">SAVE VOICE</button>
       </div>
 
       <div class="message" id="aiVoiceMessage"></div>
     </div>
 
-    <!-- VERSION HISTORY -->
     <div class="ai-editor-panel">
       <h3>VERSION HISTORY / ROLLBACK</h3>
-
-      <p style="font-size:10px;color:var(--muted);line-height:1.6">
-        Review previous website versions and restore an earlier version.
-      </p>
-
       <button class="secondary-button" id="refreshAiHistoryBtn"
-        type="button" style="width:100%;margin-top:12px">
-        REFRESH HISTORY
-      </button>
-
-      <div id="aiVersionHistory">
-        <div class="empty-state">No version history loaded.</div>
-      </div>
+        type="button">REFRESH HISTORY</button>
+      <div id="aiVersionHistory"></div>
     </div>
-
-    <p style="font-size:10px;color:var(--muted);line-height:1.7;margin-top:15px">
-      AI editing and publishing require the secure Nidhin AI backend.
-      Changes must be previewed and confirmed before publication.
-    </p>
   </div>
 </div>
 
-<!-- HIDDEN AUDIO PLAYERS -->
 <audio id="wrongLoginAudio1" preload="none"></audio>
 <audio id="wrongLoginAudio2" preload="none"></audio>
 <audio id="wrongLoginAudio3" preload="none"></audio>
 <audio id="buttonSoundAudio" preload="none"></audio>
 <audio id="backgroundMusicAudio" preload="none" loop></audio>
 
-<!-- PART 3 STARTS HERE -->
-  <script>
+<script>
 "use strict";
 
-/* =====================================
-   1. SUPABASE CONFIGURATION
-===================================== */
+/* SUPABASE CONFIGURATION */
 
-const SUPABASE_URL = "https://cxvwxfbktcirnroqdewz.supabase.co";
+const SUPABASE_URL =
+  "https://cxvwxfbktcirnroqdewz.supabase.co";
 
 const SUPABASE_KEY =
-"sb_publishable_YCDzyGKOw7YTdQNw9Fyt3A_YvX4d5y4";
+  "sb_publishable_YCDzyGKOw7YTdQNw9Fyt3A_YvX4d5y4";
 
 const GITHUB_WORKER_URL =
-"https://apps-nidhin-release-upload.apkdownloadbynidhin.workers.dev";
+  "https://apps-nidhin-release-upload.apkdownloadbynidhin.workers.dev";
 
 const DROPBOX_WORKER_URL =
-"https://cxvwxfbktcirnroqdewz.supabase.co/functions/v1/smooth-worker";
+  "https://cxvwxfbktcirnroqdewz.supabase.co/functions/v1/smooth-worker";
 
 const AI_EDITOR_FUNCTION_URL =
-"https://cxvwxfbktcirnroqdewz.supabase.co/functions/v1/nidhin-ai-editor";
+  "https://cxvwxfbktcirnroqdewz.supabase.co/functions/v1/nidhin-ai-editor";
 
 const ALLOWED_EMAILS = [
   "manojvk35137@gmail.com",
@@ -1251,15 +1132,12 @@ const SUPABASE_MAX_SIZE = 50 * 1024 * 1024;
 const MAX_APK_SIZE = 100 * 1024 * 1024;
 
 const PLACEHOLDER_ICON =
-"https://placehold.co/100x100?text=APP";
+  "https://placehold.co/100x100?text=APP";
 
 const supabaseClient =
-window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-
-/* =====================================
-   2. GLOBAL VARIABLES
-===================================== */
+/* GLOBAL VARIABLES */
 
 let apps = [];
 let currentApp = null;
@@ -1294,42 +1172,30 @@ let websiteCustomSettings = {
   backgroundMusic: ""
 };
 
-
-/* =====================================
-   3. COMMON HELPERS
-===================================== */
+/* COMMON HELPERS */
 
 const $ = id => document.getElementById(id);
 
 function showMessage(elementId, message, type = "") {
   const element = $(elementId);
   if (!element) return;
-
   element.textContent = message;
   element.className = "message " + type;
 }
 
 function formatBytes(bytes) {
   if (!Number.isFinite(Number(bytes))) return "-";
-
   const value = Number(bytes);
-
   if (value < 1024) return value + " B";
-
-  if (value < 1024 * 1024) {
+  if (value < 1024 * 1024)
     return (value / 1024).toFixed(1) + " KB";
-  }
-
   return (value / (1024 * 1024)).toFixed(2) + " MB";
 }
 
 function formatDate(date) {
   if (!date) return "-";
-
   const parsed = new Date(date);
-
   if (Number.isNaN(parsed.getTime())) return "-";
-
   return parsed.toLocaleDateString("en-IN", {
     day: "2-digit",
     month: "short",
@@ -1339,19 +1205,9 @@ function formatDate(date) {
 
 function formatDateTime(date) {
   if (!date) return "-";
-
   const parsed = new Date(date);
-
   if (Number.isNaN(parsed.getTime())) return "-";
-
-  return parsed.toLocaleString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit"
-  });
+  return parsed.toLocaleString("en-IN");
 }
 
 function escapeHTML(value) {
@@ -1367,7 +1223,6 @@ function escapeHTML(value) {
 function openModal(id) {
   const modal = $(id);
   if (!modal) return;
-
   modal.classList.add("active");
   document.body.classList.add("modal-open");
 }
@@ -1375,7 +1230,6 @@ function openModal(id) {
 function closeModal(id) {
   const modal = $(id);
   if (!modal) return;
-
   modal.classList.remove("active");
 
   if (!document.querySelector(".modal-overlay.active")) {
@@ -1393,7 +1247,6 @@ function setButtonLoading(button, loading, loadingText = "PLEASE WAIT...") {
   } else {
     button.textContent =
       button.dataset.originalText || button.textContent;
-
     button.disabled = false;
   }
 }
@@ -1407,15 +1260,10 @@ function isAllowedAdmin(email) {
 function getCurrentAccessToken() {
   return supabaseClient.auth.getSession().then(({ data, error }) => {
     if (error) throw error;
-
     return data.session?.access_token || null;
   });
 }
-
-
-/* =====================================
-   4. NAVIGATION
-===================================== */
+  /* NAVIGATION */
 
 function showPage(pageName) {
   $("homePage").classList.remove("active");
@@ -1427,7 +1275,6 @@ function showPage(pageName) {
   if (pageName === "apps") {
     $("appsPage").classList.add("active");
     $("appsNav").classList.add("active");
-
     loadApps();
   } else {
     $("homePage").classList.add("active");
@@ -1437,28 +1284,22 @@ function showPage(pageName) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-
-/* =====================================
-   5. LOGIN HISTORY
-===================================== */
+/* LOGIN HISTORY */
 
 async function saveLoginHistory(email, status) {
   try {
     const safeEmail = String(email || "").trim().toLowerCase();
-
     if (!safeEmail) return;
 
     const { error } = await supabaseClient
       .from(LOGIN_HISTORY_TABLE)
       .insert({
         email: safeEmail,
-        status: status,
+        status,
         attempted_at: new Date().toISOString()
       });
 
-    if (error) {
-      console.warn("Login history save failed:", error.message);
-    }
+    if (error) console.warn("Login history save failed:", error.message);
   } catch (error) {
     console.warn("Login history error:", error);
   }
@@ -1466,7 +1307,6 @@ async function saveLoginHistory(email, status) {
 
 async function loadLoginHistory() {
   const list = $("loginHistoryList");
-
   if (!list) return;
 
   list.innerHTML =
@@ -1481,7 +1321,7 @@ async function loadLoginHistory() {
 
     if (error) throw error;
 
-    if (!data || data.length === 0) {
+    if (!data || !data.length) {
       list.innerHTML =
         '<div class="empty-state">No login history found.</div>';
       return;
@@ -1491,7 +1331,6 @@ async function loadLoginHistory() {
 
     data.forEach(record => {
       const item = document.createElement("div");
-
       item.className = "login-history-item";
 
       const success =
@@ -1504,7 +1343,6 @@ async function loadLoginHistory() {
             ${escapeHTML(formatDateTime(record.attempted_at))}
           </span>
         </div>
-
         <span class="login-history-status ${success ? "success" : "failed"}">
           ${success ? "SUCCESS" : "FAILED"}
         </span>
@@ -1512,16 +1350,13 @@ async function loadLoginHistory() {
 
       list.appendChild(item);
     });
-
   } catch (error) {
     console.error("Login history error:", error);
-
     list.innerHTML = `
       <div class="empty-state">
         Unable to load login history.<br>
         ${escapeHTML(error.message)}
-      </div>
-    `;
+      </div>`;
   }
 }
 
@@ -1531,14 +1366,11 @@ async function clearLoginHistory() {
     return;
   }
 
-  const confirmed = confirm(
-    "Are you sure you want to delete all login history?"
-  );
-
-  if (!confirmed) return;
+  if (!confirm("Are you sure you want to delete all login history?")) {
+    return;
+  }
 
   const button = $("clearLoginHistoryBtn");
-
   setButtonLoading(button, true, "CLEARING...");
 
   try {
@@ -1550,21 +1382,15 @@ async function clearLoginHistory() {
     if (error) throw error;
 
     alert("Login history cleared.");
-
     await loadLoginHistory();
-
   } catch (error) {
-    console.error(error);
     alert("Unable to clear history: " + error.message);
   } finally {
     setButtonLoading(button, false);
   }
 }
 
-
-/* =====================================
-   6. WRONG LOGIN POPUP
-===================================== */
+/* WRONG LOGIN POPUP */
 
 function clearWrongLoginAudioTimers() {
   wrongLoginAudioTimers.forEach(timer => clearTimeout(timer));
@@ -1580,7 +1406,6 @@ function stopWrongLoginSounds() {
     $("wrongLoginAudio3")
   ].forEach(audio => {
     if (!audio) return;
-
     audio.pause();
 
     try {
@@ -1597,7 +1422,6 @@ function playWrongLoginSound(index) {
   ];
 
   const audio = $(audioIds[index]);
-
   const source = wrongLoginSettings.sounds[index];
 
   if (!audio || !source) return;
@@ -1625,7 +1449,6 @@ function playWrongLoginSound(index) {
 
 function showWrongLoginPopup() {
   const overlay = $("wrongLoginOverlay");
-
   if (!overlay) return;
 
   stopWrongLoginSounds();
@@ -1634,21 +1457,14 @@ function showWrongLoginPopup() {
   $("wrongLoginTitle").textContent = wrongLoginSettings.title;
   $("wrongLoginText").textContent = wrongLoginSettings.message;
 
-  $("wrongLoginPopup");
-
   const popup = overlay.querySelector(".wrong-login-popup");
 
   if (popup) {
     popup.style.background = wrongLoginSettings.background;
-
     popup.style.animation =
       wrongLoginSettings.animation === "none"
         ? "none"
-        : wrongLoginSettings.animation === "fade"
-          ? "warningFadeIn .3s ease"
-          : wrongLoginSettings.animation === "slide"
-            ? "warningPop .3s ease"
-            : "warningPop .3s ease";
+        : "warningPop .3s ease";
   }
 
   overlay.classList.add("show");
@@ -1657,17 +1473,15 @@ function showWrongLoginPopup() {
 
   const playNext = () => {
     if (soundIndex >= 3) return;
-
-    playWrongLoginSound(soundIndex);
-    soundIndex++;
+    playWrongLoginSound(soundIndex++);
   };
 
   playNext();
 
-  const secondTimer = setTimeout(playNext, 1500);
-  const thirdTimer = setTimeout(playNext, 3000);
-
-  wrongLoginAudioTimers.push(secondTimer, thirdTimer);
+  wrongLoginAudioTimers.push(
+    setTimeout(playNext, 1500),
+    setTimeout(playNext, 3000)
+  );
 
   clearTimeout(wrongLoginTimer);
 
@@ -1679,38 +1493,27 @@ function showWrongLoginPopup() {
 
 function hideWrongLoginPopup() {
   clearTimeout(wrongLoginTimer);
-
   $("wrongLoginOverlay").classList.remove("show");
-
   stopWrongLoginSounds();
 }
 
-
-/* =====================================
-   7. ADMIN AUTHENTICATION
-===================================== */
+/* ADMIN AUTHENTICATION */
 
 async function checkExistingAdminSession() {
   try {
     const { data, error } = await supabaseClient.auth.getSession();
-
     if (error) throw error;
 
     const session = data.session;
-
     if (!session?.user) return false;
 
-    const email = session.user.email;
-
-    if (!isAllowedAdmin(email)) {
+    if (!isAllowedAdmin(session.user.email)) {
       await supabaseClient.auth.signOut();
       return false;
     }
 
     currentAdmin = session.user;
-
     return true;
-
   } catch (error) {
     console.error("Session check failed:", error);
     return false;
@@ -1729,35 +1532,23 @@ async function adminLogin(event) {
   }
 
   const button = $("loginSubmitBtn");
-
   setButtonLoading(button, true, "SIGNING IN...");
   showMessage("loginMessage", "");
 
   try {
-    const { data, error } = await supabaseClient.auth.signInWithPassword({
-      email,
-      password
-    });
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({ email, password });
 
     if (error) {
       await saveLoginHistory(email, "failed");
-
       showWrongLoginPopup();
-
-      showMessage(
-        "loginMessage",
-        "Invalid email or password.",
-        "error"
-      );
-
+      showMessage("loginMessage", "Invalid email or password.", "error");
       return;
     }
 
     if (!isAllowedAdmin(data.user.email)) {
       await saveLoginHistory(email, "failed");
-
       await supabaseClient.auth.signOut();
-
       showWrongLoginPopup();
 
       showMessage(
@@ -1765,31 +1556,20 @@ async function adminLogin(event) {
         "This account is not authorized as admin.",
         "error"
       );
-
       return;
     }
 
     currentAdmin = data.user;
-
     await saveLoginHistory(email, "success");
 
     hideWrongLoginPopup();
-
     closeModal("loginModal");
-
     $("adminLoginForm").reset();
 
     showAdminPanel();
-
   } catch (error) {
     console.error("Admin login failed:", error);
-
-    showMessage(
-      "loginMessage",
-      "Login failed: " + error.message,
-      "error"
-    );
-
+    showMessage("loginMessage", "Login failed: " + error.message, "error");
   } finally {
     setButtonLoading(button, false);
   }
@@ -1802,9 +1582,7 @@ async function showAdminPanel() {
   }
 
   $("adminSignedEmail").textContent = currentAdmin.email;
-
   closeModal("loginModal");
-
   openModal("adminPanelModal");
 
   await Promise.all([
@@ -1821,20 +1599,11 @@ async function adminLogout() {
   }
 
   currentAdmin = null;
-
   closeModal("adminPanelModal");
-
   $("adminLoginForm").reset();
-
   showMessage("loginMessage", "");
-
   alert("Signed out successfully.");
 }
-
-
-/* =====================================
-   8. ADMIN BUTTON
-===================================== */
 
 function openAdminLogin() {
   if (currentAdmin && isAllowedAdmin(currentAdmin.email)) {
@@ -1845,36 +1614,7 @@ function openAdminLogin() {
   openModal("loginModal");
 }
 
-/*
-  Admin login can be opened by:
-  - Double-clicking the BY NIDHIN logo.
-  - The login modal is not exposed as a public navigation link.
-*/
-
-
-/* =====================================
-   9. LOGIN HISTORY SECURITY NOTE
-===================================== */
-
-/*
-  This frontend never stores admin passwords.
-
-  The login_attempts table must have appropriate
-  Supabase Row Level Security policies.
-
-  Only authorized admins should be allowed to
-  SELECT and DELETE login history.
-
-  Do not create public SELECT or DELETE policies.
-*/
-
-
-/* =====================================
-   PART 4 CONTINUES BELOW
-===================================== */
-    /* =====================================
-   10. LOAD APPLICATIONS
-===================================== */
+/* LOAD APPLICATIONS */
 
 async function loadApps() {
   try {
@@ -1890,7 +1630,6 @@ async function loadApps() {
     renderApps();
     renderFeaturedApps();
     renderAdminApps();
-
   } catch (error) {
     console.error("Apps loading error:", error);
 
@@ -1898,38 +1637,28 @@ async function loadApps() {
       <div class="empty-state">
         Unable to load applications.<br>
         ${escapeHTML(error.message)}
-      </div>
-    `;
+      </div>`;
 
-    $("featuredApps").innerHTML = `
-      <div class="empty-state">Unable to load featured apps.</div>
-    `;
+    $("featuredApps").innerHTML =
+      '<div class="empty-state">Unable to load featured apps.</div>';
 
-    $("adminAppsList").innerHTML = `
-      <div class="empty-state">Unable to load admin applications.</div>
-    `;
+    $("adminAppsList").innerHTML =
+      '<div class="empty-state">Unable to load admin applications.</div>';
   }
 }
 
-
-/* =====================================
-   11. RENDER PUBLIC APPS
-===================================== */
+/* RENDER PUBLIC APPS */
 
 function createAppCard(app) {
   const card = document.createElement("button");
-
   card.type = "button";
   card.className = "app-card";
 
   card.innerHTML = `
-    <img
-      class="app-icon"
+    <img class="app-icon"
       src="${escapeHTML(app.icon_url || PLACEHOLDER_ICON)}"
-      alt=""
-      loading="lazy"
-      onerror="this.src='${PLACEHOLDER_ICON}'"
-    >
+      alt="" loading="lazy"
+      onerror="this.src='${PLACEHOLDER_ICON}'">
 
     <h3>${escapeHTML(app.title || "Untitled App")}</h3>
 
@@ -1944,54 +1673,41 @@ function createAppCard(app) {
     <span class="card-details">VIEW DETAILS →</span>
   `;
 
-  card.addEventListener("click", () => {
-    openAppDetails(app.id);
-  });
-
+  card.addEventListener("click", () => openAppDetails(app.id));
   return card;
 }
 
 function renderApps() {
   const container = $("allApps");
-
   if (!container) return;
 
-  const search =
-    String($("appSearch")?.value || "")
-      .trim()
-      .toLowerCase();
+  const search = String($("appSearch")?.value || "")
+    .trim()
+    .toLowerCase();
 
   const filtered = apps.filter(app => {
     const title = String(app.title || "").toLowerCase();
     const category = String(app.category || "").toLowerCase();
     const description = String(app.description || "").toLowerCase();
 
-    return (
-      title.includes(search) ||
+    return title.includes(search) ||
       category.includes(search) ||
-      description.includes(search)
-    );
+      description.includes(search);
   });
 
   container.innerHTML = "";
 
   if (!filtered.length) {
-    container.innerHTML = `
-      <div class="empty-state">
-        No applications found.
-      </div>
-    `;
+    container.innerHTML =
+      '<div class="empty-state">No applications found.</div>';
     return;
   }
 
-  filtered.forEach(app => {
-    container.appendChild(createAppCard(app));
-  });
+  filtered.forEach(app => container.appendChild(createAppCard(app)));
 }
 
 function renderFeaturedApps() {
   const container = $("featuredApps");
-
   if (!container) return;
 
   container.innerHTML = "";
@@ -1999,23 +1715,15 @@ function renderFeaturedApps() {
   const featured = apps.slice(0, 4);
 
   if (!featured.length) {
-    container.innerHTML = `
-      <div class="empty-state">
-        No applications available yet.
-      </div>
-    `;
+    container.innerHTML =
+      '<div class="empty-state">No applications available yet.</div>';
     return;
   }
 
-  featured.forEach(app => {
-    container.appendChild(createAppCard(app));
-  });
+  featured.forEach(app => container.appendChild(createAppCard(app)));
 }
 
-
-/* =====================================
-   12. APP DETAILS
-===================================== */
+/* APP DETAILS */
 
 function openAppDetails(id) {
   const app = apps.find(item => String(item.id) === String(id));
@@ -2051,39 +1759,28 @@ function openAppDetails(id) {
   openModal("appDetailsModal");
 }
 
-
-/* =====================================
-   13. ADMIN APP LIST
-===================================== */
+/* ADMIN APP LIST */
 
 function renderAdminApps() {
   const container = $("adminAppsList");
-
   if (!container) return;
 
   container.innerHTML = "";
 
   if (!apps.length) {
-    container.innerHTML = `
-      <div class="empty-state">
-        No applications uploaded yet.
-      </div>
-    `;
+    container.innerHTML =
+      '<div class="empty-state">No applications uploaded yet.</div>';
     return;
   }
 
   apps.forEach(app => {
     const item = document.createElement("div");
-
     item.className = "admin-app-item";
 
     item.innerHTML = `
-      <img
-        class="admin-app-icon"
+      <img class="admin-app-icon"
         src="${escapeHTML(app.icon_url || PLACEHOLDER_ICON)}"
-        alt=""
-        onerror="this.src='${PLACEHOLDER_ICON}'"
-      >
+        alt="" onerror="this.src='${PLACEHOLDER_ICON}'">
 
       <div class="admin-app-info">
         <strong>${escapeHTML(app.title || "Untitled")}</strong>
@@ -2094,60 +1791,40 @@ function renderAdminApps() {
       </div>
 
       <div class="admin-app-actions">
-        <button type="button" class="admin-action edit">
-          EDIT
-        </button>
-
-        <button type="button" class="admin-action delete">
-          DELETE
-        </button>
+        <button type="button" class="admin-action edit">EDIT</button>
+        <button type="button" class="admin-action delete">DELETE</button>
       </div>
     `;
 
-    item.querySelector(".edit").addEventListener("click", () => {
-      editApp(app.id);
-    });
-
-    item.querySelector(".delete").addEventListener("click", () => {
-      deleteApp(app.id);
-    });
+    item.querySelector(".edit").addEventListener("click", () => editApp(app.id));
+    item.querySelector(".delete").addEventListener("click", () => deleteApp(app.id));
 
     container.appendChild(item);
   });
 }
 
-
-/* =====================================
-   14. FILE UPLOAD HELPERS
-===================================== */
+/* FILE UPLOAD HELPERS */
 
 function updateUploadProgress(percent, loaded, total, speed, destination) {
   const safePercent = Math.max(0, Math.min(100, percent || 0));
 
   $("uploadProgressBox").style.display = "block";
-
   $("uploadProgressFill").style.width = safePercent + "%";
   $("uploadPercent").textContent = safePercent.toFixed(1) + "%";
 
   $("uploadSizeText").textContent =
     formatBytes(loaded) + " / " + formatBytes(total);
 
-  $("uploadSpeedText").textContent =
-    formatBytes(speed) + "/s";
-
-  $("uploadDestination").textContent =
-    "Destination: " + destination;
+  $("uploadSpeedText").textContent = formatBytes(speed) + "/s";
+  $("uploadDestination").textContent = "Destination: " + destination;
 }
 
 function resetUploadProgress() {
   $("uploadProgressBox").style.display = "none";
-
   $("uploadProgressFill").style.width = "0%";
   $("uploadPercent").textContent = "0%";
-
   $("uploadSizeText").textContent = "0 MB / 0 MB";
   $("uploadSpeedText").textContent = "0 MB/s";
-
   $("uploadDestination").textContent = "Destination: Preparing...";
   $("uploadStatusText").textContent = "Preparing upload...";
 }
@@ -2161,11 +1838,10 @@ function checkUploadCancelled() {
 async function uploadAppIcon(file) {
   if (!file) return null;
 
-  const extension =
-    file.name.split(".").pop().toLowerCase();
-
-  const safeExtension =
-    /^[a-z0-9]+$/.test(extension) ? extension : "png";
+  const extension = file.name.split(".").pop().toLowerCase();
+  const safeExtension = /^[a-z0-9]+$/.test(extension)
+    ? extension
+    : "png";
 
   const filePath =
     "icons/" + crypto.randomUUID() + "." + safeExtension;
@@ -2187,10 +1863,7 @@ async function uploadAppIcon(file) {
   return data.publicUrl;
 }
 
-
-/* =====================================
-   15. SUPABASE TUS APK UPLOAD
-===================================== */
+/* SUPABASE TUS APK UPLOAD */
 
 async function uploadApkWithTus(file) {
   const { data: sessionData } =
@@ -2202,8 +1875,6 @@ async function uploadApkWithTus(file) {
     throw new Error("Admin session expired. Please login again.");
   }
 
-  const projectId = new URL(SUPABASE_URL).hostname.split(".")[0];
-
   const filePath =
     "apks/" + crypto.randomUUID() + ".apk";
 
@@ -2213,9 +1884,7 @@ async function uploadApkWithTus(file) {
     let previousTime = startTime;
 
     const upload = new window.tus.Upload(file, {
-      endpoint:
-        SUPABASE_URL + "/storage/v1/upload/resumable",
-
+      endpoint: SUPABASE_URL + "/storage/v1/upload/resumable",
       retryDelays: [0, 1000, 3000, 5000, 10000],
 
       headers: {
@@ -2227,8 +1896,7 @@ async function uploadApkWithTus(file) {
       metadata: {
         bucketName: APK_BUCKET,
         objectName: filePath,
-        contentType:
-          "application/vnd.android.package-archive",
+        contentType: "application/vnd.android.package-archive",
         cacheControl: "3600"
       },
 
@@ -2247,17 +1915,14 @@ async function uploadApkWithTus(file) {
 
         const now = Date.now();
         const seconds = Math.max(0.1, (now - previousTime) / 1000);
-
-        const speed =
-          (bytesUploaded - previousLoaded) / seconds;
+        const speed = (bytesUploaded - previousLoaded) / seconds;
 
         previousLoaded = bytesUploaded;
         previousTime = now;
 
-        const percent =
-          bytesTotal > 0
-            ? (bytesUploaded / bytesTotal) * 100
-            : 0;
+        const percent = bytesTotal > 0
+          ? (bytesUploaded / bytesTotal) * 100
+          : 0;
 
         updateUploadProgress(
           percent,
@@ -2280,21 +1945,16 @@ async function uploadApkWithTus(file) {
     });
 
     activeTusUpload = upload;
-
     upload.start();
   });
 }
 
-
-/* =====================================
-   16. GITHUB RELEASES UPLOAD
-===================================== */
+/* GITHUB RELEASES UPLOAD */
 
 async function uploadApkToGitHub(file, appName, version) {
   checkUploadCancelled();
 
   const formData = new FormData();
-
   formData.append("file", file);
   formData.append("appName", appName);
   formData.append("version", version);
@@ -2302,9 +1962,7 @@ async function uploadApkToGitHub(file, appName, version) {
   $("uploadStatusText").textContent =
     "Uploading to GitHub Releases...";
 
-  updateUploadProgress(
-    0, 0, file.size, 0, "GitHub Releases"
-  );
+  updateUploadProgress(0, 0, file.size, 0, "GitHub Releases");
 
   const response = await fetch(GITHUB_WORKER_URL, {
     method: "POST",
@@ -2315,8 +1973,7 @@ async function uploadApkToGitHub(file, appName, version) {
 
   if (!response.ok) {
     throw new Error(
-      result.error ||
-      result.message ||
+      result.error || result.message ||
       "GitHub upload failed (" + response.status + ")"
     );
   }
@@ -2325,21 +1982,12 @@ async function uploadApkToGitHub(file, appName, version) {
     throw new Error("GitHub worker did not return a download URL.");
   }
 
-  updateUploadProgress(
-    100,
-    file.size,
-    file.size,
-    0,
-    "GitHub Releases"
-  );
+  updateUploadProgress(100, file.size, file.size, 0, "GitHub Releases");
 
   return result.download_url || result.url;
 }
 
-
-/* =====================================
-   17. DROPBOX UPLOAD
-===================================== */
+/* DROPBOX UPLOAD */
 
 async function uploadApkToDropbox(file, appName, version) {
   checkUploadCancelled();
@@ -2349,31 +1997,22 @@ async function uploadApkToDropbox(file, appName, version) {
 
   const session = sessionData.session;
 
-  if (!session) {
-    throw new Error("Admin session expired.");
-  }
+  if (!session) throw new Error("Admin session expired.");
 
   const formData = new FormData();
-
   formData.append("file", file);
   formData.append("appName", appName);
   formData.append("version", version);
 
-  $("uploadStatusText").textContent =
-    "Uploading to Dropbox...";
-
-  updateUploadProgress(
-    0, 0, file.size, 0, "Dropbox"
-  );
+  $("uploadStatusText").textContent = "Uploading to Dropbox...";
+  updateUploadProgress(0, 0, file.size, 0, "Dropbox");
 
   const response = await fetch(DROPBOX_WORKER_URL, {
     method: "POST",
-
     headers: {
       "Authorization": "Bearer " + session.access_token,
       "apikey": SUPABASE_KEY
     },
-
     body: formData
   });
 
@@ -2381,50 +2020,33 @@ async function uploadApkToDropbox(file, appName, version) {
 
   if (!response.ok) {
     throw new Error(
-      result.error ||
-      result.message ||
+      result.error || result.message ||
       "Dropbox upload failed (" + response.status + ")"
     );
   }
 
   const downloadUrl =
-    result.download_url ||
-    result.url ||
-    result.link;
+    result.download_url || result.url || result.link;
 
   if (!downloadUrl) {
     throw new Error("Dropbox worker did not return a download URL.");
   }
 
-  updateUploadProgress(
-    100,
-    file.size,
-    file.size,
-    0,
-    "Dropbox"
-  );
-
+  updateUploadProgress(100, file.size, file.size, 0, "Dropbox");
   return downloadUrl;
 }
 
-
-/* =====================================
-   18. SELECT APK UPLOAD METHOD
-===================================== */
+/* SELECT APK UPLOAD METHOD */
 
 async function uploadApk(file, appName, version) {
-  if (!file) {
-    throw new Error("Please select an APK file.");
-  }
+  if (!file) throw new Error("Please select an APK file.");
 
   if (file.size > MAX_APK_SIZE) {
     throw new Error("APK file cannot exceed 100 MB.");
   }
 
   if (file.size <= SUPABASE_MAX_SIZE) {
-    $("uploadStatusText").textContent =
-      "Uploading to Supabase...";
-
+    $("uploadStatusText").textContent = "Uploading to Supabase...";
     return await uploadApkWithTus(file);
   }
 
@@ -2437,10 +2059,7 @@ async function uploadApk(file, appName, version) {
   return await uploadApkToDropbox(file, appName, version);
 }
 
-
-/* =====================================
-   19. LARGE FILE PROVIDER VISIBILITY
-===================================== */
+/* LARGE FILE PROVIDER VISIBILITY */
 
 function updateLargeFileProvider() {
   const file = $("apkFile").files[0];
@@ -2450,14 +2069,7 @@ function updateLargeFileProvider() {
       ? "block"
       : "none";
 }
-
-
-/* =====================================
-   PART 5 CONTINUES BELOW
-===================================== */
-    /* =====================================
-   20. SAVE / UPLOAD APPLICATION
-===================================== */
+  /* SAVE / UPLOAD APPLICATION */
 
 async function saveApp(event) {
   event.preventDefault();
@@ -2468,7 +2080,6 @@ async function saveApp(event) {
   }
 
   const editingId = $("editingAppId").value;
-
   const title = $("appName").value.trim();
   const category = $("appCategory").value;
   const version = $("appVersion").value.trim();
@@ -2478,38 +2089,24 @@ async function saveApp(event) {
   const apkFile = $("apkFile").files[0];
 
   if (!title || !category || !version) {
-    showMessage(
-      "uploadMessage",
-      "Please fill all required fields.",
-      "error"
-    );
+    showMessage("uploadMessage", "Please fill all required fields.", "error");
     return;
   }
 
   if (!editingId && !apkFile) {
-    showMessage(
-      "uploadMessage",
-      "Please select an APK file.",
-      "error"
-    );
+    showMessage("uploadMessage", "Please select an APK file.", "error");
     return;
   }
 
   if (apkFile && apkFile.size > MAX_APK_SIZE) {
-    showMessage(
-      "uploadMessage",
-      "APK size cannot exceed 100 MB.",
-      "error"
-    );
+    showMessage("uploadMessage", "APK size cannot exceed 100 MB.", "error");
     return;
   }
 
   uploadCancelled = false;
 
   const button = $("uploadSubmitBtn");
-
   setButtonLoading(button, true, "SAVING...");
-
   showMessage("uploadMessage", "");
 
   try {
@@ -2520,38 +2117,22 @@ async function saveApp(event) {
         app => String(app.id) === String(editingId)
       );
 
-      if (!existingApp) {
-        throw new Error("Application not found.");
-      }
+      if (!existingApp) throw new Error("Application not found.");
     }
 
-    let iconUrl =
-      existingApp?.icon_url || PLACEHOLDER_ICON;
-
-    let downloadUrl =
-      existingApp?.download_url || "";
-
-    let fileSize =
-      existingApp?.file_size || 0;
+    let iconUrl = existingApp?.icon_url || PLACEHOLDER_ICON;
+    let downloadUrl = existingApp?.download_url || "";
+    let fileSize = existingApp?.file_size || 0;
 
     if (iconFile) {
-      $("uploadStatusText").textContent =
-        "Uploading app icon...";
-
+      $("uploadStatusText").textContent = "Uploading app icon...";
       iconUrl = await uploadAppIcon(iconFile);
-
       checkUploadCancelled();
     }
 
     if (apkFile) {
-      downloadUrl = await uploadApk(
-        apkFile,
-        title,
-        version
-      );
-
+      downloadUrl = await uploadApk(apkFile, title, version);
       checkUploadCancelled();
-
       fileSize = apkFile.size;
     }
 
@@ -2595,38 +2176,28 @@ async function saveApp(event) {
     );
 
     $("appUploadForm").reset();
-
     $("editingAppId").value = "";
-
     $("uploadSubmitBtn").textContent = "UPLOAD APP";
-
     $("cancelEditBtn").style.display = "none";
-
     $("largeFileProviderGroup").style.display = "none";
 
     await loadApps();
-
     setTimeout(resetUploadProgress, 1800);
 
   } catch (error) {
     console.error("App save error:", error);
-
     showMessage(
       "uploadMessage",
       error.message || "Unable to save application.",
       "error"
     );
-
   } finally {
     activeTusUpload = null;
     setButtonLoading(button, false);
   }
 }
 
-
-/* =====================================
-   21. EDIT APPLICATION
-===================================== */
+/* EDIT APPLICATION */
 
 function editApp(id) {
   if (!currentAdmin || !isAllowedAdmin(currentAdmin.email)) {
@@ -2672,24 +2243,16 @@ function editApp(id) {
 
 function cancelEdit() {
   $("appUploadForm").reset();
-
   $("editingAppId").value = "";
-
   $("uploadSubmitBtn").textContent = "UPLOAD APP";
-
   $("cancelEditBtn").style.display = "none";
-
   $("largeFileProviderGroup").style.display = "none";
 
   showMessage("uploadMessage", "");
-
   resetUploadProgress();
 }
 
-
-/* =====================================
-   22. DELETE APPLICATION
-===================================== */
+/* DELETE APPLICATION */
 
 async function deleteApp(id) {
   if (!currentAdmin || !isAllowedAdmin(currentAdmin.email)) {
@@ -2707,7 +2270,8 @@ async function deleteApp(id) {
   }
 
   const confirmed = confirm(
-    "Delete " + app.title + "?\n\nThis will remove its database record."
+    "Delete " + app.title +
+    "?\n\nThis will remove its database record."
   );
 
   if (!confirmed) return;
@@ -2721,20 +2285,15 @@ async function deleteApp(id) {
     if (error) throw error;
 
     alert("Application deleted.");
-
     await loadApps();
 
   } catch (error) {
     console.error("Delete error:", error);
-
     alert("Unable to delete: " + error.message);
   }
 }
 
-
-/* =====================================
-   23. CANCEL UPLOAD
-===================================== */
+/* CANCEL UPLOAD */
 
 function cancelUpload() {
   if (!confirm("Cancel the current upload?")) return;
@@ -2757,10 +2316,7 @@ function cancelUpload() {
   setTimeout(resetUploadProgress, 1200);
 }
 
-
-/* =====================================
-   24. SECURE AI BACKEND REQUEST
-===================================== */
+/* SECURE AI BACKEND REQUEST */
 
 async function callNidhinAI(action, extraData = {}) {
   if (!currentAdmin || !isAllowedAdmin(currentAdmin.email)) {
@@ -2775,13 +2331,11 @@ async function callNidhinAI(action, extraData = {}) {
 
   const response = await fetch(AI_EDITOR_FUNCTION_URL, {
     method: "POST",
-
     headers: {
       "Content-Type": "application/json",
       "Authorization": "Bearer " + accessToken,
       "apikey": SUPABASE_KEY
     },
-
     body: JSON.stringify({
       action,
       ...extraData
@@ -2798,17 +2352,12 @@ async function callNidhinAI(action, extraData = {}) {
     );
   }
 
-  if (result.error) {
-    throw new Error(result.error);
-  }
+  if (result.error) throw new Error(result.error);
 
   return result;
 }
 
-
-/* =====================================
-   25. AI EDITOR OPEN / CLOSE
-===================================== */
+/* AI EDITOR OPEN / CLOSE */
 
 function openAiEditor() {
   if (!currentAdmin || !isAllowedAdmin(currentAdmin.email)) {
@@ -2820,13 +2369,7 @@ function openAiEditor() {
 
   openModal("aiEditorModal");
 
-  /*
-    Automatically enable voice assistant while editor is open.
-    The actual listening implementation is added in Part 6.
-  */
-
   $("nidhinAiToggle").checked = true;
-
   updateNidhinAiState();
 
   loadAiVersionHistory();
@@ -2836,18 +2379,13 @@ function closeAiEditor() {
   closeModal("aiEditorModal");
 
   $("nidhinAiToggle").checked = aiEditorWasVoiceEnabled;
-
   updateNidhinAiState();
 
   aiPreviewData = null;
-
   $("aiPreviewBox").style.display = "none";
 }
 
-
-/* =====================================
-   26. AI WEBSITE PREVIEW
-===================================== */
+/* AI WEBSITE PREVIEW */
 
 async function generateAiPreview() {
   const prompt = $("aiEditorPrompt").value.trim();
@@ -2862,13 +2400,10 @@ async function generateAiPreview() {
   }
 
   const imageFile = $("aiReferenceImage").files[0];
-
   const button = $("aiPreviewBtn");
 
   setButtonLoading(button, true, "GENERATING PREVIEW...");
-
   showMessage("aiEditorMessage", "Connecting to Nidhin AI...");
-
   $("aiPreviewBox").style.display = "none";
 
   try {
@@ -2919,22 +2454,13 @@ async function generateAiPreview() {
 
   } catch (error) {
     console.error("AI preview error:", error);
-
-    showMessage(
-      "aiEditorMessage",
-      error.message,
-      "error"
-    );
-
+    showMessage("aiEditorMessage", error.message, "error");
   } finally {
     setButtonLoading(button, false);
   }
 }
 
-
-/* =====================================
-   27. CONFIRM AND PUBLISH AI CHANGES
-===================================== */
+/* CONFIRM AND PUBLISH AI CHANGES */
 
 async function publishAiChanges() {
   if (!aiPreviewData) {
@@ -2954,7 +2480,6 @@ async function publishAiChanges() {
   if (!confirmed) return;
 
   const button = $("aiPublishBtn");
-
   setButtonLoading(button, true, "PUBLISHING...");
 
   try {
@@ -2970,33 +2495,22 @@ async function publishAiChanges() {
     );
 
     $("aiPreviewBox").style.display = "none";
-
     aiPreviewData = null;
 
     await loadAiVersionHistory();
 
   } catch (error) {
     console.error("AI publish error:", error);
-
-    showMessage(
-      "aiEditorMessage",
-      error.message,
-      "error"
-    );
-
+    showMessage("aiEditorMessage", error.message, "error");
   } finally {
     setButtonLoading(button, false);
   }
 }
 
-
-/* =====================================
-   28. CANCEL AI PREVIEW
-===================================== */
+/* CANCEL AI PREVIEW */
 
 function cancelAiPreview() {
   aiPreviewData = null;
-
   $("aiPreviewBox").style.display = "none";
 
   showMessage(
@@ -3006,10 +2520,7 @@ function cancelAiPreview() {
   );
 }
 
-
-/* =====================================
-   29. AI VERSION HISTORY
-===================================== */
+/* AI VERSION HISTORY */
 
 async function loadAiVersionHistory() {
   const container = $("aiVersionHistory");
@@ -3019,7 +2530,6 @@ async function loadAiVersionHistory() {
 
   try {
     const result = await callNidhinAI("history");
-
     const versions = result.versions || [];
 
     container.innerHTML = "";
@@ -3032,34 +2542,26 @@ async function loadAiVersionHistory() {
 
     versions.forEach(version => {
       const item = document.createElement("div");
-
       item.className = "ai-history-item";
 
       const title =
-        version.title || version.version_name || "Website Version";
+        version.title ||
+        version.version_name ||
+        "Website Version";
 
       const date =
-        version.created_at || version.timestamp || "";
+        version.created_at ||
+        version.timestamp ||
+        "";
 
       item.innerHTML = `
         <strong style="font-size:12px">
           ${escapeHTML(title)}
         </strong>
-
         <small>
           ${escapeHTML(formatDateTime(date))}
         </small>
-
-        <button class="secondary-button restore-version-btn"
-          type="button" style="margin-top:10px;width:100%">
-          RESTORE THIS VERSION
-        </button>
       `;
-
-      item.querySelector(".restore-version-btn")
-        .addEventListener("click", () => {
-          restoreAiVersion(version.id);
-        });
 
       container.appendChild(item);
     });
@@ -3075,11 +2577,7 @@ async function loadAiVersionHistory() {
     `;
   }
 }
-
-
-/* =====================================
-   30. RESTORE OLD VERSION
-===================================== */
+  /* RESTORE OLD VERSION */
 
 async function restoreAiVersion(versionId) {
   if (!versionId) {
@@ -3095,28 +2593,18 @@ async function restoreAiVersion(versionId) {
   if (!confirmed) return;
 
   try {
-    const result = await callNidhinAI("restore", {
-      versionId
-    });
+    const result = await callNidhinAI("restore", { versionId });
 
     alert(result.message || "Restore request completed.");
-
     await loadAiVersionHistory();
 
   } catch (error) {
     console.error("Restore error:", error);
-
     alert("Unable to restore version: " + error.message);
   }
 }
 
-
-/* =====================================
-   PART 6 CONTINUES BELOW
-===================================== */
-    /* =====================================
-   31. NIDHIN AI VOICE VARIABLES
-===================================== */
+/* NIDHIN AI VOICE VARIABLES */
 
 let nidhinRecognition = null;
 let nidhinVoiceEnabled = false;
@@ -3132,10 +2620,7 @@ let selectedAiVoice = {
   pitch: 1
 };
 
-
-/* =====================================
-   32. UPDATE NIDHIN AI DISPLAY
-===================================== */
+/* UPDATE NIDHIN AI DISPLAY */
 
 function updateNidhinAiDisplay() {
   const symbol = $("nidhinAiSymbol");
@@ -3177,10 +2662,7 @@ function updateNidhinAiState() {
   updateNidhinAiDisplay();
 }
 
-
-/* =====================================
-   33. SPEECH RECOGNITION SUPPORT
-===================================== */
+/* SPEECH RECOGNITION */
 
 function createNidhinRecognition() {
   const SpeechRecognition =
@@ -3189,10 +2671,8 @@ function createNidhinRecognition() {
 
   if (!SpeechRecognition) {
     nidhinRecognitionSupported = false;
-
     $("nidhinAiStatusText").textContent =
       "Speech recognition not supported";
-
     return null;
   }
 
@@ -3215,10 +2695,10 @@ function createNidhinRecognition() {
 
     if (nidhinVoiceEnabled) {
       clearTimeout(nidhinRestartTimer);
-
-      nidhinRestartTimer = setTimeout(() => {
-        startNidhinListening();
-      }, 1000);
+      nidhinRestartTimer = setTimeout(
+        startNidhinListening,
+        1000
+      );
     }
   };
 
@@ -3231,17 +2711,10 @@ function createNidhinRecognition() {
     ) {
       nidhinVoiceEnabled = false;
       $("nidhinAiToggle").checked = false;
-
       stopNidhinListening();
 
       $("nidhinAiStatusText").textContent =
         "Microphone permission required";
-
-      return;
-    }
-
-    if (event.error === "no-speech") {
-      return;
     }
   };
 
@@ -3257,7 +2730,6 @@ function createNidhinRecognition() {
     }
 
     transcript = transcript.trim();
-
     if (!transcript) return;
 
     const normalized = transcript
@@ -3288,10 +2760,7 @@ function createNidhinRecognition() {
   return recognition;
 }
 
-
-/* =====================================
-   34. START / STOP LISTENING
-===================================== */
+/* START / STOP LISTENING */
 
 function startNidhinListening() {
   if (!nidhinVoiceEnabled) return;
@@ -3329,26 +2798,19 @@ function stopNidhinListening() {
   }
 
   nidhinIsSpeaking = false;
-
   updateNidhinAiDisplay();
 }
 
-
-/* =====================================
-   35. NIDHIN AI SPEAKING
-===================================== */
+/* NIDHIN AI SPEAKING */
 
 function chooseBrowserVoice() {
   if (!("speechSynthesis" in window)) return null;
 
   const voices = window.speechSynthesis.getVoices();
-
   const language = selectedAiVoice.language;
 
   const preferredLanguage =
-    language === "ml-IN"
-      ? "ml"
-      : "en";
+    language === "ml-IN" ? "ml" : "en";
 
   const matching = voices.filter(voice =>
     voice.lang.toLowerCase().startsWith(preferredLanguage)
@@ -3360,10 +2822,8 @@ function chooseBrowserVoice() {
     ) || null;
   }
 
-  const gender = selectedAiVoice.gender;
-
   const genderKeywords =
-    gender === "female"
+    selectedAiVoice.gender === "female"
       ? ["female", "woman", "zira", "samantha"]
       : ["male", "man", "david", "mark"];
 
@@ -3381,7 +2841,6 @@ function speakNidhin(message) {
   }
 
   const text = String(message || "").trim();
-
   if (!text) return;
 
   window.speechSynthesis.cancel();
@@ -3397,10 +2856,7 @@ function speakNidhin(message) {
       : selectedAiVoice.language;
 
   const voice = chooseBrowserVoice();
-
-  if (voice) {
-    utterance.voice = voice;
-  }
+  if (voice) utterance.voice = voice;
 
   utterance.onstart = () => {
     nidhinIsSpeaking = true;
@@ -3432,10 +2888,7 @@ function speakNidhin(message) {
   window.speechSynthesis.speak(utterance);
 }
 
-
-/* =====================================
-   36. AI VOICE COMMAND
-===================================== */
+/* AI VOICE COMMAND */
 
 async function handleNidhinVoiceCommand(message) {
   if (!nidhinVoiceEnabled) return;
@@ -3455,17 +2908,11 @@ async function handleNidhinVoiceCommand(message) {
 
   } catch (error) {
     console.error("Nidhin AI reply error:", error);
-
-    speakNidhin(
-      "Nidhin AI backend is not connected yet."
-    );
+    speakNidhin("Nidhin AI backend is not connected yet.");
   }
 }
 
-
-/* =====================================
-   37. VOICE MANAGER SETTINGS
-===================================== */
+/* VOICE MANAGER SETTINGS */
 
 function readVoiceSettings() {
   selectedAiVoice = {
@@ -3497,7 +2944,6 @@ async function saveAiVoice() {
   readVoiceSettings();
 
   const sampleFile = $("aiVoiceSample").files[0];
-
   const button = $("saveAiVoiceBtn");
 
   setButtonLoading(button, true, "SAVING VOICE...");
@@ -3529,29 +2975,19 @@ async function saveAiVoice() {
 
     showMessage(
       "aiVoiceMessage",
-      result.message ||
-      "Voice settings saved.",
+      result.message || "Voice settings saved.",
       "success"
     );
 
   } catch (error) {
     console.error("Voice save error:", error);
-
-    showMessage(
-      "aiVoiceMessage",
-      error.message,
-      "error"
-    );
-
+    showMessage("aiVoiceMessage", error.message, "error");
   } finally {
     setButtonLoading(button, false);
   }
 }
 
-
-/* =====================================
-   38. WEBSITE CUSTOMIZATION SAVE
-===================================== */
+/* WEBSITE CUSTOMIZATION SAVE */
 
 async function saveWebsiteCustomization() {
   if (!currentAdmin || !isAllowedAdmin(currentAdmin.email)) {
@@ -3560,47 +2996,32 @@ async function saveWebsiteCustomization() {
   }
 
   const button = $("saveWebsiteSettingsBtn");
-
   setButtonLoading(button, true, "SAVING SETTINGS...");
 
   try {
     const settings = {
-      wrongLoginTitle:
-        $("wrongLoginTitleSetting").value.trim(),
-
-      wrongLoginMessage:
-        $("wrongLoginTextSetting").value.trim(),
-
-      wrongLoginDuration:
-        Number($("wrongLoginDurationSetting").value),
-
-      wrongLoginSoundDuration:
-        Number($("wrongLoginSoundDurationSetting").value),
-
-      wrongLoginBackground:
-        $("wrongLoginColorSetting").value,
-
-      wrongLoginAnimation:
-        $("wrongLoginAnimationSetting").value
+      wrongLoginTitle: $("wrongLoginTitleSetting").value.trim(),
+      wrongLoginMessage: $("wrongLoginTextSetting").value.trim(),
+      wrongLoginDuration: Number(
+        $("wrongLoginDurationSetting").value
+      ),
+      wrongLoginSoundDuration: Number(
+        $("wrongLoginSoundDurationSetting").value
+      ),
+      wrongLoginBackground: $("wrongLoginColorSetting").value,
+      wrongLoginAnimation: $("wrongLoginAnimationSetting").value
     };
 
-    const imageFile = $("wrongLoginImageSetting").files[0];
-    const sound1 = $("wrongLoginSoundSetting").files[0];
-    const sound2 = $("wrongLoginSound2Setting").files[0];
-    const sound3 = $("wrongLoginSound3Setting").files[0];
-    const buttonSound = $("buttonSoundSetting").files[0];
-    const backgroundMusic = $("backgroundMusicSetting").files[0];
+    const fileInputs = [
+      ["wrongLoginImage", $("wrongLoginImageSetting").files[0]],
+      ["wrongLoginSound1", $("wrongLoginSoundSetting").files[0]],
+      ["wrongLoginSound2", $("wrongLoginSound2Setting").files[0]],
+      ["wrongLoginSound3", $("wrongLoginSound3Setting").files[0]],
+      ["buttonSound", $("buttonSoundSetting").files[0]],
+      ["backgroundMusic", $("backgroundMusicSetting").files[0]]
+    ];
 
     const files = {};
-
-    const fileInputs = [
-      ["wrongLoginImage", imageFile],
-      ["wrongLoginSound1", sound1],
-      ["wrongLoginSound2", sound2],
-      ["wrongLoginSound3", sound3],
-      ["buttonSound", buttonSound],
-      ["backgroundMusic", backgroundMusic]
-    ];
 
     for (const [key, file] of fileInputs) {
       if (!file) continue;
@@ -3648,13 +3069,7 @@ async function saveWebsiteCustomization() {
 
   } catch (error) {
     console.error("Settings save error:", error);
-
-    showMessage(
-      "aiEditorMessage",
-      error.message,
-      "error"
-    );
-
+    showMessage("aiEditorMessage", error.message, "error");
   } finally {
     setButtonLoading(button, false);
   }
@@ -3710,10 +3125,7 @@ function applySavedWebsiteSettings(settings) {
   }
 }
 
-
-/* =====================================
-   39. LOAD SAVED WEBSITE SETTINGS
-===================================== */
+/* LOAD SAVED WEBSITE SETTINGS */
 
 async function loadWebsiteSettings() {
   try {
@@ -3722,7 +3134,6 @@ async function loadWebsiteSettings() {
     if (result.settings) {
       applySavedWebsiteSettings(result.settings);
     }
-
   } catch (error) {
     console.warn(
       "Website settings backend not available:",
@@ -3731,32 +3142,23 @@ async function loadWebsiteSettings() {
   }
 }
 
-
-/* =====================================
-   40. BUTTON SOUND / BACKGROUND MUSIC
-===================================== */
+/* BUTTON SOUND / BACKGROUND MUSIC */
 
 function playButtonSound() {
   const source = websiteCustomSettings.buttonSound;
-
   if (!source) return;
 
   $("buttonSoundAudio").src = source;
-
   $("buttonSoundAudio").currentTime = 0;
-
   $("buttonSoundAudio").play().catch(() => {});
 }
 
 function startBackgroundMusic() {
   const source = websiteCustomSettings.backgroundMusic;
-
   if (!source) return;
 
   const audio = $("backgroundMusicAudio");
-
   audio.src = source;
-
   audio.volume = 0.25;
 
   audio.play().catch(() => {
@@ -3764,28 +3166,14 @@ function startBackgroundMusic() {
   });
 }
 
-
-/* =====================================
-   41. EVENT LISTENERS
-===================================== */
+/* EVENT LISTENERS */
 
 /* Navigation */
 
-$("homeNav").addEventListener("click", () => {
-  showPage("home");
-});
-
-$("appsNav").addEventListener("click", () => {
-  showPage("apps");
-});
-
-$("exploreAppsBtn").addEventListener("click", () => {
-  showPage("apps");
-});
-
-$("viewAllAppsBtn").addEventListener("click", () => {
-  showPage("apps");
-});
+$("homeNav").addEventListener("click", () => showPage("home"));
+$("appsNav").addEventListener("click", () => showPage("apps"));
+$("exploreAppsBtn").addEventListener("click", () => showPage("apps"));
+$("viewAllAppsBtn").addEventListener("click", () => showPage("apps"));
 
 /* Admin login: double-click logo */
 
@@ -3804,19 +3192,25 @@ $("appSearch").addEventListener("input", renderApps);
 
 /* Modal close */
 
-$("closeDetailsBtn").addEventListener("click", () => {
-  closeModal("appDetailsModal");
-});
+$("closeDetailsBtn").addEventListener(
+  "click",
+  () => closeModal("appDetailsModal")
+);
 
-$("closeLoginBtn").addEventListener("click", () => {
-  closeModal("loginModal");
-});
+$("closeLoginBtn").addEventListener(
+  "click",
+  () => closeModal("loginModal")
+);
 
-$("closeAdminBtn").addEventListener("click", () => {
-  closeModal("adminPanelModal");
-});
+$("closeAdminBtn").addEventListener(
+  "click",
+  () => closeModal("adminPanelModal")
+);
 
-$("closeAiEditorBtn").addEventListener("click", closeAiEditor);
+$("closeAiEditorBtn").addEventListener(
+  "click",
+  closeAiEditor
+);
 
 /* Login */
 
@@ -3840,26 +3234,17 @@ $("clearLoginHistoryBtn").addEventListener(
 
 $("appUploadForm").addEventListener("submit", saveApp);
 
-$("appIcon").addEventListener("change", () => {
-  playButtonSound();
-});
+$("appIcon").addEventListener("change", playButtonSound);
 
 $("apkFile").addEventListener(
   "change",
   updateLargeFileProvider
 );
 
-$("cancelEditBtn").addEventListener(
-  "click",
-  cancelEdit
-);
+$("cancelEditBtn").addEventListener("click", cancelEdit);
+$("cancelUploadBtn").addEventListener("click", cancelUpload);
 
-$("cancelUploadBtn").addEventListener(
-  "click",
-  cancelUpload
-);
-
-/* AI Editor: double-click only */
+/* AI Editor: double-click */
 
 $("openAiEditorBtn").addEventListener("click", () => {
   // Single click intentionally does not open the editor.
@@ -3869,20 +3254,9 @@ $("openAiEditorBtn").addEventListener("dblclick", openAiEditor);
 
 /* AI Editor actions */
 
-$("aiPreviewBtn").addEventListener(
-  "click",
-  generateAiPreview
-);
-
-$("aiPublishBtn").addEventListener(
-  "click",
-  publishAiChanges
-);
-
-$("aiCancelPreviewBtn").addEventListener(
-  "click",
-  cancelAiPreview
-);
+$("aiPreviewBtn").addEventListener("click", generateAiPreview);
+$("aiPublishBtn").addEventListener("click", publishAiChanges);
+$("aiCancelPreviewBtn").addEventListener("click", cancelAiPreview);
 
 $("refreshAiHistoryBtn").addEventListener(
   "click",
@@ -3891,15 +3265,8 @@ $("refreshAiHistoryBtn").addEventListener(
 
 /* AI Voice Manager */
 
-$("previewAiVoiceBtn").addEventListener(
-  "click",
-  previewAiVoice
-);
-
-$("saveAiVoiceBtn").addEventListener(
-  "click",
-  saveAiVoice
-);
+$("previewAiVoiceBtn").addEventListener("click", previewAiVoice);
+$("saveAiVoiceBtn").addEventListener("click", saveAiVoice);
 
 $("aiVoiceGender").addEventListener("change", readVoiceSettings);
 $("aiVoiceLanguage").addEventListener("change", readVoiceSettings);
@@ -3915,14 +3282,9 @@ $("saveWebsiteSettingsBtn").addEventListener(
 
 /* Nidhin AI */
 
-$("nidhinAiToggle").addEventListener("change", () => {
-  updateNidhinAiState();
-});
+$("nidhinAiToggle").addEventListener("change", updateNidhinAiState);
 
-
-/* =====================================
-   42. MODAL BACKGROUND CLICK
-===================================== */
+/* MODAL BACKGROUND CLICK */
 
 document.querySelectorAll(".modal-overlay").forEach(modal => {
   modal.addEventListener("click", event => {
@@ -3937,10 +3299,7 @@ document.querySelectorAll(".modal-overlay").forEach(modal => {
   });
 });
 
-
-/* =====================================
-   43. KEYBOARD ESCAPE
-===================================== */
+/* KEYBOARD ESCAPE */
 
 document.addEventListener("keydown", event => {
   if (event.key !== "Escape") return;
@@ -3958,10 +3317,7 @@ document.addEventListener("keydown", event => {
   hideWrongLoginPopup();
 });
 
-
-/* =====================================
-   44. AUTH STATE CHANGE
-===================================== */
+/* AUTH STATE CHANGE */
 
 supabaseClient.auth.onAuthStateChange(
   async (event, session) => {
@@ -3983,16 +3339,12 @@ supabaseClient.auth.onAuthStateChange(
   }
 );
 
-
-/* =====================================
-   45. INITIALIZATION
-===================================== */
+/* INITIALIZATION */
 
 async function initializeWebsite() {
   $("footerYear").textContent = new Date().getFullYear();
 
   await loadApps();
-
   await checkExistingAdminSession();
 
   if (currentAdmin) {
@@ -4010,10 +3362,7 @@ async function initializeWebsite() {
 
 initializeWebsite();
 
-
-/* =====================================
-   46. END OF APPS BY NIDHIN
-===================================== */
+/* END OF APPS BY NIDHIN */
 </script>
 
 </body>
