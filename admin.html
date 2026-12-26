@@ -99,9 +99,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
 /* LOGIN HISTORY */
 .login-history-toolbar{
   display:flex;align-items:center;justify-content:space-between;
-  gap:10px;margin-bottom:12px
+  flex-wrap:wrap;gap:10px;margin-bottom:12px
 }
 .login-history-note{font-size:10px;color:var(--muted);line-height:1.5}
+.login-history-buttons{display:flex;gap:7px;flex-wrap:wrap}
 .login-history-item{
   display:flex;align-items:flex-start;justify-content:space-between;
   gap:12px;padding:13px;border:1px solid var(--line);
@@ -393,8 +394,14 @@ button:disabled{opacity:.55;cursor:not-allowed}
    <p class="login-history-note">
     Recent login attempts. Passwords are never stored.
    </p>
-   <button type="button" id="refreshLoginHistory"
-           class="admin-action">REFRESH</button>
+
+   <div class="login-history-buttons">
+    <button type="button" id="refreshLoginHistory"
+            class="admin-action">REFRESH</button>
+
+    <button type="button" id="clearLoginHistory"
+            class="admin-action delete">CLEAR ALL</button>
+   </div>
   </div>
 
   <div id="loginHistoryList" class="admin-apps-list">
@@ -403,8 +410,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
  </div>
 </div>
+
 <script>
-"use strict";
+  "use strict";
 
 const SUPABASE_URL = "https://cxvwxfbktcirnroqdewz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_YCDzyGKOw7YTdQNw9Fyt3A_YvX4d5y4";
@@ -459,9 +467,7 @@ function showMessage(id, message, type = "") {
   element.className = "message " + type;
 }
 
-/* SAVE LOGIN HISTORY
-   Password is NEVER sent or saved here.
-*/
+/* SAVE LOGIN HISTORY - NEVER SAVE PASSWORD */
 async function saveLoginAttempt(email, status) {
   try {
     const cleanEmail = String(email || "")
@@ -478,13 +484,11 @@ async function saveLoginAttempt(email, status) {
 
     const { error } = await supabaseClient
       .from(LOGIN_HISTORY_TABLE)
-      .insert([
-        {
-          email: cleanEmail,
-          status: status,
-          attempted_at: new Date().toISOString()
-        }
-      ]);
+      .insert([{
+        email: cleanEmail,
+        status,
+        attempted_at: new Date().toISOString()
+      }]);
 
     if (error) {
       console.error(
@@ -492,15 +496,12 @@ async function saveLoginAttempt(email, status) {
         error.message
       );
     }
-
   } catch (error) {
     console.error("Login history error:", error);
   }
 }
 
-/* RENDER LOGIN HISTORY
-   Only authorized admins can view the history.
-*/
+/* RENDER LOGIN HISTORY */
 async function renderLoginHistory() {
   const list = $("loginHistoryList");
 
@@ -586,6 +587,48 @@ async function renderLoginHistory() {
   }
 }
 
+/* CLEAR ALL LOGIN HISTORY */
+async function clearLoginHistory() {
+  if (!currentUser || !isAllowedUser(currentUser)) {
+    alert("Admin login required.");
+    return;
+  }
+
+  const confirmed = confirm(
+    "Are you sure you want to permanently delete ALL login history? This cannot be undone."
+  );
+
+  if (!confirmed) return;
+
+  const button = $("clearLoginHistory");
+  button.disabled = true;
+  button.textContent = "DELETING...";
+
+  try {
+    const { error } = await supabaseClient
+      .from(LOGIN_HISTORY_TABLE)
+      .delete()
+      .not("id", "is", null);
+
+    if (error) throw error;
+
+    alert("All login history deleted successfully!");
+
+    await renderLoginHistory();
+
+  } catch (error) {
+    console.error("Clear history error:", error);
+
+    alert(
+      "Unable to clear history: " + safeError(error)
+    );
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "CLEAR ALL";
+  }
+}
+
 /* WRONG LOGIN WARNING - 3 OPTIONAL SEQUENTIAL SOUNDS */
 
 let wrongLoginTimer = null;
@@ -652,7 +695,6 @@ function playNextWrongLoginSound() {
       ) {
         playPromise.catch(next);
       }
-
     } catch (error) {
       next();
     }
@@ -2126,7 +2168,7 @@ async function deleteApp(id) {
       "error"
     );
   }
-    }
+      }
   /* BUTTON EVENTS */
 
 /* PAGE NAVIGATION */
@@ -2169,6 +2211,12 @@ $("appSearch").addEventListener("input", event => {
 
 $("refreshLoginHistory").addEventListener("click", () => {
   renderLoginHistory();
+});
+
+/* LOGIN HISTORY CLEAR ALL */
+
+$("clearLoginHistory").addEventListener("click", () => {
+  clearLoginHistory();
 });
 
 /* CLOSE BUTTONS */
