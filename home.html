@@ -6,10 +6,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090909">
 
-<!-- GOOGLE SEARCH CONSOLE VERIFICATION -->
 <meta name="google-site-verification" content="0lkK3D-FM1DDVNP4B_uUfV_6FOioHoZiu3CcxjhFOng">
 
-<!-- SEO -->
 <title>APKs from Nidhin | Android Apps & Games</title>
 <meta name="description" content="APKs from Nidhin. Discover and download useful Android applications and games created by Nidhin.">
 <meta name="keywords" content="APKs from Nidhin, Apps by Nidhin, Nidhin APK, Android Apps, APK Download, Nidhin Games">
@@ -18,7 +16,6 @@
 
 <link rel="canonical" href="https://web-by-nidhin.apkdownloadbynidhin.workers.dev/">
 
-<!-- SOCIAL SHARING -->
 <meta property="og:title" content="APKs from Nidhin">
 <meta property="og:description" content="Discover and download Android apps and games created by Nidhin.">
 <meta property="og:type" content="website">
@@ -370,14 +367,14 @@ nav{
 <body>
 
 <nav>
-  <div class="brand" id="brand" title="Double-tap to open Admin Panel">
+  <div class="brand" id="brand" title="Double-tap to open Admin Login">
     <span class="brand-dot"></span>
     <span>BY NIDHIN</span>
   </div>
 
   <div class="nav-links">
     <a href="./home.html" id="homeTab" class="active">Home</a>
-    <a href="./admin.html#apps" id="appsTab">Apps</a>
+    <a href="./home.html#apps" id="appsTab">Apps</a>
   </div>
 </nav>
 
@@ -387,7 +384,7 @@ nav{
     <h1>Discover the Art<span>of Innovation.</span></h1>
     <p>Explore a collection of applications, games and digital experiences. Discover something exceptional.</p>
     <div class="gold-line"></div>
-    <a href="./admin.html#apps" class="explore">EXPLORE APPS →</a>
+    <a href="./home.html#apps" class="explore">EXPLORE APPS →</a>
   </div>
 </section>
 
@@ -455,6 +452,13 @@ nav{
 
 const SUPABASE_URL = "https://cxvwxfbktcirnroqdewz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_YCDzyGKOw7YTdQNw9Fyt3A_YvX4d5y4";
+
+if (!window.supabase) {
+  console.error("Supabase library failed to load.");
+  document.getElementById("status").textContent =
+    "Unable to connect. Please refresh the page.";
+  return;
+}
 
 const client = window.supabase.createClient(
   SUPABASE_URL,
@@ -746,6 +750,10 @@ function showPage(){
   $("appsTab").classList.toggle("active",isApps);
 
   window.scrollTo(0,0);
+
+  if(isApps){
+    loadApps();
+  }
 }
 
 $("search").addEventListener("input",renderApps);
