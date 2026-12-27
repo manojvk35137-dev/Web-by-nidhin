@@ -1,321 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
+<meta name="description" content="Chat with Nidhin AI - Your intelligent assistant.">
+<title>Nidhin AI | By Nidhin</title>
 
-type Provider = "openai" | "gemini";
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#080808;
+  --panel:#111;
+  --panel2:#181818;
+  --gold:#d6ad55;
+  --gold2:#f2d58a;
+  --text:#f5f5f5;
+  --muted:#999;
+  --border:#292929;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+  height:100dvh;
+  overflow:hidden;
+}
+button,textarea{font:inherit}
+button{cursor:pointer}
+.app{
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+  max-width:1000px;
+  margin:auto;
+}
+header{
+  height:64px;
+  flex-shrink:0;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 16px;
+}
+.logo{
+  font-size:19px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+.logo span{color:var(--gold)}
+.header-actions{display:flex;gap:8px}
+.btn{
+  background:var(--panel2);
+  border:1px solid var(--border);
+  color:white;
+  padding:10px 13px;
+  border-radius:10px;
+}
+.btn:hover{border-color:var(--gold)}
+.gold-btn{
+  background:var(--gold);
+  color:#111;
+  border:0;
+  font-weight:bold;
+}
+.main{
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+}
+.welcome{
+  margin:auto;
+  text-align:center;
+  padding:25px;
+}
+.welcome h1{
+  font-size:clamp(30px,7vw,48px);
+  margin:0 0 12px;
+}
+.welcome h1 span{color:var(--gold)}
+.welcome p{color:var(--muted);line-height:1.6}
+.messages{
+  flex:1;
+  overflow-y:auto;
+  padding:20px 15px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+.message{
+  max-width:85%;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.message.user{align-self:flex-end}
+.message.assistant{align-self:flex-start}
+.sender{
+  font-size:11px;
+  color:var(--gold);
+  font-weight:bold;
+}
+.bubble{
+  padding:13px 15px;
+  border-radius:15px;
+  line-height:1.6;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.user .bubble{
+  background:#292317;
+  border:1px solid #514326;
+}
+.assistant .bubble{
+  background:var(--panel);
+  border:1px solid var(--border);
+}
+.message-tools{
+  display:flex;
+  gap:8px;
+}
+.small-btn{
+  background:transparent;
+  color:var(--muted);
+  border:0;
+  font-size:12px;
+  padding:4px;
+}
+.small-btn:hover{color:var(--gold)}
+.status{
+  min-height:22px;
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  padding:4px;
+}
+.composer-wrap{
+  padding:10px 14px max(12px,env(safe-area-inset-bottom));
+  border-top:1px solid var(--border);
+  background:#0b0b0b;
+}
+.composer{
+  max-width:850px;
+  margin:auto;
+  background:var(--panel);
+  border:1px solid #383838;
+  border-radius:17px;
+  padding:10px;
+}
+textarea{
+  width:100%;
+  min-height:48px;
+  max-height:150px;
+  resize:none;
+  background:transparent;
+  border:0;
+  outline:0;
+  color:white;
+  padding:8px;
+  line-height:1.5;
+}
+.composer-actions{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+.tools{display:flex;gap:7px}
+.tool-btn{
+  background:var(--panel2);
+  border:1px solid var(--border);
+  color:#ddd;
+  border-radius:9px;
+  padding:9px 11px;
+}
+.tool-btn.active{
+  color:var(--gold2);
+  border-color:var(--gold);
+}
+.send{
+  background:var(--gold);
+  color:#111;
+  border:0;
+  border-radius:10px;
+  padding:10px 19px;
+  font-weight:bold;
+}
+.send:disabled{opacity:.5}
+footer{
+  text-align:center;
+  color:#666;
+  font-size:10px;
+  padding:7px;
+}
+.overlay{
+  position:fixed;
+  inset:0;
+  background:#000b;
+  display:none;
+  z-index:5;
+}
+.overlay.show{display:block}
+.sidebar{
+  position:absolute;
+  top:0;bottom:0;left:0;
+  width:min(310px,85vw);
+  background:#101010;
+  border-right:1px solid var(--border);
+  padding:17px;
+  overflow-y:auto;
+}
+.side-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:18px;
+}
+.history-item{
+  width:100%;
+  display:block;
+  text-align:left;
+  padding:12px;
+  margin:7px 0;
+  background:var(--panel2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  color:white;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.history-item:hover{border-color:var(--gold)}
+.empty-history{color:var(--muted);font-size:13px}
+@media(max-width:600px){
+  header{height:58px}
+  .logo{font-size:16px}
+  .btn{padding:9px;font-size:12px}
+  .message{max-width:94%}
+  .messages{padding:15px 10px}
+}
+</style>
+</head>
 
-type Message = {
-  role: "user" | "assistant";
-  content: string;
-};
+<body>
+<div class="app">
 
-const headers = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Content-Type": "application/json",
-};
+<header>
+  <div class="logo">NIDHIN <span>AI</span></div>
+  <div class="header-actions">
+    <button class="btn" id="historyBtn">☰ History</button>
+    <button class="btn gold-btn" id="newChatBtn">+ New Chat</button>
+  </div>
+</header>
 
-function response(data: unknown, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers,
+<main class="main">
+  <section class="welcome" id="welcome">
+    <h1>Welcome to <span>Nidhin AI</span></h1>
+    <p>Your intelligent assistant.<br>Ask anything in Malayalam or English.</p>
+  </section>
+
+  <section class="messages" id="messages" style="display:none"></section>
+  <div class="status" id="status"></div>
+</main>
+
+<div class="composer-wrap">
+  <div class="composer">
+    <textarea id="messageInput"
+      placeholder="Message Nidhin AI..."
+      rows="1"></textarea>
+
+    <div class="composer-actions">
+      <div class="tools">
+        <button class="tool-btn" id="micBtn" title="Voice input">🎤</button>
+        <button class="tool-btn" id="voiceBtn" title="Voice output">🔊</button>
+        <button class="tool-btn" id="stopVoiceBtn" title="Stop voice">⏹</button>
+      </div>
+      <button class="send" id="sendBtn">Send ➤</button>
+    </div>
+  </div>
+  <footer>AI can make mistakes. Check important information.</footer>
+</div>
+
+</div>
+
+<div class="overlay" id="historyOverlay">
+  <aside class="sidebar">
+    <div class="side-head">
+      <strong>Chat History</strong>
+      <button class="btn" id="closeHistory">✕</button>
+    </div>
+    <div id="historyList"></div>
+  </aside>
+</div>
+
+<script>
+const API_URL =
+"https://cxvwxfbktcirnroqdewz.supabase.co/functions/v1/nidhin-ai";
+
+const SUPABASE_PUBLISHABLE_KEY =
+"sb_publishable_YCDzyGKOw7YTdQNw9Fyt3A_YvX4d5y4";
+
+const $ = id => document.getElementById(id);
+
+let chats = [];
+let currentChatId = null;
+let busy = false;
+let voiceOutput = true;
+let recognition = null;
+
+function loadChats(){
+  try{
+    chats = JSON.parse(localStorage.getItem("nidhin_ai_chats") || "[]");
+    if(!Array.isArray(chats)) chats=[];
+  }catch{
+    chats=[];
+  }
+}
+
+function saveChats(){
+  try{
+    localStorage.setItem("nidhin_ai_chats",JSON.stringify(chats));
+  }catch{
+    setStatus("Could not save chat history on this device.");
+  }
+}
+
+function currentChat(){
+  return chats.find(c=>c.id===currentChatId);
+}
+
+function createChat(){
+  currentChatId = Date.now().toString();
+  chats.unshift({
+    id:currentChatId,
+    title:"New Chat",
+    messages:[],
+    updated:Date.now()
+  });
+  saveChats();
+  renderMessages();
+  renderHistory();
+  $("messageInput").focus();
+}
+
+function setStatus(text){
+  $("status").textContent=text || "";
+}
+
+function renderMessages(){
+  const chat=currentChat();
+  const area=$("messages");
+  area.innerHTML="";
+
+  if(!chat || chat.messages.length===0){
+    area.style.display="none";
+    $("welcome").style.display="block";
+    return;
+  }
+
+  $("welcome").style.display="none";
+  area.style.display="flex";
+
+  chat.messages.forEach((msg,index)=>{
+    const wrapper=document.createElement("div");
+    wrapper.className="message "+msg.role;
+
+    const sender=document.createElement("div");
+    sender.className="sender";
+    sender.textContent=msg.role==="user"?"YOU":"NIDHIN AI";
+
+    const bubble=document.createElement("div");
+    bubble.className="bubble";
+    bubble.textContent=msg.content;
+
+    wrapper.append(sender,bubble);
+
+    if(msg.role==="assistant"){
+      const tools=document.createElement("div");
+      tools.className="message-tools";
+
+      const copy=document.createElement("button");
+      copy.className="small-btn";
+      copy.textContent="Copy";
+      copy.onclick=()=>{
+        navigator.clipboard?.writeText(msg.content);
+        setStatus("Copied.");
+      };
+
+      const speak=document.createElement("button");
+      speak.className="small-btn";
+      speak.textContent="🔊 Read";
+      speak.onclick=()=>speakText(msg.content);
+
+      tools.append(copy,speak);
+      wrapper.append(tools);
+    }
+
+    area.append(wrapper);
+  });
+
+  area.scrollTop=area.scrollHeight;
+}
+
+function renderHistory(){
+  const list=$("historyList");
+  list.innerHTML="";
+
+  if(!chats.length){
+    list.innerHTML='<p class="empty-history">No saved chats yet.</p>';
+    return;
+  }
+
+  chats.forEach(chat=>{
+    const button=document.createElement("button");
+    button.className="history-item";
+    button.textContent=chat.title || "New Chat";
+    button.onclick=()=>{
+      currentChatId=chat.id;
+      $("historyOverlay").classList.remove("show");
+      renderMessages();
+    };
+    list.append(button);
   });
 }
 
-function getHistory(value: unknown): Message[] {
-  if (!Array.isArray(value)) return [];
+async function sendMessage(){
+  if(busy) return;
 
-  return value
-    .filter(
-      (item: any) =>
-        (item?.role === "user" || item?.role === "assistant") &&
-        typeof item?.content === "string" &&
-        item.content.trim().length > 0
-    )
-    .slice(-10)
-    .map((item: any) => ({
-      role: item.role,
-      content: item.content.slice(0, 6000),
-    }));
-}
+  const input=$("messageInput");
+  const message=input.value.trim();
+  if(!message) return;
 
-async function askOpenAI(
-  message: string,
-  history: Message[],
-  instructions: string,
-  webSearch: boolean
-) {
-  const key = Deno.env.get("OPENAI_API_KEY");
-  const model = Deno.env.get("OPENAI_MODEL");
+  if(!currentChatId) createChat();
 
-  if (!key) throw new Error("OPENAI_API_KEY is missing");
-  if (!model) throw new Error("OPENAI_MODEL is missing");
+  const chat=currentChat();
+  if(!chat) return;
 
-  const payload: Record<string, unknown> = {
-    model,
-    instructions,
-    input: [
-      ...history.map((item) => ({
-        role: item.role,
-        content: item.content,
-      })),
-      {
-        role: "user",
-        content: message,
+  input.value="";
+  input.style.height="48px";
+
+  chat.messages.push({role:"user",content:message});
+
+  if(chat.messages.length===1){
+    chat.title=message.slice(0,45);
+  }
+
+  chat.updated=Date.now();
+  saveChats();
+  renderMessages();
+
+  busy=true;
+  $("sendBtn").disabled=true;
+  setStatus("Nidhin AI is thinking...");
+
+  try{
+    const history=chat.messages
+      .slice(0,-1)
+      .slice(-10)
+      .map(m=>({role:m.role,content:m.content}));
+
+    const res=await fetch(API_URL,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "apikey":SUPABASE_PUBLISHABLE_KEY
       },
-    ],
-    max_output_tokens: 1400,
-  };
-
-  if (webSearch) {
-    payload.tools = [{ type: "web_search" }];
-  }
-
-  const res = await fetch(
-    "https://api.openai.com/v1/responses",
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-    }
-  );
-
-  const data = await res.json();
-
-  if (!res.ok) {
-    throw new Error(
-      data?.error?.message || `OpenAI error ${res.status}`
-    );
-  }
-
-  const text = data.output_text || "";
-
-  if (!text.trim()) {
-    throw new Error("OpenAI returned an empty response");
-  }
-
-  return {
-    text,
-    model,
-  };
-}
-
-async function askGemini(
-  message: string,
-  history: Message[],
-  instructions: string,
-  webSearch: boolean
-) {
-  const key = Deno.env.get("GEMINI_API_KEY");
-  const model = Deno.env.get("GEMINI_MODEL");
-
-  if (!key) throw new Error("GEMINI_API_KEY is missing");
-  if (!model) throw new Error("GEMINI_MODEL is missing");
-
-  const contents = [
-    ...history.map((item) => ({
-      role: item.role === "assistant" ? "model" : "user",
-      parts: [{ text: item.content }],
-    })),
-    {
-      role: "user",
-      parts: [{ text: message }],
-    },
-  ];
-
-  const payload: Record<string, unknown> = {
-    systemInstruction: {
-      parts: [{ text: instructions }],
-    },
-    contents,
-    generationConfig: {
-      maxOutputTokens: 1400,
-    },
-  };
-
-  if (webSearch) {
-    payload.tools = [{ google_search: {} }];
-  }
-
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-    }
-  );
-
-  const data = await res.json();
-
-  if (!res.ok) {
-    throw new Error(
-      data?.error?.message || `Gemini error ${res.status}`
-    );
-  }
-
-  const text = (
-    data?.candidates?.[0]?.content?.parts || []
-  )
-    .map((part: any) => part.text || "")
-    .join("");
-
-  if (!text.trim()) {
-    throw new Error("Gemini returned an empty response");
-  }
-
-  return {
-    text,
-    model,
-  };
-}
-
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers });
-  }
-
-  if (req.method !== "POST") {
-    return response(
-      { error: "Method not allowed" },
-      405
-    );
-  }
-
-  try {
-    const body = await req.json();
-
-    const message = body?.message;
-
-    if (
-      typeof message !== "string" ||
-      !message.trim() ||
-      message.length > 12000
-    ) {
-      return response(
-        { error: "Please enter a valid message." },
-        400
-      );
-    }
-
-    const history = getHistory(body.history);
-
-    const requested: Provider | "auto" =
-      body.provider === "openai" ||
-      body.provider === "gemini"
-        ? body.provider
-        : "auto";
-
-    const configured = (
-      Deno.env.get("AI_PROVIDER_ORDER") ||
-      "openai,gemini"
-    )
-      .split(",")
-      .map((item) => item.trim().toLowerCase())
-      .filter(
-        (item): item is Provider =>
-          item === "openai" || item === "gemini"
-      );
-
-    const order: Provider[] =
-      requested === "auto"
-        ? [...new Set(configured)]
-        : [
-            requested,
-            ...configured.filter(
-              (item) => item !== requested
-            ),
-          ];
-
-    if (order.length === 0) {
-      return response(
-        { error: "No AI provider is configured." },
-        500
-      );
-    }
-
-    const instructions =
-      "You are Nidhin AI, a helpful and honest AI assistant. " +
-      "Reply in the language used by the user, including Malayalam " +
-      "and English. Give clear, practical and accurate answers. " +
-      "Use simple language when appropriate. " +
-      "Never claim that an action was completed unless it was confirmed. " +
-      "Never ask users to reveal passwords, API keys or private credentials. " +
-      "If you do not know something, say so honestly.";
-
-    let result: {
-      text: string;
-      model: string;
-    } | null = null;
-
-    let usedProvider: Provider | null = null;
-    const errors: string[] = [];
-
-    for (const provider of order) {
-      try {
-        if (provider === "openai") {
-          result = await askOpenAI(
-            message,
-            history,
-            instructions,
-            body.web_search === true
-          );
-        } else {
-          result = await askGemini(
-            message,
-            history,
-            instructions,
-            body.web_search === true
-          );
-        }
-
-        usedProvider = provider;
-        break;
-      } catch (error) {
-        const reason =
-          error instanceof Error
-            ? error.message
-            : "Unknown provider error";
-
-        console.error(`${provider} failed:`, reason);
-        errors.push(`${provider}: ${reason}`);
-      }
-    }
-
-    if (!result || !usedProvider) {
-      return response(
-        {
-          error:
-            "All AI providers failed. Please check your API keys, model names and provider settings.",
-        },
-        502
-      );
-    }
-
-    return response({
-      success: true,
-      reply: result.text,
-      provider: usedProvider,
-      model: result.model,
-      fallback_used:
-        requested !== "auto" &&
-        requested !== usedProvider,
+      body:JSON.stringify({
+        message,
+        history,
+        provider:"auto",
+        web_search:false
+      })
     });
-  } catch (error) {
-    console.error("Nidhin AI error:", error);
 
-    return response(
-      {
-        error:
-          error instanceof Error
-            ? error.message
-            : "Unexpected server error",
-      },
-      500
-    );
+    const data=await res.json();
+
+    if(!res.ok){
+      throw new Error(data.error || "AI request failed: "+res.status);
+    }
+
+    if(!data.reply){
+      throw new Error("Empty AI response.");
+    }
+
+    chat.messages.push({
+      role:"assistant",
+      content:data.reply
+    });
+
+    chat.updated=Date.now();
+    saveChats();
+    renderMessages();
+
+    setStatus("Answered by "+(data.provider || "AI")+
+      (data.model ? " · "+data.model : ""));
+
+    if(voiceOutput) speakText(data.reply);
+
+  }catch(error){
+    chat.messages.push({
+      role:"assistant",
+      content:"Sorry, something went wrong.\n"+error.message
+    });
+    saveChats();
+    renderMessages();
+    setStatus("Connection error");
+  }finally{
+    busy=false;
+    $("sendBtn").disabled=false;
+    input.focus();
+  }
+}
+
+function speakText(text){
+  if(!("speechSynthesis" in window)){
+    setStatus("Voice output is not supported in this browser.");
+    return;
+  }
+
+  speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.lang=/[\u0D00-\u0D7F]/.test(text)?"ml-IN":"en-IN";
+  utterance.rate=1;
+  speechSynthesis.speak(utterance);
+}
+
+function setupVoiceInput(){
+  const SpeechRecognition=
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if(!SpeechRecognition){
+    setStatus("Voice input is not supported. Try Chrome.");
+    return;
+  }
+
+  recognition=new SpeechRecognition();
+  recognition.lang="ml-IN";
+  recognition.continuous=false;
+  recognition.interimResults=false;
+
+  recognition.onstart=()=>{
+    $("micBtn").classList.add("active");
+    setStatus("Listening...");
+  };
+
+  recognition.onresult=event=>{
+    const text=event.results[0][0].transcript;
+    $("messageInput").value +=
+      ($("messageInput").value ? " " : "") + text;
+    $("messageInput").focus();
+    setStatus("Voice captured.");
+  };
+
+  recognition.onerror=event=>{
+    setStatus("Microphone error: "+event.error);
+  };
+
+  recognition.onend=()=>{
+    $("micBtn").classList.remove("active");
+  };
+}
+
+$("sendBtn").addEventListener("click",sendMessage);
+
+$("messageInput").addEventListener("keydown",event=>{
+  if(event.key==="Enter" && !event.shiftKey){
+    event.preventDefault();
+    sendMessage();
   }
 });
+
+$("messageInput").addEventListener("input",()=>{
+  const input=$("messageInput");
+  input.style.height="48px";
+  input.style.height=Math.min(input.scrollHeight,150)+"px";
+});
+
+$("newChatBtn").onclick=()=>{
+  if(busy) return;
+  createChat();
+  setStatus("");
+};
+
+$("historyBtn").onclick=()=>{
+  renderHistory();
+  $("historyOverlay").classList.add("show");
+};
+
+$("closeHistory").onclick=()=>{
+  $("historyOverlay").classList.remove("show");
+};
+
+$("historyOverlay").onclick=event=>{
+  if(event.target===$("historyOverlay")){
+    $("historyOverlay").classList.remove("show");
+  }
+};
+
+$("micBtn").onclick=()=>{
+  if(!recognition) setupVoiceInput();
+  if(!recognition) return;
+
+  try{
+    recognition.start();
+  }catch{
+    setStatus("Microphone is already active.");
+  }
+};
+
+$("voiceBtn").onclick=()=>{
+  voiceOutput=!voiceOutput;
+  $("voiceBtn").classList.toggle("active",voiceOutput);
+  setStatus(voiceOutput?"Voice output enabled":"Voice output disabled");
+};
+
+$("stopVoiceBtn").onclick=()=>{
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+  if(recognition) recognition.stop();
+  setStatus("Voice stopped.");
+};
+
+loadChats();
+
+if(chats.length){
+  currentChatId=chats[0].id;
+}else{
+  createChat();
+}
+
+renderMessages();
+renderHistory();
+</script>
+</body>
+</html>
