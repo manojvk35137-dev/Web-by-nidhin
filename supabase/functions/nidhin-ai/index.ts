@@ -1,5 +1,10 @@
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+type Provider = "openai" | "gemini";
+
+type Message = {
+  role: "user" | "assistant";
+  content: string;
+};
 
 const headers = {
   "Access-Control-Allow-Origin": "*",
@@ -12,12 +17,6 @@ const headers = {
 const response = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers });
 
-type Provider = "openai" | "gemini";
-type Message = {
-  role: "user" | "assistant";
-  content: string;
-};
-
 async function askOpenAI(
   message: string,
   history: Message[],
@@ -25,10 +24,11 @@ async function askOpenAI(
   webSearch: boolean
 ) {
   const key = Deno.env.get("OPENAI_API_KEY");
-  if (!key) throw new Error("OpenAI key missing");
-
   const model = Deno.env.get("OPENAI_MODEL");
-  if (!model) throw new Error("OPENAI_MODEL is not configured");
+
+  if (!key || !model) {
+    throw new Error("OpenAI configuration missing");
+  }
 
   const payload: Record<string, unknown> = {
     model,
@@ -65,7 +65,10 @@ async function askOpenAI(
   }
 
   const text = data.output_text || "";
-  if (!text.trim()) throw new Error("Empty OpenAI response");
+
+  if (!text.trim()) {
+    throw new Error("Empty OpenAI response");
+  }
 
   return { text, model };
 }
@@ -77,17 +80,21 @@ async function askGemini(
   webSearch: boolean
 ) {
   const key = Deno.env.get("GEMINI_API_KEY");
-  if (!key) throw new Error("Gemini key missing");
-
   const model = Deno.env.get("GEMINI_MODEL");
-  if (!model) throw new Error("GEMINI_MODEL is not configured");
+
+  if (!key || !model) {
+    throw new Error("Gemini configuration missing");
+  }
 
   const contents = [
     ...history.slice(-10).map((m) => ({
       role: m.role === "assistant" ? "model" : "user",
       parts: [{ text: m.content }],
     })),
-    { role: "user", parts: [{ text: message }] },
+    {
+      role: "user",
+      parts: [{ text: message }],
+    },
   ];
 
   const payload: Record<string, unknown> = {
@@ -108,7 +115,9 @@ async function askGemini(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,
     {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+      },
       body: JSON.stringify(payload),
     }
   );
@@ -125,7 +134,9 @@ async function askGemini(
     .map((p: any) => p.text || "")
     .join("");
 
-  if (!text.trim()) throw new Error("Empty Gemini response");
+  if (!text.trim()) {
+    throw new Error("Empty Gemini response");
+  }
 
   return { text, model };
 }
@@ -140,38 +151,6 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const token = (
-      req.headers.get("Authorization") || ""
-    ).replace(/^Bearer\s+/i, "");
-
-    if (!token) {
-      return response({ error: "Please sign in" }, 401);
-    }
-
-    const url = Deno.env.get("SUPABASE_URL");
-    const anon =
-      Deno.env.get("SUPABASE_ANON_KEY") ||
-      Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
-
-    if (!url || !anon) {
-      return response({ error: "Supabase configuration missing" }, 500);
-    }
-
-    const db = createClient(url, anon, {
-      global: {
-        headers: { Authorization: `Bearer ${token}` },
-      },
-    });
-
-    const {
-      data: { user },
-      error: authError,
-    } = await db.auth.getUser(token);
-
-    if (authError || !user) {
-      return response({ error: "Invalid login session" }, 401);
-    }
-
     const body = await req.json();
     const message = body?.message;
 
@@ -197,39 +176,43 @@ Deno.serve(async (req) => {
           }))
       : [];
 
-    const requested = ["openai", "gemini"].includes(body.provider)
-      ? body.provider as Provider
-      : "auto";
+    const requested: Provider | "auto" =
+      ["openai", "gemini"].includes(body.provider)
+        ? body.provider
+        : "auto";
 
     const configured = (
       Deno.env.get("AI_PROVIDER_ORDER") || "openai,gemini"
     )
       .split(",")
       .map((p) => p.trim().toLowerCase())
-      .filter((p): p is Provider =>
-        p === "openai" || p === "gemini"
+      .filter(
+        (p): p is Provider =>
+          p === "openai" || p === "gemini"
       );
 
     const order: Provider[] = requested === "auto"
       ? [...new Set(configured)]
-      : [requested, ...configured.filter((p) => p !== requested)];
+      : [
+          requested,
+          ...configured.filter((p) => p !== requested),
+        ];
 
-    const { data: memories } = await db
-      .from("ai_memories")
-      .select("memory")
-      .eq("user_id", user.id)
-      .limit(12);
-
-    const memoryText = (memories || [])
-      .map((m: any) => `- ${m.memory}`)
-      .join("\n");
+    if (order.length === 0) {
+      return response(
+        { error: "No AI provider is configured" },
+        500
+      );
+    }
 
     const instructions =
-      "You are Nidhin AI, a helpful and honest assistant. " +
+      "You are Nidhin AI, a helpful and honest AI assistant. " +
       "Reply in the user's language, including Malayalam or English. " +
-      "Give clear and practical answers. Never claim an action succeeded " +
-      "unless confirmed. Never ask for passwords or API keys.\n" +
-      "User memories:\n" + (memoryText || "None");
+      "Give clear, practical and accurate answers. " +
+      "Never claim an action succeeded unless confirmed. " +
+      "Never ask users for passwords or API keys. " +
+      "You support normal chat and voice conversations. " +
+      "Keep answers easy to understand.";
 
     let result: { text: string; model: string } | null = null;
     let usedProvider: Provider | null = null;
@@ -238,91 +221,58 @@ Deno.serve(async (req) => {
       try {
         result = provider === "openai"
           ? await askOpenAI(
-              message, history, instructions, body.web_search === true
+              message,
+              history,
+              instructions,
+              body.web_search === true
             )
           : await askGemini(
-              message, history, instructions, body.web_search === true
+              message,
+              history,
+              instructions,
+              body.web_search === true
             );
 
         usedProvider = provider;
         break;
       } catch (error) {
         console.warn(
-          `${provider} failed; trying next provider`,
-          error instanceof Error ? error.message : "Unknown error"
+          `${provider} failed`,
+          error instanceof Error
+            ? error.message
+            : "Unknown error"
         );
       }
     }
 
     if (!result || !usedProvider) {
-      return response({
-        error: "All AI providers failed. Check API keys and model settings.",
-      }, 502);
-    }
-
-    let conversationId = body.conversation_id || null;
-
-    if (conversationId) {
-      const { data: owned } = await db
-        .from("ai_conversations")
-        .select("id")
-        .eq("id", conversationId)
-        .eq("user_id", user.id)
-        .maybeSingle();
-
-      if (!owned) conversationId = null;
-    }
-
-    if (!conversationId) {
-      const { data, error } = await db
-        .from("ai_conversations")
-        .insert({
-          user_id: user.id,
-          title: message.slice(0, 70),
-        })
-        .select("id")
-        .single();
-
-      if (error) throw error;
-      conversationId = data.id;
-    }
-
-    const { error: saveError } = await db
-      .from("ai_messages")
-      .insert([
+      return response(
         {
-          conversation_id: conversationId,
-          user_id: user.id,
-          role: "user",
-          content: message,
+          error:
+            "All AI providers failed. Check API keys and model settings.",
         },
-        {
-          conversation_id: conversationId,
-          user_id: user.id,
-          role: "assistant",
-          content: result.text,
-        },
-      ]);
-
-    if (saveError) {
-      console.error("Chat history save failed", saveError);
+        502
+      );
     }
 
     return response({
       reply: result.text,
-      conversation_id: conversationId,
       provider: usedProvider,
       model: result.model,
       fallback_used:
-        requested !== "auto" && requested !== usedProvider,
+        requested !== "auto" &&
+        requested !== usedProvider,
     });
   } catch (error) {
     console.error("Nidhin AI error", error);
 
-    return response({
-      error: error instanceof Error
-        ? error.message
-        : "Unexpected server error",
-    }, 500);
+    return response(
+      {
+        error: error instanceof Error
+          ? error.message
+          : "Unexpected server error",
+      },
+      500
+    );
   }
 });
