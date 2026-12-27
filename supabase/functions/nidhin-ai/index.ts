@@ -14,8 +14,29 @@ const headers = {
   "Content-Type": "application/json",
 };
 
-const response = (data: unknown, status = 200) =>
-  new Response(JSON.stringify(data), { status, headers });
+function response(data: unknown, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers,
+  });
+}
+
+function getHistory(value: unknown): Message[] {
+  if (!Array.isArray(value)) return [];
+
+  return value
+    .filter(
+      (item: any) =>
+        (item?.role === "user" || item?.role === "assistant") &&
+        typeof item?.content === "string" &&
+        item.content.trim().length > 0
+    )
+    .slice(-10)
+    .map((item: any) => ({
+      role: item.role,
+      content: item.content.slice(0, 6000),
+    }));
+}
 
 async function askOpenAI(
   message: string,
@@ -26,19 +47,21 @@ async function askOpenAI(
   const key = Deno.env.get("OPENAI_API_KEY");
   const model = Deno.env.get("OPENAI_MODEL");
 
-  if (!key || !model) {
-    throw new Error("OpenAI configuration missing");
-  }
+  if (!key) throw new Error("OPENAI_API_KEY is missing");
+  if (!model) throw new Error("OPENAI_MODEL is missing");
 
   const payload: Record<string, unknown> = {
     model,
     instructions,
     input: [
-      ...history.slice(-10).map((m) => ({
-        role: m.role,
-        content: m.content,
+      ...history.map((item) => ({
+        role: item.role,
+        content: item.content,
       })),
-      { role: "user", content: message },
+      {
+        role: "user",
+        content: message,
+      },
     ],
     max_output_tokens: 1400,
   };
@@ -47,14 +70,17 @@ async function askOpenAI(
     payload.tools = [{ type: "web_search" }];
   }
 
-  const res = await fetch("https://api.openai.com/v1/responses", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${key}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
+  const res = await fetch(
+    "https://api.openai.com/v1/responses",
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    }
+  );
 
   const data = await res.json();
 
@@ -67,10 +93,13 @@ async function askOpenAI(
   const text = data.output_text || "";
 
   if (!text.trim()) {
-    throw new Error("Empty OpenAI response");
+    throw new Error("OpenAI returned an empty response");
   }
 
-  return { text, model };
+  return {
+    text,
+    model,
+  };
 }
 
 async function askGemini(
@@ -82,14 +111,13 @@ async function askGemini(
   const key = Deno.env.get("GEMINI_API_KEY");
   const model = Deno.env.get("GEMINI_MODEL");
 
-  if (!key || !model) {
-    throw new Error("Gemini configuration missing");
-  }
+  if (!key) throw new Error("GEMINI_API_KEY is missing");
+  if (!model) throw new Error("GEMINI_MODEL is missing");
 
   const contents = [
-    ...history.slice(-10).map((m) => ({
-      role: m.role === "assistant" ? "model" : "user",
-      parts: [{ text: m.content }],
+    ...history.map((item) => ({
+      role: item.role === "assistant" ? "model" : "user",
+      parts: [{ text: item.content }],
     })),
     {
       role: "user",
@@ -130,15 +158,20 @@ async function askGemini(
     );
   }
 
-  const text = (data?.candidates?.[0]?.content?.parts || [])
-    .map((p: any) => p.text || "")
+  const text = (
+    data?.candidates?.[0]?.content?.parts || []
+  )
+    .map((part: any) => part.text || "")
     .join("");
 
   if (!text.trim()) {
-    throw new Error("Empty Gemini response");
+    throw new Error("Gemini returned an empty response");
   }
 
-  return { text, model };
+  return {
+    text,
+    model,
+  };
 }
 
 Deno.serve(async (req) => {
@@ -147,11 +180,15 @@ Deno.serve(async (req) => {
   }
 
   if (req.method !== "POST") {
-    return response({ error: "Method not allowed" }, 405);
+    return response(
+      { error: "Method not allowed" },
+      405
+    );
   }
 
   try {
     const body = await req.json();
+
     const message = body?.message;
 
     if (
@@ -159,89 +196,93 @@ Deno.serve(async (req) => {
       !message.trim() ||
       message.length > 12000
     ) {
-      return response({ error: "Invalid message" }, 400);
+      return response(
+        { error: "Please enter a valid message." },
+        400
+      );
     }
 
-    const history: Message[] = Array.isArray(body.history)
-      ? body.history
-          .filter(
-            (m: any) =>
-              ["user", "assistant"].includes(m?.role) &&
-              typeof m?.content === "string"
-          )
-          .slice(-10)
-          .map((m: any) => ({
-            role: m.role,
-            content: m.content.slice(0, 6000),
-          }))
-      : [];
+    const history = getHistory(body.history);
 
     const requested: Provider | "auto" =
-      ["openai", "gemini"].includes(body.provider)
+      body.provider === "openai" ||
+      body.provider === "gemini"
         ? body.provider
         : "auto";
 
     const configured = (
-      Deno.env.get("AI_PROVIDER_ORDER") || "openai,gemini"
+      Deno.env.get("AI_PROVIDER_ORDER") ||
+      "openai,gemini"
     )
       .split(",")
-      .map((p) => p.trim().toLowerCase())
+      .map((item) => item.trim().toLowerCase())
       .filter(
-        (p): p is Provider =>
-          p === "openai" || p === "gemini"
+        (item): item is Provider =>
+          item === "openai" || item === "gemini"
       );
 
-    const order: Provider[] = requested === "auto"
-      ? [...new Set(configured)]
-      : [
-          requested,
-          ...configured.filter((p) => p !== requested),
-        ];
+    const order: Provider[] =
+      requested === "auto"
+        ? [...new Set(configured)]
+        : [
+            requested,
+            ...configured.filter(
+              (item) => item !== requested
+            ),
+          ];
 
     if (order.length === 0) {
       return response(
-        { error: "No AI provider is configured" },
+        { error: "No AI provider is configured." },
         500
       );
     }
 
     const instructions =
       "You are Nidhin AI, a helpful and honest AI assistant. " +
-      "Reply in the user's language, including Malayalam or English. " +
-      "Give clear, practical and accurate answers. " +
-      "Never claim an action succeeded unless confirmed. " +
-      "Never ask users for passwords or API keys. " +
-      "You support normal chat and voice conversations. " +
-      "Keep answers easy to understand.";
+      "Reply in the language used by the user, including Malayalam " +
+      "and English. Give clear, practical and accurate answers. " +
+      "Use simple language when appropriate. " +
+      "Never claim that an action was completed unless it was confirmed. " +
+      "Never ask users to reveal passwords, API keys or private credentials. " +
+      "If you do not know something, say so honestly.";
 
-    let result: { text: string; model: string } | null = null;
+    let result: {
+      text: string;
+      model: string;
+    } | null = null;
+
     let usedProvider: Provider | null = null;
+    const errors: string[] = [];
 
     for (const provider of order) {
       try {
-        result = provider === "openai"
-          ? await askOpenAI(
-              message,
-              history,
-              instructions,
-              body.web_search === true
-            )
-          : await askGemini(
-              message,
-              history,
-              instructions,
-              body.web_search === true
-            );
+        if (provider === "openai") {
+          result = await askOpenAI(
+            message,
+            history,
+            instructions,
+            body.web_search === true
+          );
+        } else {
+          result = await askGemini(
+            message,
+            history,
+            instructions,
+            body.web_search === true
+          );
+        }
 
         usedProvider = provider;
         break;
       } catch (error) {
-        console.warn(
-          `${provider} failed`,
+        const reason =
           error instanceof Error
             ? error.message
-            : "Unknown error"
-        );
+            : "Unknown provider error";
+
+        console.error(`${provider} failed:`, reason);
+        errors.push(`${provider}: ${reason}`);
       }
     }
 
@@ -249,13 +290,14 @@ Deno.serve(async (req) => {
       return response(
         {
           error:
-            "All AI providers failed. Check API keys and model settings.",
+            "All AI providers failed. Please check your API keys, model names and provider settings.",
         },
         502
       );
     }
 
     return response({
+      success: true,
       reply: result.text,
       provider: usedProvider,
       model: result.model,
@@ -264,13 +306,14 @@ Deno.serve(async (req) => {
         requested !== usedProvider,
     });
   } catch (error) {
-    console.error("Nidhin AI error", error);
+    console.error("Nidhin AI error:", error);
 
     return response(
       {
-        error: error instanceof Error
-          ? error.message
-          : "Unexpected server error",
+        error:
+          error instanceof Error
+            ? error.message
+            : "Unexpected server error",
       },
       500
     );
