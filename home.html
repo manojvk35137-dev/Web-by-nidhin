@@ -130,6 +130,41 @@ nav{
   background:var(--gold2);
   transform:translateY(-3px);
 }
+
+/* HAVE A QUESTION BUTTON */
+.ai-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  margin-top:15px;
+  padding:15px 29px;
+  border:1px solid var(--gold);
+  color:var(--gold);
+  background:#15130f;
+  text-decoration:none;
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:2px;
+  transition:.25s;
+  border-radius:3px;
+  -webkit-tap-highlight-color:transparent;
+}
+.ai-button:hover{
+  background:var(--gold);
+  color:#15110a;
+  transform:translateY(-3px);
+  box-shadow:0 5px 25px #d4b36b35;
+}
+.ai-button .ai-icon{
+  font-size:19px;
+  line-height:1;
+}
+.ai-button:focus-visible{
+  outline:2px solid var(--gold2);
+  outline-offset:4px;
+}
+
 .apps-page{
   display:none;
   max-width:1050px;
@@ -360,6 +395,7 @@ nav{
   .app-name{font-size:12px}
   .app-category{font-size:10px}
   .modal{padding:19px}
+  .ai-button{padding:14px 25px}
 }
 </style>
 </head>
@@ -384,7 +420,22 @@ nav{
     <h1>Discover the Art<span>of Innovation.</span></h1>
     <p>Explore a collection of applications, games and digital experiences. Discover something exceptional.</p>
     <div class="gold-line"></div>
-    <a href="./home.html#apps" class="explore">EXPLORE APPS →</a>
+
+    <a href="./home.html#apps" class="explore">
+      EXPLORE APPS →
+    </a>
+
+    <br>
+
+    <a
+      href="https://web-by-nidhin.apkdownloadbynidhin.workers.dev/ai/"
+      class="ai-button"
+      aria-label="Have a question?"
+    >
+      <span class="ai-icon">✦</span>
+      HAVE A QUESTION?
+      <span>→</span>
+    </a>
   </div>
 </section>
 
